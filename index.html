@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 게임 모음</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;padding:48px 20px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:26px;letter-spacing:2px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:inherit;text-decoration:none;transition:transform .12s,border-color .12s}
+a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.thumb{height:110px;border-radius:10px;background:#0b0f18;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden}
+.thumb i{display:block;width:16px;height:16px;border-radius:4px}
+.card h2{font-size:17px;margin-bottom:6px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>내 게임 모음</h1>
+  <p class="sub">게임마다 하위 폴더 하나씩. 카드를 누르면 바로 시작합니다.</p>
+
+  <div class="grid">
+    <!-- 새 게임을 만들면 아래 카드를 하나씩 추가 -->
+    <a class="card" href="block-drop/index.html">
+      <div class="thumb">
+        <div style="display:grid;grid-template-columns:repeat(6,16px);gap:3px">
+          <i></i><i></i><i style="background:#9b8cff"></i><i style="background:#9b8cff"></i><i></i><i></i>
+          <i></i><i></i><i style="background:#9b8cff"></i><i style="background:#9b8cff"></i><i></i><i></i>
+          <i style="background:#5fd4a8"></i><i style="background:#ffc75f"></i><i style="background:#ffc75f"></i><i style="background:#6cb8ff"></i><i style="background:#ff8fab"></i><i style="background:#ff8fab"></i>
+          <i style="background:#5fd4a8"></i><i style="background:#5fd4a8"></i><i style="background:#ffc75f"></i><i style="background:#6cb8ff"></i><i style="background:#6cb8ff"></i><i style="background:#ff8fab"></i>
+        </div>
+      </div>
+      <h2>드롭 블록</h2>
+      <p>떨어지는 블록을 돌려 가며 쌓고, 가로줄을 채워 지우는 퍼즐.</p>
+      <span class="tag">퍼즐 · 키보드/터치</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>
