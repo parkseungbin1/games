@@ -5,5 +5,6 @@
 | 게임 | 폴더 |
 |---|---|
 | 드롭 블록 (블록 쌓기 퍼즐) | [block-drop/](block-drop/) |
+| 튕겨 깨기 (벽돌 깨기 아케이드) | [brick-bounce/](brick-bounce/) |
 
 새 게임은 하위 폴더 하나에 `index.html`로 만들고, 루트 `index.html`에 카드를 추가합니다.
