@@ -8,7 +8,7 @@
 | 튕겨 깨기 (벽돌 깨기 아케이드) | [brick-bounce/](brick-bounce/) |
 | 행성 합치기 (물리 합치기 퍼즐) | [planet-merge/](planet-merge/) |
 | 꼬리 잇기 (뱀 아케이드) | [tail-run/](tail-run/) |
-| 안전지대 (폭탄 추리 퍼즐) | [safe-zone/](safe-zone/) |
+| 햄찌 정원 (고슴도치 피하기 추리 퍼즐) | [safe-zone/](safe-zone/) |
 | 탑 쌓기 (타이밍 쌓기) | [stack-up/](stack-up/) |
 | 구름 달리기 (한 버튼 러너) | [cloud-run/](cloud-run/) |
 | 친구 번지기 (젤리 친구 모으기 퍼즐) | [color-flood/](color-flood/) |
