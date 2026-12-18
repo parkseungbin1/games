@@ -14,11 +14,11 @@
   };
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const SUPPORTER_TIERS = [
-    { lv: 1, price: '₩1,000',   icon: '☕', name: '개발자 커피 한 잔',       coins: 1000,   rpsBonus: 0, perk: '광고 제거(예정) · 매 판 ✌️슬롯 +1 · 👑배지' },
-    { lv: 2, price: '₩5,000',   icon: '🍰', name: '개발자 야식 & 케이크 팩', coins: 5500,   rpsBonus: 1, perk: '🍀 럭키부적 자동장착 · 하루 슬롯 +1회' },
-    { lv: 3, price: '₩10,000',  icon: '⌨️', name: '장비 업그레이드 팩',      coins: 12000,  rpsBonus: 3, perk: '하루 슬롯 +3회(총 8회) · 코인 +12,000' },
-    { lv: 4, price: '₩50,000',  icon: '🚀', name: '서버비 든든 지원 팩',     coins: 65000,  rpsBonus: 5, perk: '하루 슬롯 +5회(총 10회) · 코인 +65,000' },
-    { lv: 5, price: '₩100,000', icon: '👑', name: '명예의 전당 VIP 팩',      coins: 150000, rpsBonus: 10, perk: '하루 슬롯 15회 · VIP 💎배지 · 코인 +150,000' },
+    { lv: 1, price: "₩5,000",   icon: "☕", name: "광고 제거 & 커피 한 잔",   coins: 3000,   rpsBonus: 1, perk: "광고 영구 제거(예정) · 매 판 ✌️슬롯 +1 · 하루 슬롯 +1회" },
+    { lv: 2, price: "₩10,000",  icon: "🍰", name: "개발자 야식 & 부적 팩",   coins: 8000,   rpsBonus: 2, perk: "🍀 럭키부적 자동장착 · 하루 슬롯 +2회(총 7회)" },
+    { lv: 3, price: "₩30,000",  icon: "⌨️", name: "장비 업그레이드 팩",      coins: 28000,  rpsBonus: 4, perk: "하루 슬롯 +4회(총 9회) · 코인 +28,000" },
+    { lv: 4, price: "₩50,000",  icon: "🚀", name: "서버비 든든 지원 팩",     coins: 55000,  rpsBonus: 6, perk: "하루 슬롯 +6회(총 11회) · 코인 +55,000" },
+    { lv: 5, price: "₩100,000", icon: "👑", name: "명예의 전당 VIP 팩",      coins: 130000, rpsBonus: 10, perk: "하루 슬롯 15회 · VIP 👑배지 · 코인 +130,000" },
   ];
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
