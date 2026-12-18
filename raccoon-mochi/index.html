@@ -121,10 +121,14 @@ button.sell-btn:disabled{opacity:.42;cursor:not-allowed}
   max-width:440px;width:100%;max-height:84vh;overflow-y:auto;color:var(--text);
 }
 .modal-box h3{font-size:18px;color:var(--gold);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.dex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.dex-item{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12px}
+.dex-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.dex-tab{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
+.dex-tab.on{background:rgba(255,224,138,.24);border-color:var(--gold);color:var(--gold)}
+.dex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.dex-item{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:11.5px;display:flex;align-items:center;gap:8px}
 .dex-item.locked{opacity:.42}
-.dex-item b{display:block;font-size:13px;color:var(--gold);margin-bottom:2px}
+.dex-dot{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;border:1.5px solid rgba(255,255,255,.35)}
+.dex-item b{display:block;font-size:12.5px;color:var(--gold)}
 
 @keyframes racBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes racHit{0%{transform:rotate(0) scale(1)}40%{transform:rotate(-16deg) scale(1.08)}75%{transform:rotate(14deg) scale(1.12,.9)}100%{transform:rotate(0) scale(1)}}
@@ -162,7 +166,7 @@ button.sell-btn:disabled{opacity:.42;cursor:not-allowed}
 
   <div class="stage-center">
     <div class="mochi-pedestal">
-      <canvas id="mochi-cv" width="190" height="170"></canvas>
+      <canvas id="mochi-cv" width="220" height="190"></canvas>
     </div>
     <div class="rac-side">
       <div class="rac-bub" id="rac-bub">떡메로 팡! 전설의 +100 모찌 만들자! 🔨</div>
@@ -202,7 +206,8 @@ button.sell-btn:disabled{opacity:.42;cursor:not-allowed}
 
 <div class="modal" id="dex-modal">
   <div class="modal-box">
-    <h3><span>📖 100강 모찌 진화 도감</span><button class="small" onclick="document.getElementById('dex-modal').classList.remove('open')">닫기</button></h3>
+    <h3><span>📖 100종 모찌 진화 도감 (<span id="dex-cnt">0</span>/100)</span><button class="small" onclick="document.getElementById('dex-modal').classList.remove('open')">닫기</button></h3>
+    <div class="dex-tabs" id="dex-tabs"></div>
     <div class="dex-grid" id="dex-grid"></div>
   </div>
 </div>
@@ -230,19 +235,66 @@ button.sell-btn:disabled{opacity:.42;cursor:not-allowed}
 
 <script>
 const MAX_LV = 100;
-const TIERS = [
-  { min: 0,   max: 9,   emo: '⚪', name: '말랑 찹쌀떡',       c1: '#fff9f2', c2: '#e9dccb', glow: 'rgba(255,255,255,.35)', cheek: '#ff9eb5' },
-  { min: 10,  max: 19,  emo: '🍓', name: '딸기 앙금 모찌',     c1: '#ffd1e3', c2: '#ff8fb8', glow: 'rgba(255,143,184,.45)', cheek: '#ff5c93' },
-  { min: 20,  max: 29,  emo: '🍵', name: '말차 크림 모찌',     c1: '#c8f7c5', c2: '#6fcf97', glow: 'rgba(111,207,151,.45)', cheek: '#ff9eb5' },
-  { min: 30,  max: 39,  emo: '🍯', name: '황금 꿀벌 모찌',     c1: '#fff0a6', c2: '#f6b93b', glow: 'rgba(246,185,59,.5)',   cheek: '#ff8b7b' },
-  { min: 40,  max: 49,  emo: '🌸', name: '벚꽃 젤리 모찌',     c1: '#ffe0f0', c2: '#f78fb3', glow: 'rgba(247,143,179,.55)', cheek: '#ff5c93' },
-  { min: 50,  max: 59,  emo: '🌙', name: '달빛 크리스탈 모찌', c1: '#dce8ff', c2: '#82aaff', glow: 'rgba(130,170,255,.55)', cheek: '#ffb3d9' },
-  { min: 60,  max: 69,  emo: '☁️', name: '무지개 구름 모찌',   c1: '#f4e6ff', c2: '#b388ff', glow: 'rgba(179,136,255,.6)',  cheek: '#ff94c2' },
-  { min: 70,  max: 79,  emo: '☄️', name: '별똥별 광채 모찌',   c1: '#fff4c2', c2: '#ff9f43', glow: 'rgba(255,159,67,.65)',  cheek: '#ff6b81' },
-  { min: 80,  max: 89,  emo: '💎', name: '은하수 다이아 모찌', c1: '#c7f9ff', c2: '#48dbfb', glow: 'rgba(72,219,251,.65)',  cheek: '#ff9ff3' },
-  { min: 90,  max: 99,  emo: '🌌', name: '우주 신화 모찌',     c1: '#e0c3fc', c2: '#7158e2', glow: 'rgba(160,120,255,.75)', cheek: '#ffd27a' },
-  { min: 100, max: 100, emo: '👑', name: '전설의 별빛 대왕 모찌', c1: '#fff7b2', c2: '#ff85c0', glow: 'rgba(255,224,138,.9)', cheek: '#ff5c93' },
+const GRADES = [
+  { id: 1, label: '일반', shape: 'basic', badge: '⚪ 일반 모찌',
+    list: [
+      ['콩고물 모찌','🥜','#fff2d6','#d8a96c'],['흑임자 모찌','🖤','#d9d8e2','#76748a'],['쑥향 모찌','🌿','#d9f2d2','#78b86e'],['단팥 모찌','🫘','#f3d5d8','#b25d6c'],['군밤 모찌','🌰','#f5dec4','#b87a4b'],
+      ['고구마 모찌','🍠','#fae6b1','#d68a9c'],['옥수수 모찌','🌽','#fff7be','#f2c94c'],['치즈 모찌','🧀','#fff3b0','#f5b041'],['꿀방울 모찌','🍯','#fff0a6','#f39c12'],['우유 생모찌','🥛','#ffffff','#d9e4f5']
+    ]},
+  { id: 2, label: '과일', shape: 'fruit', badge: '🍓 과일 모찌',
+    list: [
+      ['딸기 모찌','🍓','#ffd4e5','#ff6b9d'],['복숭아 모찌','🍑','#ffe0d4','#ff9a8b'],['청포도 모찌','🍇','#e2fad0','#7bed9f'],['망고 모찌','🥭','#fff0a8','#ffa502'],['바나나 모찌','🍌','#fff9c4','#f6d55c'],
+      ['블루베리 모찌','🫐','#d6dcff','#6c7ae0'],['체리 모찌','🍒','#ffd1dc','#e84393'],['키위 모찌','🥝','#dcffbe','#78e08f'],['멜론 모찌','🍈','#d8ffe0','#55efc4'],['파인애플 모찌','🍍','#fff5aa','#f9ca24']
+    ]},
+  { id: 3, label: '디저트', shape: 'dessert', badge: '🧁 디저트 모찌',
+    list: [
+      ['생크림 모찌','🍰','#fff9fb','#f3c6d8'],['티라미수 모찌','☕','#f2e2d2','#8d5b4c'],['말차라떼 모찌','🍵','#d4f5cf','#58b368'],['초코퐁듀 모찌','🍫','#e6c9b8','#6f4232'],['카라멜 모찌','🍮','#ffe6b3','#d9822b'],
+      ['푸딩 모찌','🍯','#fff4b8','#f7b731'],['마카롱 모찌','🍬','#ffd6f0','#ff85c0'],['와플 모찌','🧇','#fce3b4','#d49553'],['도넛 모찌','🍩','#ffd9e8','#e17096'],['파르페 모찌','🍨','#e0f7ff','#ff9ff3']
+    ]},
+  { id: 4, label: '동물', shape: 'animal', badge: '🐾 동물 모찌',
+    list: [
+      ['아기고양이 모찌','🐱','#fff3e6','#f5cba7'],['달빛토끼 모찌','🐰','#ffe0ef','#ff9ec4'],['아기오리 모찌','🐥','#fff5b8','#ffd166'],['별빛강아지 모찌','🐶','#fff0d6','#e0a96d'],['곰돌이 모찌','🐻','#ebd2bc','#a6754f'],
+      ['아기판다 모찌','🐼','#ffffff','#636e72'],['아기여우 모찌','🦊','#ffe0c2','#f08a4b'],['햄찌 모찌','🐹','#fff0d1','#e6b07e'],['알파카 모찌','🦙','#fff8f0','#d7c3e6'],['별빛너구리 모찌','🦝','#f5dfc4','#b57c52']
+    ]},
+  { id: 5, label: '요정', shape: 'fairy', badge: '🧚 요정 모찌',
+    list: [
+      ['벚꽃요정 모찌','🌸','#ffe6f2','#ff9ec7'],['이슬요정 모찌','💧','#dcf6ff','#74b9ff'],['무지개요정 모찌','🌈','#fff0fa','#a29bfe'],['민들레요정 모찌','🌼','#fff9c4','#ffeaa7'],['나비요정 모찌','🦋','#e6ddff','#a29bfe'],
+      ['구름요정 모찌','☁️','#f2f9ff','#9ad8ff'],['별요정 모찌','⭐','#fff6c2','#ffd166'],['달요정 모찌','🌙','#e4ecff','#7c9eff'],['바람요정 모찌','🍃','#d8fff0','#55efc4'],['숲요정 모찌','🌳','#d9f7c8','#6ab04c']
+    ]},
+  { id: 6, label: '보석', shape: 'gem', badge: '💎 보석 모찌',
+    list: [
+      ['진주 모찌','🦪','#fffafc','#dfe4ea'],['호박 보석 모찌','🧡','#ffe4b5','#f0932b'],['자수정 모찌','💜','#ebd6ff','#9b59b6'],['에메랄드 모찌','💚','#ccffe5','#2ecc71'],['사파이어 모찌','💙','#cce5ff','#3498db'],
+      ['루비 모찌','❤️','#ffd0dc','#eb2f06'],['오팔 모찌','✨','#f5e6ff','#70a1ff'],['토파즈 모찌','💛','#fff3b0','#f1c40f'],['아쿠아마린 모찌','🩵','#ccfbff','#00d2d3'],['다이아몬드 모찌','💎','#f0fcff','#7ed6df']
+    ]},
+  { id: 7, label: '영웅', shape: 'hero', badge: '⚔️ 영웅 모찌',
+    list: [
+      ['기사 모찌','🛡️','#e3ecff','#6a89cc'],['궁수 모찌','🏹','#dcfce7','#38ada9'],['마법사 모찌','🔮','#f0ddff','#8e44ad'],['음유시인 모찌','🎵','#ffe3f1','#f368e0'],['무도가 모찌','🥊','#ffe2cc','#e55039'],
+      ['성기사 모찌','✝️','#fff7cc','#f6b93b'],['닌자 모찌','🥷','#d6d9f0','#4a69bd'],['해적왕 모찌','🏴‍☠️','#ffd6d6','#b71540'],['천문학자 모찌','🔭','#d9e8ff','#3c6382'],['드래곤라이더 모찌','🐉','#ffdce8','#eb3b5a']
+    ]},
+  { id: 8, label: '전설', shape: 'legend', badge: '👑 전설 모찌',
+    list: [
+      ['불사조 전설 모찌','🔥','#fff0b8','#ff6348'],['유니콘 전설 모찌','🦄','#ffe6fa','#c56cf0'],['백호 전설 모찌','🐯','#ffffff','#a4b0be'],['청룡 전설 모찌','🐲','#ccfff5','#1e90ff'],['주작 전설 모찌','🪶','#ffd6d6','#ff4757'],
+      ['현무 전설 모찌','🐢','#d4f7e4','#2ed573'],['구미호 전설 모찌','🦊','#fff0f6','#ff6b81'],['페가수스 전설 모찌','🪽','#eef7ff','#70a1ff'],['황금용 전설 모찌','🐉','#fff6a6','#ffa502'],['별빛왕관 전설 모찌','👑','#fff2b2','#ff85c0']
+    ]},
+  { id: 9, label: '신화', shape: 'myth', badge: '🌌 신화 모찌',
+    list: [
+      ['태양신 신화 모찌','☀️','#fff5a8','#ff9f1a'],['달의여신 신화 모찌','🌙','#e6e9ff','#7158e2'],['은하수 신화 모찌','🌌','#dfd6ff','#5f27cd'],['오로라 신화 모찌','💚','#ccfff2','#00d2d3'],['별똥별 신화 모찌','☄️','#fff3c4','#ff9f43'],
+      ['성운 신화 모찌','🟣','#f3d6ff','#be2edd'],['혜성 신화 모찌','🌠','#d6f4ff','#0abde3'],['블랙홀 신화 모찌','🕳️','#d4c4ff','#341f97'],['초신성 신화 모찌','💥','#fff6b8','#ff3f34'],['코스모스 신화 모찌','✨','#e6ddff','#ff6b81']
+    ]},
+  { id: 10, label: '우주대왕', shape: 'cosmic', badge: '🌟 우주대왕 모찌',
+    list: [
+      ['시공 대왕 모찌','⏳','#e0f0ff','#5352ed'],['차원 대왕 모찌','🌀','#f0d6ff','#8c7ae6'],['영원 대왕 모찌','♾️','#d8fff8','#00a8ff'],['창세 대왕 모찌','🌅','#fff2c2','#ff7f50'],['무한 대왕 모찌','💫','#f6dcff','#e84393'],
+      ['별바다 대왕 모찌','🌊','#ccf5ff','#1e90ff'],['은하제국 대왕 모찌','🏰','#ffe8cc','#eccc68'],['우주심장 대왕 모찌','💖','#ffd4ec','#ff4757'],['별빛여왕 대왕 모찌','👸','#ffe8f8','#ff85c0'],['전설의 별빛 대왕 모찌','👑','#fff7a8','#ff6b9d']
+    ]},
 ];
+
+function mochiInfo(lv) {
+  if (lv <= 0) return { lv: 0, gradeIdx: 0, gradeName: '초보', badge: '⚪ 초보 모찌', shape: 'baby', name: '아기 찹쌀떡', emo: '⚪', c1: '#fff9f2', c2: '#e9dccb', glow: 'rgba(255,255,255,.35)' };
+  const gi = Math.min(9, Math.floor((lv - 1) / 10));
+  const si = (lv - 1) % 10;
+  const G = GRADES[gi], item = G.list[si];
+  return { lv, gradeIdx: gi + 1, gradeName: G.label, badge: G.badge, shape: G.shape, name: item[0], emo: item[1], c1: item[2], c2: item[3], glow: item[3] + '88' };
+}
 
 const SAVE_KEY = 'raccoon-mochi-save-v1';
 const Store = {
@@ -296,9 +348,8 @@ const Sound = {
 const $ = id => document.getElementById(id);
 const charSrc = p => window.Arcade ? Arcade.charImg(p) : p;
 const cv = $('mochi-cv'), ctx = cv.getContext('2d');
-let rolling = false;
+let rolling = false, dexGrade = 1;
 
-function tierOf(lv) { return TIERS.find(t => lv >= t.min && lv <= t.max) || TIERS[0]; }
 function checkpointOf() { return Math.floor(Store.data.maxLv / 10) * 10; }
 function enhCost(lv) { return Math.round(50 * Math.pow(1.095, lv) / 10) * 10; }
 function sellPrice(lv) {
@@ -319,79 +370,161 @@ function itemPrices() {
   return { luck: Math.round(base * 2.4 / 10) * 10, shield: Math.round(base * 4.5 / 10) * 10, free: Math.max(150, Math.round(enhCost(Store.data.lv) * 1.5 / 10) * 10) };
 }
 
-function drawMochi(t = performance.now() / 1000) {
-  const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  const d = Store.data, tier = tierOf(d.lv);
-  const cx = W / 2, cy = H * 0.57;
-  const breath = Math.sin(t * 3.2) * 3;
-  const scale = 1 + Math.min(0.28, d.lv * 0.0028);
-  const rx = 56 * scale + breath * 0.6, ry = 46 * scale - breath * 0.5;
-
-  // 은은한 오라 글로우
-  const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, rx * 1.55);
-  aura.addColorStop(0, tier.glow);
-  aura.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = aura;
-  ctx.beginPath(); ctx.arc(cx, cy, rx * 1.55, 0, Math.PI * 2); ctx.fill();
-
-  // 바닥 그림자
-  ctx.fillStyle = 'rgba(0,0,0,.25)';
-  ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.92, rx * 0.82, 10, 0, 0, Math.PI * 2); ctx.fill();
-
-  // 말랑 모찌 몸통 (찹쌀떡 곡선)
-  const grad = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.35, 8, cx, cy, rx * 1.15);
-  grad.addColorStop(0, tier.c1);
-  grad.addColorStop(1, tier.c2);
-  ctx.fillStyle = grad;
-  ctx.strokeStyle = '#5a3b4e';
-  ctx.lineWidth = 3.2;
+function drawBun(cx, cy, rx, ry, c1, c2) {
+  const grad = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.35, 6, cx, cy, rx * 1.15);
+  grad.addColorStop(0, c1); grad.addColorStop(1, c2);
+  ctx.fillStyle = grad; ctx.strokeStyle = '#5a3b4e'; ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(cx - rx, cy + ry * 0.22);
   ctx.bezierCurveTo(cx - rx * 1.04, cy - ry * 0.95, cx + rx * 1.04, cy - ry * 0.95, cx + rx, cy + ry * 0.22);
   ctx.bezierCurveTo(cx + rx * 0.96, cy + ry * 0.95, cx - rx * 0.96, cy + ry * 0.95, cx - rx, cy + ry * 0.22);
   ctx.closePath();
   ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.42)';
+  ctx.beginPath(); ctx.ellipse(cx - rx * 0.35, cy - ry * 0.4, rx * 0.22, ry * 0.12, -0.35, 0, Math.PI * 2); ctx.fill();
+}
 
-  // 말랑 광택
-  ctx.fillStyle = 'rgba(255,255,255,.45)';
-  ctx.beginPath(); ctx.ellipse(cx - rx * 0.36, cy - ry * 0.42, rx * 0.22, ry * 0.12, -0.35, 0, Math.PI * 2); ctx.fill();
+function drawMochi(t = performance.now() / 1000) {
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const d = Store.data, info = mochiInfo(d.lv), sh = info.shape;
+  const cx = W / 2, cy = H * 0.62;
+  const breath = Math.sin(t * 3.2) * 2.5;
+  // +0 작은 아기 찹쌀떡(0.72) → +100 초대형 대왕 모찌(1.24)
+  const grow = 0.72 + Math.min(0.52, d.lv * 0.0052);
+  const rx = 50 * grow + breath * 0.5, ry = 40 * grow - breath * 0.4;
 
-  // 귀여운 표정
+  // 우주대왕(91~100): 회전 무지개 광선
+  if (sh === 'cosmic') {
+    ctx.save(); ctx.translate(cx, cy - 10); ctx.rotate(t * 0.5);
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.fillStyle = i % 2 ? 'rgba(255,224,138,.16)' : 'rgba(255,179,217,.14)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -95); ctx.lineTo(10, -95); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 은은한 오라 글로우
+  const aura = ctx.createRadialGradient(cx, cy - 4, 8, cx, cy - 4, rx * 1.65);
+  aura.addColorStop(0, info.glow); aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, cy - 4, rx * 1.65, 0, Math.PI * 2); ctx.fill();
+
+  // 전설/영웅/우주대왕: 회전 빛고리
+  if (sh === 'hero' || sh === 'legend' || sh === 'cosmic') {
+    ctx.save(); ctx.translate(cx, cy + 4); ctx.scale(1, 0.34); ctx.rotate(t * 1.2);
+    ctx.strokeStyle = sh === 'cosmic' ? '#ffe08a' : sh === 'legend' ? '#ffd27a' : '#9ad8ff';
+    ctx.lineWidth = 3; ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.arc(0, 0, rx * 1.38, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 영웅: 뒤쪽 망토
+  if (sh === 'hero') {
+    ctx.fillStyle = '#ff6b81'; ctx.strokeStyle = '#5a3b4e'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx - rx * 0.7, cy - ry * 0.1); ctx.lineTo(cx - rx * 1.25, cy + ry * 0.9);
+    ctx.lineTo(cx + rx * 1.25, cy + ry * 0.9); ctx.lineTo(cx + rx * 0.7, cy - ry * 0.1); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+
+  // 요정 / 신화 / 우주대왕: 날개
+  if (sh === 'fairy' || sh === 'myth' || sh === 'cosmic') {
+    const flap = Math.sin(t * 7) * 0.16;
+    const wingCount = sh === 'fairy' ? 1 : 3;
+    for (let side of [-1, 1]) {
+      for (let w = 0; w < wingCount; w++) {
+        ctx.save(); ctx.translate(cx + side * rx * 0.85, cy - 4 + w * 10);
+        ctx.rotate(side * (0.25 + w * 0.24 + flap));
+        ctx.fillStyle = sh === 'cosmic' ? 'rgba(255,224,138,.78)' : sh === 'myth' ? 'rgba(255,245,255,.86)' : 'rgba(255,214,240,.76)';
+        ctx.strokeStyle = '#8b6a8e'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(side * (20 - w * 3), 0, 22 - w * 3, 10 - w * 1.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  // 바닥 그림자
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.92, rx * 0.84, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 동물 모찌: 귀 쫑긋!
+  if (sh === 'animal') {
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = info.c2; ctx.strokeStyle = '#5a3b4e'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.ellipse(cx + s * rx * 0.56, cy - ry * 0.78, rx * 0.24, ry * 0.34, s * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffb3c7';
+      ctx.beginPath(); ctx.ellipse(cx + s * rx * 0.56, cy - ry * 0.75, rx * 0.12, ry * 0.18, s * 0.25, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // 메인 모찌 몸통
+  drawBun(cx, cy, rx, ry, info.c1, info.c2);
+
+  // 보석 모찌: 크리스탈 각면 광채
+  if (sh === 'gem') {
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - ry * 0.82); ctx.lineTo(cx - rx * 0.55, cy - ry * 0.1); ctx.lineTo(cx, cy + ry * 0.65); ctx.lineTo(cx + rx * 0.55, cy - ry * 0.1); ctx.closePath();
+    ctx.stroke();
+  }
+
+  // 디저트 / 전설 / 우주대왕: 2단·3단 쌓기!
+  let topY = cy - ry;
+  if (sh === 'dessert' || sh === 'legend' || sh === 'cosmic') {
+    drawBun(cx, cy - ry * 0.82, rx * 0.68, ry * 0.56, '#fff9fc', info.c1);
+    topY = cy - ry * 1.38;
+  }
+  if (sh === 'cosmic') {
+    drawBun(cx, cy - ry * 1.48, rx * 0.44, ry * 0.38, '#fff7b2', '#ffb3d9');
+    topY = cy - ry * 1.86;
+  }
+
+  // 과일 모찌: 초록 꼭지 & 잎사귀
+  if (sh === 'fruit') {
+    ctx.strokeStyle = '#4a8c4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, topY + 2); ctx.quadraticCurveTo(cx + 4, topY - 12, cx + 10, topY - 14); ctx.stroke();
+    ctx.fillStyle = '#7bed9f'; ctx.strokeStyle = '#3b7a4a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx - 8, topY - 6, 11, 5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // 신화 / 우주대왕: 신성 헤일로(후광)
+  if (sh === 'myth' || sh === 'cosmic') {
+    ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, topY - 14 + breath * 0.4, rx * 0.48, 7, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // 귀여운 표정 (메인 몸통 중앙)
+  const fy = cy + (sh === 'dessert' || sh === 'legend' || sh === 'cosmic' ? 6 : 0);
   ctx.fillStyle = '#3b2434';
   if (rolling) {
-    // 두근두근 > < 표정
-    ctx.strokeStyle = '#3b2434'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(cx - 22, cy - 6); ctx.lineTo(cx - 13, cy - 1); ctx.lineTo(cx - 22, cy + 4); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 22, cy - 6); ctx.lineTo(cx + 13, cy - 1); ctx.lineTo(cx + 22, cy + 4); ctx.stroke();
+    ctx.strokeStyle = '#3b2434'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 18, fy - 6); ctx.lineTo(cx - 10, fy - 1); ctx.lineTo(cx - 18, fy + 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 18, fy - 6); ctx.lineTo(cx + 10, fy - 1); ctx.lineTo(cx + 18, fy + 4); ctx.stroke();
   } else {
-    ctx.beginPath(); ctx.arc(cx - 17, cy - 2, 5.5, 0, Math.PI * 2); ctx.arc(cx + 17, cy - 2, 5.5, 0, Math.PI * 2); ctx.fill();
+    const es = 4.2 + grow * 1.4;
+    ctx.beginPath(); ctx.arc(cx - 15 * grow * 0.85, fy - 2, es, 0, Math.PI * 2); ctx.arc(cx + 15 * grow * 0.85, fy - 2, es, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(cx - 19, cy - 4, 2, 0, Math.PI * 2); ctx.arc(cx + 15, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - 15 * grow * 0.85 - 1.5, fy - 4, es * 0.38, 0, Math.PI * 2); ctx.arc(cx + 15 * grow * 0.85 - 1.5, fy - 4, es * 0.38, 0, Math.PI * 2); ctx.fill();
   }
-  // 볼터치
-  ctx.fillStyle = tier.cheek; ctx.globalAlpha = 0.55;
-  ctx.beginPath(); ctx.ellipse(cx - 29, cy + 7, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(cx + 29, cy + 7, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff85a8'; ctx.globalAlpha = 0.55;
+  ctx.beginPath(); ctx.ellipse(cx - 25 * grow * 0.85, fy + 6, 7, 4.5, 0, 0, Math.PI * 2); ctx.ellipse(cx + 25 * grow * 0.85, fy + 6, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.globalAlpha = 1;
-  // :3 입
-  ctx.strokeStyle = '#3b2434'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(cx - 4, cy + 6, 4.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx + 4, cy + 6, 4.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = '#3b2434'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx - 3.5, fy + 6, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx + 3.5, fy + 6, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
 
-  // 고강 왕관 / 별 장식
-  if (d.lv >= 10) {
-    ctx.font = `${d.lv >= 50 ? 28 : 22}px sans-serif`;
+  // 상단 심볼 / 왕관
+  if (d.lv >= 1) {
+    ctx.font = `${d.lv >= 71 ? 24 : 18}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(d.lv >= 100 ? '👑' : d.lv >= 50 ? '🌟' : tier.emo, cx, cy - ry - 8 + breath * 0.4);
+    ctx.fillText(d.lv >= 71 ? '👑' : info.emo, cx, Math.max(16, topY - (sh === 'myth' || sh === 'cosmic' ? 28 : 10) + breath * 0.4));
   }
-  // 반짝이는 별 파티클 (고강일수록 더 반짝!)
-  const spCount = Math.min(8, Math.floor(d.lv / 12) + 2);
+  const spCount = Math.min(10, Math.floor(d.lv / 10) + 2);
   for (let i = 0; i < spCount; i++) {
     const ang = t * 1.4 + i * (Math.PI * 2 / spCount);
-    const sx = cx + Math.cos(ang) * (rx + 14), sy = cy + Math.sin(ang) * (ry + 8);
+    const sx = cx + Math.cos(ang) * (rx + 15), sy = cy + Math.sin(ang) * (ry + 10);
     ctx.fillStyle = i % 2 ? '#ffe08a' : '#ffb3d9';
-    ctx.globalAlpha = 0.45 + 0.5 * Math.sin(t * 4 + i);
-    ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.4 + 0.55 * Math.sin(t * 4 + i);
+    ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
@@ -402,7 +535,7 @@ function pop(txt) {
 function say(txt) { $('rac-bub').textContent = txt; }
 
 function syncUI() {
-  const d = Store.data, tier = tierOf(d.lv), cp = checkpointOf();
+  const d = Store.data, info = mochiInfo(d.lv), cp = checkpointOf();
   const cost = enhCost(d.lv), sell = sellPrice(d.lv);
   const odds = getOdds(d.lv, d.useLuck && d.luck > 0);
   $('hdr-icon').src = charSrc('../assets/char-raccoon.png');
@@ -411,8 +544,8 @@ function syncUI() {
   $('hud-gold').textContent = d.gold.toLocaleString() + ' G';
   $('hud-max').textContent = `+${d.maxLv} / ${MAX_LV}`;
   $('hud-cp').textContent = `+${cp}강`;
-  $('tier-badge').textContent = `${tier.emo} TIER ${TIERS.indexOf(tier) + 1} · ${tier.name}`;
-  $('mochi-title').innerHTML = `+${d.lv} <span>${tier.name}</span>`;
+  $('tier-badge').textContent = `${info.badge} · ${d.lv}/100종`;
+  $('mochi-title').innerHTML = `+${d.lv} ${info.emo} <span>${info.name}</span>`;
   $('cp-note').textContent = d.lv >= MAX_LV
     ? '👑 전설의 +100강 별빛 대왕 모찌 달성! 축하해요!'
     : `체크포인트 +${cp}강 보호 중 · 다음 안전지대 +${Math.min(90, cp + 10)}강`;
@@ -527,15 +660,19 @@ function doSell() {
   syncUI();
 }
 
-function openDex() {
+function openDex(grade = dexGrade) {
+  dexGrade = grade;
   const d = Store.data;
-  $('dex-grid').innerHTML = TIERS.map((t, i) => {
-    const unlocked = d.maxLv >= t.min;
-    const range = t.min === 100 ? '+100강' : `+${t.min} ~ +${t.max}강`;
-    return `<div class="dex-item ${unlocked ? '' : 'locked'}">
-      <b>${unlocked ? t.emo : '🔒'} ${unlocked ? t.name : '???'}</b>
-      <div>${range}</div>
-      <div style="color:var(--mint);margin-top:2px">${unlocked ? '해금 완료 ✓' : `+${t.min}강 도달 시 해금`}</div>
+  $('dex-cnt').textContent = d.maxLv;
+  $('dex-tabs').innerHTML = GRADES.map(g => `<button class="dex-tab ${g.id === dexGrade ? 'on' : ''}" data-g="${g.id}">${g.label}</button>`).join('');
+  $('dex-tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => openDex(+b.dataset.g)));
+  const G = GRADES[dexGrade - 1];
+  const baseLv = (dexGrade - 1) * 10 + 1;
+  $('dex-grid').innerHTML = G.list.map((item, i) => {
+    const lv = baseLv + i, open = d.maxLv >= lv;
+    return `<div class="dex-item ${open ? '' : 'locked'}">
+      <div class="dex-dot" style="background:linear-gradient(135deg,${open ? item[2] : '#444'},${open ? item[3] : '#222'})">${open ? item[1] : '🔒'}</div>
+      <div><b>+${lv} ${open ? item[0] : '???'}</b><div style="color:${open ? 'var(--mint)' : 'var(--muted)'}">${open ? G.label + ' 해금 ✓' : `+${lv}강 도달 시 해금`}</div></div>
     </div>`;
   }).join('');
   $('dex-modal').classList.add('open');
@@ -551,7 +688,7 @@ $('btn-shield').addEventListener('click', () => {
   if (Store.data.shield <= 0) { $('item-modal').classList.add('open'); syncUI(); return; }
   Store.data.useShield = !Store.data.useShield; Store.write(); syncUI();
 });
-$('dex-btn').addEventListener('click', openDex);
+$('dex-btn').addEventListener('click', () => openDex(Math.max(1, Math.min(10, Math.ceil((Store.data.lv || 1) / 10)))));
 $('shop-btn').addEventListener('click', () => { syncUI(); $('item-modal').classList.add('open'); });
 $('sound-btn').addEventListener('click', () => { Store.data.sound = !Store.data.sound; Store.write(); syncUI(); });
 $('buy-luck').addEventListener('click', () => {
