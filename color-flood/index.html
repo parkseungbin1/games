@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>색 번지기</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;overflow:hidden}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:20px;letter-spacing:3px;font-weight:700}
+h1 span{background:linear-gradient(90deg,#ff8fab,#ffc75f,#5fd4a8,#6cb8ff,#9b8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
+a.home:hover,button.small:hover{color:var(--text)}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--accent);color:#0b0f18;font-weight:700}
+button.tool{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+button.tool:disabled{opacity:.35;cursor:default}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 12px;min-width:84px;text-align:center}
+.label{font-size:10px;color:var(--muted);letter-spacing:1px}
+.val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.val.warn{color:#ff8fab}
+#wrap{position:relative}
+canvas{display:block;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.45);touch-action:manipulation}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(11,15,24,.82);border-radius:10px;text-align:center;padding:12px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:22px;letter-spacing:2px}
+.overlay p{font-size:13px;color:var(--muted);line-height:1.7}
+.overlay p b{color:var(--text)}
+button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.colors{display:flex;gap:10px;justify-content:center}
+.colors button{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.15);cursor:pointer;position:relative;transition:transform .08s}
+.colors button:active{transform:scale(.9)}
+.colors button.cur{border-color:#fff;opacity:.35;cursor:default}
+.colors button span{position:absolute;right:-4px;bottom:-4px;font-size:10px;background:#0b0f18;color:var(--muted);border-radius:6px;padding:0 4px}
+@media (hover:none){.colors button span{display:none}}
+@media (max-width:420px){.colors{gap:7px}.colors button{width:42px;height:42px}}
+.help{font-size:11px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html">← 게임 목록</a>
+  <h1>COLOR <span>FLOOD</span></h1>
+  <button class="small" id="sound-btn">🔊 소리</button>
+</header>
+<div class="bar">
+  <div class="seg" id="sizes"></div>
+  <div class="seg" id="modes"></div>
+</div>
+<div class="bar">
+  <div class="box"><div class="label">남은 횟수</div><div class="val" id="moves">0</div></div>
+  <div class="box"><div class="label">차지한 칸</div><div class="val" id="owned">0%</div></div>
+  <div class="box"><div class="label" id="best-label">최고 기록</div><div class="val" id="best">-</div></div>
+</div>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="overlay hidden" id="overlay">
+    <h2 id="ov-title"></h2>
+    <p id="ov-text"></p>
+    <button class="main" id="ov-btn">새 판 (N)</button>
+  </div>
+</div>
+<div class="colors" id="colors"></div>
+<div class="bar">
+  <button class="tool" id="undo-btn">↶ 되돌리기 (U)</button>
+  <button class="tool" id="new-btn">새 판 (N)</button>
+</div>
+<div class="help">왼쪽 위 칸부터 색을 바꿔 같은 색 이웃을 흡수하세요. 정해진 횟수 안에 판 전체를 한 색으로!</div>
+
+<script>
+/* ========== 설정 ========== */
+const CONFIG = {
+  sizes: { small: { name: '작게', n: 10 }, medium: { name: '보통', n: 14 }, large: { name: '크게', n: 18 } },
+  palette: ['#ff8fab', '#ffc75f', '#5fd4a8', '#6cb8ff', '#9b8cff', '#ff9b6a'],
+  slack: 2,                // 컴퓨터(탐욕 풀이) 횟수 + 2 = 제한 횟수
+  waveStepMs: 16, maxBoardPx: 520,
+  keys: { best: 'colorflood-best', daily: 'colorflood-daily', size: 'colorflood-size', mode: 'colorflood-mode', sound: 'colorflood-sound' },
+};
+const MODES = { random: '무작위', daily: '오늘의 판' };
+const NC = CONFIG.palette.length;
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+function objOr(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+
+/* ========== 소리 ========== */
+const Sound = {
+  on: Store.get(CONFIG.keys.sound, 'on') !== 'off', ctx: null,
+  tone(freq, dur, { type = 'triangle', vol = 0.07, delay = 0, slide = 0 } = {}) {
+    if (!this.on) return;
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+    const ac = this.ctx; if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  pick(c, gained) { // 색마다 다른 음, 많이 흡수할수록 꼬리 음이 길어진다
+    const base = [523, 587, 659, 784, 880, 988][c];
+    this.tone(base, 0.12, { vol: 0.08 });
+    const n = Math.min(6, Math.ceil(gained / 4));
+    for (let i = 1; i <= n; i++) this.tone(base * (1 + i * 0.12), 0.06, { type: 'sine', vol: 0.03, delay: i * 0.04 });
+  },
+  undo() { this.tone(500, 0.1, { type: 'sine', vol: 0.06, slide: -200 }); },
+  deny() { this.tone(180, 0.06, { type: 'square', vol: 0.03 }); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
+  fail() { [392, 330, 262].forEach((f, i) => this.tone(f, 0.22, { vol: 0.08, delay: i * 0.15 })); },
+};
+function setSound(on, quiet) {
+  Sound.on = on; Store.set(CONFIG.keys.sound, on ? 'on' : 'off');
+  $('sound-btn').textContent = on ? '🔊 소리' : '🔇 소리';
+  if (on && !quiet) Sound.pick(0, 0);
+}
+
+/* ========== 난수 (오늘의 판은 날짜로 정해진다) ========== */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function todayKey() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+
+/* ========== 판 규칙 ========== */
+function makeGrid(n, rnd) { const g = new Uint8Array(n * n); for (let i = 0; i < g.length; i++) g[i] = Math.floor(rnd() * NC); return g; }
+function neighbors(i, n) { const x = i % n, y = (i / n) | 0, r = []; if (x) r.push(i - 1); if (x < n - 1) r.push(i + 1); if (y) r.push(i - n); if (y < n - 1) r.push(i + n); return r; }
+// 내 영역(owned)을 색 c로 바꾸고, 붙어 있는 c색 칸을 모두 흡수. 흡수한 칸의 '거리'를 돌려준다
+function flood(grid, owned, n, c) {
+  const q = [], depth = new Int16Array(n * n).fill(-1);
+  for (let i = 0; i < grid.length; i++) if (owned[i]) { grid[i] = c; }
+  // 거리 기준점은 왼쪽 위 칸: 영역 안에서의 BFS 거리
+  q.push(0); depth[0] = 0; let h = 0;
+  while (h < q.length) {
+    const i = q[h++];
+    for (const j of neighbors(i, n)) {
+      if (depth[j] >= 0) continue;
+      if (owned[j] || grid[j] === c) { depth[j] = depth[i] + 1; if (!owned[j]) owned[j] = 2; q.push(j); }
+    }
+  }
+  let gained = 0; for (let i = 0; i < owned.length; i++) if (owned[i] === 2) { owned[i] = 1; gained++; }
+  return { gained, depth };
+}
+function initOwned(grid, n) { const owned = new Uint8Array(n * n); owned[0] = 1; flood(grid, owned, n, grid[0]); return owned; }
+function countOwned(owned) { let c = 0; for (const v of owned) c += v; return c; }
+// 탐욕 풀이: 매번 가장 많이 흡수하는 색을 고른다 (같으면 번호 작은 색). 결정적이라 같은 판은 늘 같은 답
+function greedySolve(grid0, n) {
+  const grid = grid0.slice(), owned = initOwned(grid, n); let moves = 0;
+  while (countOwned(owned) < n * n && moves < 200) {
+    let bestC = -1, bestGain = -1;
+    for (let c = 0; c < NC; c++) {
+      if (c === grid[0]) continue;
+      const g2 = grid.slice(), o2 = owned.slice(), { gained } = flood(g2, o2, n, c);
+      if (gained > bestGain) { bestGain = gained; bestC = c; }
+    }
+    flood(grid, owned, n, bestC); moves++;
+  }
+  return moves;
+}
+
+/* ========== 게임 ========== */
+const Game = {
+  size: CONFIG.sizes[Store.get(CONFIG.keys.size, 'medium')] ? Store.get(CONFIG.keys.size, 'medium') : 'medium',
+  mode: MODES[Store.get(CONFIG.keys.mode, 'random')] ? Store.get(CONFIG.keys.mode, 'random') : 'random',
+  n: 14, grid: null, owned: null, moves: 0, limit: 0, cpu: 0, state: 'play', undo: null, undoUsed: false,
+  oldColor: null, changeAt: null, animUntil: 0, dirty: true, day: 0,
+
+  newGame() {
+    this.n = CONFIG.sizes[this.size].n; this.day = todayKey();
+    const seed = this.mode === 'daily' ? this.day * 10 + this.n : (Math.random() * 2 ** 31) | 0;
+    this.grid = makeGrid(this.n, mulberry32(seed));
+    this.owned = initOwned(this.grid, this.n);
+    this.cpu = greedySolve(this.grid, this.n); this.limit = this.cpu + CONFIG.slack;
+    this.moves = 0; this.state = 'play'; this.undo = null; this.undoUsed = false;
+    this.oldColor = this.grid.slice(); this.changeAt = new Float64Array(this.n * this.n);
+    UI.hideOverlay(); Render.resize(); UI.update();
+    if (this.mode === 'daily') { const done = objOr(Store.get(CONFIG.keys.daily, {}))[this.dailyKey()]; if (done) UI.overlay('오늘의 판 완료 ✓', `오늘 이 크기는 <b>${done}수</b>로 깼어요.<br>다시 해 볼 수는 있지만 기록은 처음 것만 남아요.`, '다시 해 보기'); }
+  },
+  dailyKey() { return this.day + '-' + this.size; },
+
+  pick(c) {
+    if (this.state !== 'play') return;
+    if (c === this.grid[0]) return Sound.deny();
+    this.undo = { grid: this.grid.slice(), owned: this.owned.slice(), moves: this.moves };
+    const before = this.grid.slice();
+    const { gained, depth } = flood(this.grid, this.owned, this.n, c);
+    this.moves++;
+    // 거리순으로 번지듯 색이 바뀐다 (데이터는 이미 바뀜, 그림만 늦게)
+    const now = performance.now(); let maxD = 0;
+    for (let i = 0; i < this.grid.length; i++) if (this.owned[i] && depth[i] >= 0) {
+      this.oldColor[i] = before[i]; this.changeAt[i] = now + depth[i] * CONFIG.waveStepMs; maxD = Math.max(maxD, depth[i]);
+    }
+    this.animate(maxD * CONFIG.waveStepMs + 200);
+    Sound.pick(c, gained);
+    if (countOwned(this.owned) === this.n * this.n) this.win();
+    else if (this.moves >= this.limit) this.lose();
+    UI.update();
+  },
+
+  doUndo() {
+    if (this.state !== 'play' || !this.undo || this.undoUsed) return Sound.deny();
+    Object.assign(this, { grid: this.undo.grid, owned: this.undo.owned, moves: this.undo.moves });
+    this.undo = null; this.undoUsed = true; // 한 판에 한 번만
+    this.oldColor = this.grid.slice(); this.changeAt.fill(0);
+    Sound.undo(); this.dirty = true; UI.update();
+  },
+
+  win() {
+    this.state = 'won';
+    const used = this.moves, diff = this.cpu - used;
+    let extra = '';
+    if (this.mode === 'daily') {
+      const all = objOr(Store.get(CONFIG.keys.daily, {}));
+      if (!all[this.dailyKey()]) { all[this.dailyKey()] = used; Store.set(CONFIG.keys.daily, all); }
+    } else {
+      const best = objOr(Store.get(CONFIG.keys.best, {}));
+      const key = this.size, prev = typeof best[key] === 'number' ? best[key] : null;
+      // 판마다 제한이 달라서 '남긴 횟수'를 기록으로 쓴다
+      const left = this.limit - used;
+      if (prev === null || left > prev) { best[key] = left; Store.set(CONFIG.keys.best, best); extra = '<br>🎉 최고 기록 (남긴 횟수)!'; }
+    }
+    const vs = diff > 0 ? `컴퓨터보다 <b>${diff}수</b> 적게! 🧠` : diff === 0 ? '컴퓨터와 같은 수!' : `컴퓨터는 ${this.cpu}수에 풀었어요`;
+    Sound.win();
+    setTimeout(() => this.state === 'won' && UI.overlay('한 색으로 완성! 🌈', `<b>${used}수</b> 사용 (제한 ${this.limit})<br>${vs}${extra}`, '새 판 (N)'), 600);
+  },
+  lose() {
+    this.state = 'lost'; Sound.fail();
+    setTimeout(() => this.state === 'lost' && UI.overlay('횟수를 다 썼어요', `${Math.round(countOwned(this.owned) / (this.n * this.n) * 100)}%까지 차지했어요.<br>컴퓨터는 ${this.cpu}수에 풀었어요.`, '새 판 (N)'), 600);
+  },
+  animate(ms) { this.animUntil = Math.max(this.animUntil, performance.now() + ms); this.dirty = true; },
+};
+
+/* ========== 그리기 ========== */
+const Render = {
+  cell: 30,
+  resize() {
+    const n = Game.n, px = Math.min(innerWidth - 20, innerHeight - 290, CONFIG.maxBoardPx);
+    this.cell = Math.max(12, Math.floor(px / n));
+    const s = this.cell * n;
+    cv.width = Math.round(s * dpr); cv.height = Math.round(s * dpr); cv.style.width = s + 'px'; cv.style.height = s + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Game.dirty = true;
+  },
+  draw(now) {
+    const n = Game.n, C = this.cell, P = CONFIG.palette;
+    for (let i = 0; i < n * n; i++) {
+      const x = (i % n) * C, y = ((i / n) | 0) * C, t = now - Game.changeAt[i];
+      const col = t >= 0 ? Game.grid[i] : Game.oldColor[i];
+      ctx.fillStyle = P[col]; ctx.fillRect(x, y, C, C);
+      if (t >= 0 && t < 160) { ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - t / 160)})`; ctx.fillRect(x, y, C, C); } // 번질 때 반짝
+      if (!Game.owned[i]) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + C - 3, C, 3); }
+    }
+    // 내 영역 테두리
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < n * n; i++) {
+      if (!Game.owned[i] || now < Game.changeAt[i]) continue;
+      const x = (i % n) * C, y = ((i / n) | 0) * C, cx = i % n, cy = (i / n) | 0;
+      const own = (xx, yy) => xx >= 0 && yy >= 0 && xx < n && yy < n && Game.owned[yy * n + xx] && now >= Game.changeAt[yy * n + xx];
+      if (!own(cx, cy - 1)) { ctx.moveTo(x, y + 1); ctx.lineTo(x + C, y + 1); }
+      if (!own(cx, cy + 1)) { ctx.moveTo(x, y + C - 1); ctx.lineTo(x + C, y + C - 1); }
+      if (!own(cx - 1, cy)) { ctx.moveTo(x + 1, y); ctx.lineTo(x + 1, y + C); }
+      if (!own(cx + 1, cy)) { ctx.moveTo(x + C - 1, y); ctx.lineTo(x + C - 1, y + C); }
+    }
+    ctx.stroke();
+    // 시작점 표시
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(C / 2, C / 2, Math.max(2, C * 0.12), 0, Math.PI * 2); ctx.fill();
+  },
+};
+
+/* ========== 화면 위 정보 ========== */
+const UI = {
+  update() {
+    const left = Game.limit - Game.moves;
+    $('moves').textContent = `${left} / ${Game.limit}`;
+    $('moves').classList.toggle('warn', left <= 2 && Game.state === 'play');
+    $('owned').textContent = Math.round(countOwned(Game.owned) / (Game.n * Game.n) * 100) + '%';
+    if (Game.mode === 'daily') {
+      $('best-label').textContent = '오늘 기록';
+      const d = objOr(Store.get(CONFIG.keys.daily, {}))[Game.dailyKey()];
+      $('best').textContent = d ? d + '수' : '-';
+    } else {
+      $('best-label').textContent = '최고 (남긴 수)';
+      const b = objOr(Store.get(CONFIG.keys.best, {}))[Game.size];
+      $('best').textContent = typeof b === 'number' ? b : '-';
+    }
+    document.querySelectorAll('#colors button').forEach((b, c) => b.classList.toggle('cur', c === Game.grid[0]));
+    $('undo-btn').disabled = !Game.undo || Game.undoUsed || Game.state !== 'play';
+  },
+  overlay(title, html, btn) { $('ov-title').textContent = title; $('ov-text').innerHTML = html; $('ov-btn').textContent = btn; $('overlay').classList.remove('hidden'); },
+  hideOverlay() { $('overlay').classList.add('hidden'); },
+  seg(boxId, items, current, onPick) {
+    const box = $(boxId); box.innerHTML = '';
+    for (const [key, label] of Object.entries(items)) {
+      const b = document.createElement('button'); b.textContent = label; b.classList.toggle('on', key === current);
+      b.addEventListener('click', () => { onPick(key); b.blur(); }); box.appendChild(b);
+    }
+  },
+  build() {
+    this.seg('sizes', Object.fromEntries(Object.entries(CONFIG.sizes).map(([k, v]) => [k, v.name])), Game.size, k => { Game.size = k; Store.set(CONFIG.keys.size, k); UI.build(); Game.newGame(); });
+    this.seg('modes', MODES, Game.mode, k => { Game.mode = k; Store.set(CONFIG.keys.mode, k); UI.build(); Game.newGame(); });
+    const box = $('colors');
+    if (!box.children.length) CONFIG.palette.forEach((col, c) => {
+      const b = document.createElement('button'); b.style.background = col; b.setAttribute('aria-label', '색 ' + (c + 1));
+      b.innerHTML = `<span>${c + 1}</span>`;
+      b.addEventListener('click', () => { Game.pick(c); b.blur(); }); box.appendChild(b);
+    });
+  },
+};
+
+/* ========== 입력 ========== */
+addEventListener('keydown', e => {
+  const c = e.code;
+  const m = /^Digit([1-6])$/.exec(c) || /^Numpad([1-6])$/.exec(c);
+  if (m) return Game.pick(+m[1] - 1);
+  if (c === 'KeyU' || (c === 'KeyZ' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); return Game.doUndo(); }
+  if (c === 'KeyN') return Game.newGame();
+  if (c === 'KeyM') return setSound(!Sound.on);
+  if ((c === 'Enter' || c === 'Space') && Game.state !== 'play') { e.preventDefault(); Game.newGame(); }
+});
+// 판에서 칸을 눌러도 그 칸의 색을 고른 것으로 친다
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), C = Render.cell;
+  const x = Math.floor((e.clientX - r.left) / C), y = Math.floor((e.clientY - r.top) / C);
+  if (x >= 0 && y >= 0 && x < Game.n && y < Game.n) Game.pick(Game.grid[y * Game.n + x]);
+});
+$('undo-btn').addEventListener('click', e => { Game.doUndo(); e.currentTarget.blur(); });
+$('new-btn').addEventListener('click', e => { Game.newGame(); e.currentTarget.blur(); });
+$('ov-btn').addEventListener('click', () => { if (Game.state === 'play') UI.hideOverlay(); else Game.newGame(); });
+$('sound-btn').addEventListener('click', e => { setSound(!Sound.on); e.currentTarget.blur(); });
+let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => Render.resize(), 100); });
+
+setSound(Sound.on, true);
+UI.build(); Game.newGame();
+let needFinal = false;
+function frame() {
+  const now = performance.now(), animating = now < Game.animUntil;
+  if (Game.dirty || animating || needFinal) { Render.draw(now); Game.dirty = false; needFinal = animating; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
