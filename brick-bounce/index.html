@@ -93,7 +93,8 @@ let scale = 1;
 let state = 'title'; // title | play | pause | clear | over
 let score = 0, best = +localStorage.getItem(BEST_KEY) || 0, stage = 1, lives = 3;
 let bricks = [], balls = [], drops = [], parts = [], rings = [];
-let paddle = { x: W / 2, w: PW_BASE }, targetX = null, mouseMode = false, paddleHitT = 0;
+let paddle = { x: W / 2, w: PW_BASE }, targetX = null, mouseMode = false, paddleHitT = 0, gauge = 0;
+const BB_KITTY = new Image(); BB_KITTY.src = '../assets/star-kitty.png';
 let wideT = 0, slowT = 0, combo = 0, clearT = 0, keyDir = 0;
 
 /* ---------- 효과음 (Web Audio로 직접 합성) ---------- */
@@ -187,7 +188,12 @@ function norm(b) {
 function hitBrick(b) {
   for (const k of bricks) {
     if (!circleRect(b.x, b.y, k.x, k.y, BW, BH)) continue;
-    k.hp--; combo++;
+    k.hp--; combo++; gauge = Math.min(100, gauge + 8);
+    if (gauge >= 100 && state === 'play') {
+      gauge = 0; wideT = Math.max(wideT, 7);
+      if (balls.length < 6 && balls[0]) { const b0 = balls[0]; balls.push({ x: b0.x, y: b0.y, dx: -b0.dx, dy: b0.dy, stuck: false }); }
+      banner = { text: '✨ 고양이 필살기! 멀티볼 + 와이드!', t: 1.4 }; SFX.power();
+    }
     if (k.hp <= 0) {
       score += 50 + (combo - 1) * 10;
       bricks.splice(bricks.indexOf(k), 1);
@@ -384,7 +390,16 @@ function draw() {
     }
     ctx.fillStyle = 'rgba(255,120,160,0.85)';
     ctx.beginPath(); ctx.arc(paddle.x - 7, PADDLE_Y + 7.5, 1.5, 0, Math.PI * 2); ctx.arc(paddle.x + 7, PADDLE_Y + 7.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    // 패들 위 귀여운 우주 고양이 응원단
+    if (BB_KITTY.complete && BB_KITTY.naturalWidth > 0) {
+      ctx.drawImage(BB_KITTY, paddle.x - 13, PADDLE_Y - 24, 26, 26);
+    }
     ctx.restore();
+  }
+  // 필살기 게이지 바
+  if (state === 'play') {
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(10, H - 10, W - 20, 4);
+    ctx.fillStyle = '#ffe08a'; ctx.fillRect(10, H - 10, (W - 20) * (gauge / 100), 4);
   }
   // 공
   for (const b of balls) {

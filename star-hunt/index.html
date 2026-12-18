@@ -183,7 +183,7 @@ const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Mat
 function reset() {
   const hp0 = PC.hp + (shipId === 'puppy' ? 1 : 0) + (window.Arcade ? Arcade.getUpgrade('hpBoost') : 0);
   const rps0 = 1 + (window.Arcade && Arcade.isSupporter() ? 1 : 0);
-  pl = { x: W / 2, y: H - 90, hp: hp0, maxHp: hp0, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0, shootT: 0, hurtT: 0, shots: 0, rps: rps0 };
+  pl = { x: W / 2, y: H - 90, hp: hp0, maxHp: hp0, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0, shootT: 0, hurtT: 0, shots: 0, rps: rps0, fever: 0, feverT: 0 };
   if ($('rps-btn')) $('rps-btn').textContent = `✌️ 슬롯 (${rps0})`;
   up = Object.fromEntries(Object.keys(CONFIG.upgrades).map(k => [k, 0]));
   time = 0; score = 0; level = 1; xp = 0; xpNeed = CONFIG.xpTable[0]; spawnAcc = 0;
@@ -261,6 +261,10 @@ function damage(e, d) {
   if (e.hp > 0) return;
   e.alive = false; kills++;
   const isBoss = e.type === 'boss', E = isBoss ? CONFIG.boss : CONFIG.enemies[e.type];
+  if (pl.feverT <= 0) {
+    pl.fever = Math.min(100, pl.fever + (isBoss ? 50 : 6));
+    if (pl.fever >= 100) { pl.fever = 0; pl.feverT = 6; Sound.level(); banner('🌈 무지개 피버 모드! (6초)', 1.8); }
+  }
   score += E.score; explode(e.x, e.y, isBoss ? 60 : e.r > 15 ? 16 : 8, isBoss ? '#ffc75f' : E.color);
   Sound.kill(isBoss || e.r > 15);
   const n = E.xp;
@@ -332,6 +336,8 @@ function update(dt) {
   const targetTilt = Math.max(-0.28, Math.min(0.28, (pl.x - prevX) * 0.035));
   pl.tilt += (targetTilt - pl.tilt) * Math.min(1, dt * 18);
   pl.inv = Math.max(0, pl.inv - dt);
+  pl.feverT = Math.max(0, pl.feverT - dt);
+  if (pl.feverT > 0) pl.inv = Math.max(pl.inv, 0.1);
   pl.shootT = Math.max(0, pl.shootT - dt);
   pl.hurtT = Math.max(0, pl.hurtT - dt);
   const regenS = CONFIG.shieldRegenS * (shipId === 'puppy' ? 0.5 : 1);
@@ -422,7 +428,7 @@ function draw() {
   for (const g of gems.items) { ctx.fillStyle = g.big ? '#ffc75f' : '#7ee0e8'; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 6; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
   for (const e of enemies.items) drawEnemy(e);
   const S = activeShip();
-  ctx.fillStyle = S.bullet; ctx.shadowColor = S.glow; ctx.shadowBlur = 6;
+  ctx.fillStyle = pl.feverT > 0 ? '#ffe08a' : S.bullet; ctx.shadowColor = pl.feverT > 0 ? '#ff8fab' : S.glow; ctx.shadowBlur = pl.feverT > 0 ? 12 : 6;
   for (const b of bullets.items) { ctx.fillRect(b.x - 2, b.y - 7, 4, 12); }
   ctx.shadowBlur = 0;
   for (const b of eBullets.items) { ctx.fillStyle = '#ff5c7a'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffd0dc'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); ctx.fill(); }
@@ -431,6 +437,7 @@ function draw() {
   ctx.globalAlpha = 1;
   ctx.restore();
   if (flashT > 0) { ctx.fillStyle = `rgba(255,80,110,${flashT})`; ctx.fillRect(0, 0, W, H); }
+  if (pl.feverT > 0) { ctx.strokeStyle = `hsla(${(time * 240) % 360},90%,70%,.65)`; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6); }
   if (state !== 'title') drawHud();
 }
 function drawEnemy(e) {
