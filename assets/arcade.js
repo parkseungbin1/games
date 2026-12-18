@@ -22,6 +22,8 @@
     charStyle: 'starlight-char-style',
     stages: 'starlight-stages',
     village: 'starlight-village',
+    bgmTrack: 'starlight-bgm-track',
+    bgmVol: 'starlight-bgm-vol',
   };
   const VILLAGE_BLDGS = [
     { id: 'tent',       icon: '🏕️', name: '별빛 텐트',       baseCost: 150,   rate: 2,   max: 5, freeLv1: true,  desc: '별빛 친구들이 쉬어가는 포근한 아지트' },
@@ -174,29 +176,110 @@
     setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, 3200);
   }
 
-  // 가벼운 Web Audio 루프 BGM
+  // 🎵 유료 게임급 3종 멀티트랙 Web Audio BGM 엔진 (오르골 · 로파이 · 아케이드 + 에코 리버브)
+  const BGM_TRACKS = {
+    musicbox: {
+      name: '🌙 별빛 오르골', ms: 340,
+      mel: [659, 784, 988, 880, 784, 659, 587, 659, 784, 659, 523, 0, 587, 659, 784, 880, 988, 880, 784, 659, 587, 523, 587, 0],
+      bas: [262, 330, 392, 220, 262, 330, 175, 220, 262, 196, 247, 294, 175, 220, 262, 196, 247, 294, 262, 330, 392, 262, 330, 392],
+    },
+    lofi: {
+      name: '☕ 딸기우유 로파이', ms: 420,
+      chords: [
+        [262, 330, 392, 494], [262, 330, 392, 494],
+        [220, 262, 330, 392], [220, 262, 330, 392],
+        [294, 349, 440, 523], [294, 349, 440, 523],
+        [196, 247, 294, 349], [196, 247, 294, 392],
+      ],
+      mel: [523, 0, 659, 587, 494, 0, 440, 523, 587, 0, 659, 523, 494, 0, 392, 440],
+      bas: [131, 131, 131, 131, 110, 110, 110, 110, 147, 147, 147, 147, 98, 98, 98, 123],
+    },
+    arcade: {
+      name: '🎮 별빛 아케이드', ms: 210,
+      mel: [523, 659, 784, 1047, 988, 784, 659, 784, 880, 784, 659, 587, 523, 587, 659, 784],
+      bas: [131, 262, 131, 262, 110, 220, 110, 220, 175, 349, 175, 349, 196, 392, 196, 392],
+    },
+  };
   const BGM = {
     on: get(K.bgm, false),
-    timer: null, ctx: null, step: 0,
-    notes: [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 659, 587, 523, 392],
+    track: get(K.bgmTrack, 'musicbox'),
+    vol: Math.min(1, Math.max(0, Number.isFinite(+get(K.bgmVol, 0.7)) ? +get(K.bgmVol, 0.7) : 0.7)),
+    timer: null, ctx: null, master: null, delay: null, step: 0,
+    ensureBus() {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (!this.master) {
+        const ac = this.ctx;
+        this.master = ac.createGain();
+        this.master.gain.value = this.vol * 0.85;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 3200;
+        const dl = ac.createDelay(0.6); dl.delayTime.value = 0.28;
+        const fb = ac.createGain(); fb.gain.value = 0.24;
+        const wet = ac.createGain(); wet.gain.value = 0.32;
+        this.master.connect(lp);
+        lp.connect(ac.destination);
+        lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ac.destination);
+        this.delay = dl;
+      }
+      return this.ctx;
+    },
+    setVol(v) {
+      this.vol = Math.min(1, Math.max(0, +v || 0));
+      set(K.bgmVol, this.vol);
+      if (this.master) this.master.gain.value = this.vol * 0.85;
+    },
+    setTrack(id) {
+      if (!BGM_TRACKS[id]) return;
+      this.track = id; set(K.bgmTrack, id);
+      this.step = 0;
+      if (this.on) { this.stop(); this.start(); }
+      window.dispatchEvent(new CustomEvent('arcade:update'));
+    },
     toggle() {
       this.on = !this.on; set(K.bgm, this.on);
       if (this.on) this.start(); else this.stop();
       return this.on;
     },
+    note(freq, dur, { type = 'sine', gain = 0.04, atk = 0.015 } = {}) {
+      if (!freq || !this.ctx || !this.master) return;
+      const ac = this.ctx, t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.03);
+    },
+    tick() {
+      if (!this.on || document.hidden) return;
+      const ac = this.ensureBus(); if (!ac) return;
+      const tr = BGM_TRACKS[this.track] || BGM_TRACKS.musicbox;
+      const s = this.step++;
+      if (this.track === 'musicbox') {
+        const m = tr.mel[s % tr.mel.length], b = tr.bas[s % tr.bas.length];
+        if (m) { this.note(m, 0.72, { type: 'sine', gain: 0.052, atk: 0.008 }); this.note(m * 2, 0.28, { type: 'sine', gain: 0.014, atk: 0.005 }); }
+        if (b) this.note(b, 0.55, { type: 'triangle', gain: 0.024, atk: 0.02 });
+      } else if (this.track === 'lofi') {
+        if (s % 2 === 0) {
+          const ch = tr.chords[Math.floor(s / 2) % tr.chords.length];
+          ch.forEach(f => this.note(f, 0.85, { type: 'triangle', gain: 0.02, atk: 0.04 }));
+        }
+        const m = tr.mel[s % tr.mel.length], b = tr.bas[s % tr.bas.length];
+        if (m) this.note(m, 0.55, { type: 'sine', gain: 0.038, atk: 0.02 });
+        if (b && s % 2 === 0) this.note(b, 0.65, { type: 'sine', gain: 0.045, atk: 0.02 });
+      } else {
+        const m = tr.mel[s % tr.mel.length], b = tr.bas[s % tr.bas.length];
+        if (m) this.note(m, 0.19, { type: 'triangle', gain: 0.045, atk: 0.006 });
+        if (b) this.note(b, 0.16, { type: 'sine', gain: 0.036, atk: 0.008 });
+      }
+    },
     start() {
       if (!this.on || this.timer) return;
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!this.ctx) this.ctx = new AC();
-      this.timer = setInterval(() => {
-        if (!this.on || document.hidden) return;
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        const f = this.notes[this.step++ % this.notes.length];
-        const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.022, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.26);
-      }, 280);
+      const tr = BGM_TRACKS[this.track] || BGM_TRACKS.musicbox;
+      this.ensureBus();
+      this.tick();
+      this.timer = setInterval(() => this.tick(), tr.ms);
     },
     stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
   };
@@ -567,30 +650,28 @@
     },
     cuteSfx(kind = 'boop') {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        if (!BGM.ctx) BGM.ctx = new AC();
-        const ac = BGM.ctx; if (ac.state === 'suspended') ac.resume();
+        const ac = BGM.ensureBus(); if (!ac) return;
         const t = ac.currentTime;
-        const playTone = (f1, f2, dur, delay = 0, vol = 0.06, type = 'sine') => {
+        const playTone = (f1, f2, dur, delay = 0, vol = 0.065, type = 'sine') => {
           const o = ac.createOscillator(), g = ac.createGain();
           o.type = type; o.frequency.setValueAtTime(f1, t + delay);
           o.frequency.exponentialRampToValueAtTime(f2, t + delay + dur);
           g.gain.setValueAtTime(0.0001, t + delay);
-          g.gain.exponentialRampToValueAtTime(vol, t + delay + 0.015);
+          g.gain.exponentialRampToValueAtTime(vol, t + delay + 0.012);
           g.gain.exponentialRampToValueAtTime(0.0001, t + delay + dur);
-          o.connect(g); g.connect(ac.destination);
-          o.start(t + delay); o.stop(t + delay + dur + 0.02);
+          o.connect(g); g.connect(BGM.master || ac.destination);
+          o.start(t + delay); o.stop(t + delay + dur + 0.03);
         };
         if (kind === 'cheer') {
-          playTone(587, 880, 0.11, 0, 0.06, 'triangle');
-          playTone(784, 1175, 0.14, 0.08, 0.06, 'sine');
-          playTone(1047, 1397, 0.18, 0.16, 0.05, 'sine');
+          playTone(587, 880, 0.14, 0, 0.06, 'triangle');
+          playTone(784, 1175, 0.18, 0.07, 0.06, 'sine');
+          playTone(1047, 1568, 0.26, 0.14, 0.055, 'sine');
         } else if (kind === 'sleepy') {
-          playTone(523, 440, 0.22, 0, 0.045, 'sine');
-          playTone(440, 392, 0.26, 0.14, 0.035, 'sine');
+          playTone(523, 440, 0.28, 0, 0.05, 'sine');
+          playTone(440, 392, 0.34, 0.14, 0.04, 'sine');
         } else {
-          playTone(460, 780, 0.12, 0, 0.06, 'sine');
-          playTone(720, 960, 0.09, 0.06, 0.04, 'triangle');
+          playTone(480, 820, 0.13, 0, 0.065, 'sine');
+          playTone(760, 1080, 0.11, 0.05, 0.04, 'triangle');
         }
       } catch {}
     },

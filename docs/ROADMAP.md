@@ -43,6 +43,7 @@
 - [x] **🏓 튕겨 깨기 60fps 최적화 + 아이템 8종 + 액티브 필살기** ([BRICK_BOUNCE_UPGRADE_PLAN.md](BRICK_BOUNCE_UPGRADE_PLAN.md)): 벽돌 오프스크린 캐싱 & `shadowBlur` 제거, 파이어볼·레이저·바닥 방어막·폭탄 공 추가, 직접 발동 `⚡ 별빛 유성우` 필살기
 - [x] **⚡ 전 게임 60fps 일괄 성능 최적화** ([PERF_60FPS_PLAN.md](PERF_60FPS_PLAN.md)): 전 11개 캔버스 게임 `dpr <= 1.5` 상한 적용, `shadowBlur` 실시간 블러 전면 제거, 대시보드 `backdrop-filter`·`filter: blur` 제거
 - [x] **🏡 나만의 별빛 마을 (`STARLIGHT VILLAGE`)** ([STARLIGHT_VILLAGE_GDD.md](STARLIGHT_VILLAGE_GDD.md)): 대시보드 상단 60fps 인터랙티브 마을(8종 건물 건설·Lv.5 업그레이드, 회전 관람차·벚꽃잎·분수대, 아장아장 노는 8종 친구들, 최대 24시간 방치 코인 수확)
+- [x] **🎵 사운드 리마스터** ([SOUND_REMASTER_PLAN.md](SOUND_REMASTER_PLAN.md)): 에코 리버브 포함 3종 멀티트랙 BGM(`🌙 별빛 오르골`, `☕ 딸기우유 로파이`, `🎮 별빛 아케이드`), 설정 창 트랙 선택·볼륨 슬라이더, 말랑 효과음 업그레이드
 
 ---
 

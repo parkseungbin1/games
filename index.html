@@ -101,7 +101,7 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
 .vil-item b{font-size:13px;color:var(--text)}
 .vil-item small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 </style>
-<script src="assets/arcade.js?v=13"></script>
+<script src="assets/arcade.js?v=14"></script>
 </head>
 <body>
 <div class="dream-clouds"><i></i><i></i><i></i></div>
@@ -307,9 +307,19 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
       <span style="font-size:13px;font-weight:700">🐾 게임 속 응원 펫</span>
       <button class="arcade-pill" id="set-pet-btn">ON</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:8px">
       <span style="font-size:13px;font-weight:700">🎵 배경음악 (BGM)</span>
       <button class="arcade-pill" id="set-bgm-btn">OFF</button>
+    </div>
+    <div id="bgm-track-opts" style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">
+      <button class="arcade-pill" data-track="musicbox">🌙 오르골</button>
+      <button class="arcade-pill" data-track="lofi">☕ 로파이</button>
+      <button class="arcade-pill" data-track="arcade">🎮 아케이드</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-size:12px;color:var(--muted)">🔊 볼륨</span>
+      <input id="bgm-vol" type="range" min="0" max="100" value="70" style="flex:1;accent-color:#ffb3d9">
+      <span id="bgm-vol-txt" style="font-size:11.5px;min-width:34px;text-align:right">70%</span>
     </div>
     <div style="display:flex;gap:7px;padding-top:8px;border-top:1px solid var(--line)">
       <button class="arcade-pill" id="save-exp" style="flex:1;justify-content:center">💾 저장 백업</button>
@@ -399,6 +409,9 @@ function syncArcadeUI() {
   document.getElementById('ach-btn').textContent = `🏆 (${Object.keys(achs).length}/${Object.keys(Arcade.ACHS).length})`;
   document.getElementById('bgm-btn').textContent = Arcade.bgm.on ? '🎵 BGM ON' : '🔇 BGM OFF';
   const sb = document.getElementById('set-bgm-btn'); if (sb) sb.textContent = Arcade.bgm.on ? '🎵 ON' : '🔇 OFF';
+  document.querySelectorAll('#bgm-track-opts button').forEach(b => b.classList.toggle('gold', b.dataset.track === Arcade.bgm.track));
+  const bv = document.getElementById('bgm-vol'), bvt = document.getElementById('bgm-vol-txt');
+  if (bv && bvt) { const pct = Math.round(Arcade.bgm.vol * 100); bv.value = pct; bvt.textContent = pct + '%'; }
   const sp = document.getElementById('set-pet-btn'); if (sp) sp.textContent = Arcade.isPetOn() ? '🐾 ON' : '🐾 OFF';
   const curTheme = Arcade.getTheme();
   document.body.classList.toggle('theme-strawberry', curTheme === 'strawberry');
@@ -471,6 +484,15 @@ document.getElementById('set-pet-btn').addEventListener('click', () => {
 })();
 document.getElementById('bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
 document.getElementById('set-bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
+document.querySelectorAll('#bgm-track-opts button').forEach(b => b.addEventListener('click', () => {
+  Arcade.bgm.setTrack(b.dataset.track);
+  if (!Arcade.bgm.on) Arcade.bgm.toggle();
+  syncArcadeUI();
+}));
+document.getElementById('bgm-vol').addEventListener('input', e => {
+  Arcade.bgm.setVol(e.target.value / 100);
+  document.getElementById('bgm-vol-txt').textContent = e.target.value + '%';
+});
 document.getElementById('save-exp').addEventListener('click', () => {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('starlight-')) data[k] = localStorage.getItem(k); }
