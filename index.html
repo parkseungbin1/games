@@ -6,75 +6,110 @@
 <title>별빛 아케이드 · Starlight Arcade</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
-:root{--bg:#13162b;--panel:rgba(28,33,60,.86);--line:#343c6a;--text:#f3f5ff;--muted:#b2badb;--accent:#ffb3d1;--mint:#8df0d4;--sky:#8cd3ff}
+:root{--bg:#1c1b3a;--panel:rgba(44,40,82,.82);--modal-bg:#24214a;--line:rgba(255,196,225,.3);--text:#fff7fc;--muted:#d6c8eb;--accent:#ffb3d9;--mint:#96f2d7;--sky:#9ad8ff;--card-thumb:#181533}
+body.theme-strawberry{--bg:#fff0f6;--panel:rgba(255,255,255,.86);--modal-bg:#fff8fb;--line:rgba(255,158,198,.48);--text:#4b2b4a;--muted:#8a6288;--accent:#ff82b8;--mint:#4ec9a8;--sky:#62b5f5;--card-thumb:#ffe4f0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   background:
-    radial-gradient(circle at 15% 15%,rgba(255,179,209,.22) 0%,transparent 42%),
-    radial-gradient(circle at 85% 20%,rgba(140,211,255,.22) 0%,transparent 45%),
-    radial-gradient(circle at 50% 90%,rgba(141,240,212,.15) 0%,transparent 50%),
-    linear-gradient(180deg,#181c38 0%,#101326 100%);
-  color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;padding:42px 20px 60px;position:relative;overflow-x:hidden
+    radial-gradient(circle at 15% 15%,rgba(255,179,217,.32) 0%,transparent 44%),
+    radial-gradient(circle at 85% 18%,rgba(154,216,255,.28) 0%,transparent 46%),
+    radial-gradient(circle at 50% 90%,rgba(150,242,215,.22) 0%,transparent 52%),
+    linear-gradient(180deg,#262350 0%,#1a193a 55%,#141530 100%);
+  color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;padding:42px 20px 60px;position:relative;overflow-x:hidden;transition:background .5s,color .3s
+}
+body.theme-strawberry{
+  background:
+    radial-gradient(circle at 18% 12%,rgba(255,182,217,.55) 0%,transparent 45%),
+    radial-gradient(circle at 85% 20%,rgba(255,232,182,.5) 0%,transparent 45%),
+    radial-gradient(circle at 50% 90%,rgba(182,240,224,.45) 0%,transparent 50%),
+    linear-gradient(180deg,#fff3f8 0%,#ffe6f2 55%,#f6eaff 100%);
 }
 body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.62;
   background-image:
-    radial-gradient(2px 2px at 12% 18%,#fff,transparent),
-    radial-gradient(2px 2px at 28% 72%,#ffe6a8,transparent),
-    radial-gradient(1.5px 1.5px at 44% 26%,#ffb3d1,transparent),
-    radial-gradient(2px 2px at 67% 14%,#8df0d4,transparent),
+    radial-gradient(2.2px 2.2px at 12% 18%,#fff,transparent),
+    radial-gradient(2.4px 2.4px at 28% 72%,#ffe6a8,transparent),
+    radial-gradient(2px 2px at 44% 26%,#ffb3d1,transparent),
+    radial-gradient(2.2px 2.2px at 67% 14%,#8df0d4,transparent),
     radial-gradient(2px 2px at 82% 62%,#fff,transparent),
-    radial-gradient(1.5px 1.5px at 91% 34%,#8cd3ff,transparent),
-    radial-gradient(2px 2px at 20% 88%,#ffb3d1,transparent),
-    radial-gradient(1.5px 1.5px at 58% 82%,#ffe6a8,transparent);
-  background-size:320px 320px;animation:twinkle 5s ease-in-out infinite alternate
+    radial-gradient(2px 2px at 91% 34%,#8cd3ff,transparent),
+    radial-gradient(2.4px 2.4px at 20% 88%,#ffb3d1,transparent),
+    radial-gradient(2px 2px at 58% 82%,#ffe6a8,transparent);
+  background-size:300px 300px;animation:twinkle 4.5s ease-in-out infinite alternate
 }
-@keyframes twinkle{from{opacity:.38}to{opacity:.75}}
+.dream-clouds{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.dream-clouds i{position:absolute;border-radius:999px;filter:blur(24px);opacity:.26;animation:cloudDrift 18s ease-in-out infinite alternate}
+.dream-clouds i:nth-child(1){width:240px;height:90px;left:-40px;top:10%;background:#ffb3d9}
+.dream-clouds i:nth-child(2){width:280px;height:100px;right:-60px;top:36%;background:#9ad8ff;animation-delay:-6s}
+.dream-clouds i:nth-child(3){width:220px;height:85px;left:22%;bottom:8%;background:#ffe6a8;animation-delay:-11s}
+.shooting-star{position:fixed;top:12%;left:-10%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff,#ffe6a8);border-radius:99px;pointer-events:none;opacity:0;transform:rotate(18deg);animation:shoot 9s ease-in-out infinite;z-index:0}
+.shooting-star:nth-child(2){top:28%;animation-delay:4.5s;width:70px}
+@keyframes cloudDrift{from{transform:translateX(0) translateY(0)}to{transform:translateX(36px) translateY(-14px)}}
+@keyframes shoot{0%,72%{opacity:0;transform:translate(0,0) rotate(18deg)}78%{opacity:.9}92%,100%{opacity:0;transform:translate(115vw,32vh) rotate(18deg)}}
+@keyframes twinkle{from{opacity:.42}to{opacity:.82}}
 main{max-width:880px;margin:0 auto;position:relative;z-index:1}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:rgba(32,38,70,.72);border:1px solid rgba(255,179,209,.28);border-radius:20px;padding:20px 24px;margin-bottom:26px;backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(7,10,24,.35)}
-.hero-badge{display:inline-block;font-size:11px;font-weight:700;color:#171a2e;background:linear-gradient(90deg,#ffb3d1,#ffe08a,#8df0d4);border-radius:999px;padding:3px 10px;margin-bottom:8px}
-h1{font-size:27px;letter-spacing:1.5px;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:22px 26px;margin-bottom:24px;backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(18,12,42,.24);position:relative}
+.hero-badge{display:inline-block;font-size:11.5px;font-weight:800;color:#321b42;background:linear-gradient(90deg,#ffc2e2,#ffe49e,#a8f5df);border-radius:999px;padding:4px 12px;margin-bottom:8px;box-shadow:0 4px 12px rgba(255,179,217,.3)}
+h1{font-size:28px;letter-spacing:1.2px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.55}
+.mascots-wrap{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mascot-bub{background:rgba(255,247,252,.96);color:#42234d;border:2px solid #ffb3d9;border-radius:16px 16px 4px 16px;padding:6px 12px;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(255,150,200,.28);opacity:0;transform:translateY(6px) scale(.92);transition:opacity .22s,transform .22s;pointer-events:none;white-space:nowrap}
+.mascot-bub.show{opacity:1;transform:translateY(0) scale(1)}
 .mascots{display:flex;align-items:center;gap:8px}
-.mascots img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:floaty 3s ease-in-out infinite}
-.mascots img:nth-child(2){animation-delay:.4s}
-.mascots img:nth-child(3){animation-delay:.8s}
-.mascots img:nth-child(4){animation-delay:1.2s}
+.mascot-btn{position:relative;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,196,225,.35);border-radius:50%;width:56px;height:56px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),border-color .15s,background .15s}
+.mascot-btn:hover{transform:translateY(-4px) scale(1.08);border-color:var(--accent);background:rgba(255,196,225,.18)}
+.mascot-btn img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.28));animation:floaty 3s ease-in-out infinite;pointer-events:none}
+.mascot-btn:nth-child(2) img{animation-delay:.4s}
+.mascot-btn:nth-child(3) img{animation-delay:.8s}
+.mascot-btn:nth-child(4) img{animation-delay:1.2s}
+.mascot-btn.squish{animation:mascotSquish .45s cubic-bezier(.34,1.56,.64,1)}
+.mascot-zzz{position:absolute;top:-6px;right:-2px;font-size:12px;pointer-events:none;animation:floaty 2.2s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mascotSquish{0%{transform:scale(1,1)}28%{transform:scale(1.28,.74)}58%{transform:scale(.88,1.16)}100%{transform:scale(1,1)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s;backdrop-filter:blur(6px)}
-a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);box-shadow:0 12px 26px rgba(255,179,209,.16)}
-.thumb{height:110px;border-radius:12px;background:#0d1124;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+a.card{display:block;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:18px;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .22s;backdrop-filter:blur(8px)}
+a.card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent);box-shadow:0 14px 28px rgba(255,179,217,.24)}
+a.card:active{transform:scale(.96,.93)}
+.thumb{height:110px;border-radius:16px;background:var(--card-thumb);margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
 .thumb i{display:block;width:16px;height:16px;border-radius:4px}
 .card h2{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .card p{font-size:13px;color:var(--muted);line-height:1.6}
-.tag{display:inline-block;font-size:11px;color:var(--sky);background:rgba(140,211,255,.08);border:1px solid rgba(140,211,255,.25);border-radius:999px;padding:3px 9px;margin-top:10px}
+.tag{display:inline-block;font-size:11px;color:var(--sky);background:rgba(154,216,255,.12);border:1px solid rgba(154,216,255,.32);border-radius:999px;padding:3px 10px;margin-top:10px}
 .arcade-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
-.arcade-pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:border-color .12s}
-.arcade-pill:hover{border-color:var(--accent)}
-.arcade-pill.gold{background:linear-gradient(90deg,rgba(255,224,138,.2),rgba(255,179,209,.2));border-color:#ffe08a;color:#ffe08a}
-#dash-modal{position:fixed;inset:0;z-index:9990;background:rgba(10,12,28,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.arcade-pill{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:transform .22s cubic-bezier(.34,1.56,.64,1),border-color .14s,box-shadow .18s}
+.arcade-pill:hover{border-color:var(--accent);transform:translateY(-2px) scale(1.03);box-shadow:0 6px 14px rgba(255,179,217,.2)}
+.arcade-pill:active{transform:scale(.93,.88)}
+.arcade-pill.gold{background:linear-gradient(90deg,rgba(255,224,138,.28),rgba(255,179,217,.28));border-color:#ffd87a;color:#ffe49e}
+body.theme-strawberry .arcade-pill.gold{color:#7a4500;border-color:#ffaa6b}
+#dash-modal{position:fixed;inset:0;z-index:9990;background:rgba(16,12,36,.76);display:none;align-items:center;justify-content:center;padding:16px}
 #dash-modal.open{display:flex}
-#dash-box{background:#181b3b;border:1px solid #484f91;border-radius:18px;padding:20px;max-width:460px;width:100%;max-height:82vh;overflow-y:auto;color:var(--text)}
+#dash-box{background:var(--modal-bg);border:1.5px solid var(--line);border-radius:22px;padding:20px;max-width:460px;width:100%;max-height:82vh;overflow-y:auto;color:var(--text)}
 #dash-box h3{font-size:18px;margin-bottom:10px;color:#ffe08a}
-.ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:12px}
+body.theme-strawberry #dash-box h3{color:#c94d88}
+.ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:6px;font-size:12px}
 .ach-item.off{opacity:.42}
 </style>
-<script src="assets/arcade.js?v=9"></script>
+<script src="assets/arcade.js?v=10"></script>
 </head>
 <body>
+<div class="dream-clouds"><i></i><i></i><i></i></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
 <main>
   <div class="hero">
     <div>
-      <span class="hero-badge">✨ STARLIGHT WORLD · 별빛 친구들의 모험</span>
+      <span class="hero-badge">✨ STARLIGHT WORLD · 별빛 친구들의 포근한 마을</span>
       <h1>별빛 아케이드</h1>
-      <p class="sub">우주 고양이와 별빛 친구들이 모여 사는 작은 별빛 마을! 마음에 드는 모험을 골라 바로 떠나보세요.</p>
+      <p class="sub">우주 고양이와 별빛 친구들이 모여 사는 작은 별빛 마을! 친구들을 톡 건드려 보고, 마음에 드는 모험을 떠나보세요.</p>
     </div>
-    <div class="mascots">
-      <img src="assets/star-kitty.png" alt="우주 고양이">
-      <img src="assets/char-bunny.png" alt="달빛 토끼">
-      <img src="assets/char-duck.png" alt="아기 오리">
-      <img src="assets/char-puppy.png" alt="별빛 강아지">
+    <div class="mascots-wrap">
+      <div class="mascot-bub" id="mascot-bub">냐옹~ 오늘도 놀러 왔구나! 💖</div>
+      <div class="mascots" id="mascots">
+        <button class="mascot-btn" type="button" data-idx="0" title="우주 고양이 쓰담쓰담"><img src="assets/star-kitty.png" alt="우주 고양이"></button>
+        <button class="mascot-btn" type="button" data-idx="1" title="달빛 토끼 쓰담쓰담"><img src="assets/char-bunny.png" alt="달빛 토끼"></button>
+        <button class="mascot-btn" type="button" data-idx="2" title="아기 오리 쓰담쓰담"><img src="assets/char-duck.png" alt="아기 오리"></button>
+        <button class="mascot-btn" type="button" data-idx="3" title="별빛 강아지 쓰담쓰담"><img src="assets/char-puppy.png" alt="별빛 강아지"></button>
+      </div>
     </div>
   </div>
 
@@ -207,8 +242,8 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
     <div id="dash-body"></div>
   </div>
 </div>
-<div id="set-modal" style="position:fixed;inset:0;z-index:9996;background:rgba(10,12,28,.82);display:none;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#181b3b;border:1px solid #8cd3ff;border-radius:18px;padding:20px;max-width:360px;width:100%;color:var(--text)">
+<div id="set-modal" style="position:fixed;inset:0;z-index:9996;background:rgba(10,12,28,.76);display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--modal-bg);border:1.5px solid var(--line);border-radius:22px;padding:20px;max-width:360px;width:100%;color:var(--text)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h3 style="margin:0;color:#8cd3ff;font-size:17px">⚙️ 설정 · Settings</h3>
       <button class="arcade-pill" onclick="document.getElementById('set-modal').style.display='none'">닫기</button>
@@ -223,6 +258,17 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
       <button class="arcade-pill" data-lang="">🌐 자동 감지</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
+      <span style="font-size:13px;font-weight:700">🎨 대시보드 테마</span>
+      <div id="theme-opts" style="display:flex;gap:6px">
+        <button class="arcade-pill" data-theme="pastel">🌌 파스텔 밤</button>
+        <button class="arcade-pill" data-theme="strawberry">🍓 딸기우유</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
+      <span style="font-size:13px;font-weight:700">🐾 게임 속 응원 펫</span>
+      <button class="arcade-pill" id="set-pet-btn">ON</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
       <span style="font-size:13px;font-weight:700">🎵 배경음악 (BGM)</span>
       <button class="arcade-pill" id="set-bgm-btn">OFF</button>
     </div>
@@ -232,8 +278,8 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
     </div>
   </div>
 </div>
-<div id="idea-modal" style="position:fixed;inset:0;z-index:9995;background:rgba(10,12,28,.82);display:none;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#181b3b;border:1px solid #ffb3d1;border-radius:18px;padding:20px;max-width:420px;width:100%;color:var(--text)">
+<div id="idea-modal" style="position:fixed;inset:0;z-index:9995;background:rgba(10,12,28,.76);display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--modal-bg);border:1.5px solid var(--accent);border-radius:22px;padding:20px;max-width:420px;width:100%;color:var(--text)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <h3 style="margin:0;color:#ffe08a;font-size:17px">💌 함께 만드는 별빛 아케이드</h3>
       <button class="arcade-pill" onclick="document.getElementById('idea-modal').style.display='none'">닫기</button>
@@ -304,11 +350,61 @@ function syncArcadeUI() {
   document.getElementById('ach-btn').textContent = `🏆 (${Object.keys(achs).length}/${Object.keys(Arcade.ACHS).length})`;
   document.getElementById('bgm-btn').textContent = Arcade.bgm.on ? '🎵 BGM ON' : '🔇 BGM OFF';
   const sb = document.getElementById('set-bgm-btn'); if (sb) sb.textContent = Arcade.bgm.on ? '🎵 ON' : '🔇 OFF';
+  const sp = document.getElementById('set-pet-btn'); if (sp) sp.textContent = Arcade.isPetOn() ? '🐾 ON' : '🐾 OFF';
+  const curTheme = Arcade.getTheme();
+  document.body.classList.toggle('theme-strawberry', curTheme === 'strawberry');
+  document.querySelectorAll('#theme-opts button').forEach(b => b.classList.toggle('gold', b.dataset.theme === curTheme));
   document.querySelectorAll('#lang-opts button').forEach(b => {
     const active = b.dataset.lang ? b.dataset.lang === lang : !localStorage.getItem('starlight-lang');
     b.classList.toggle('gold', active);
   });
 }
+document.querySelectorAll('#theme-opts button').forEach(b => b.addEventListener('click', () => {
+  Arcade.setTheme(b.dataset.theme); Arcade.cuteSfx('boop'); syncArcadeUI();
+}));
+document.getElementById('set-pet-btn').addEventListener('click', () => {
+  Arcade.togglePet(); Arcade.cuteSfx('boop'); syncArcadeUI();
+});
+(function initLivingMascots() {
+  const MASCOT_DATA = [
+    { day: ['냐옹~ 오늘도 놀러 왔구나! 💖', '말랑말랑 쓰담쓰담 좋아~ ✨', '같이 별똥별 보러 갈래? 🌟'], night: ['졸려… 꿈에서도 별빛 마을로 와 💤', '달빛이 포근하다 냐옹… 🌙'] },
+    { day: ['깡총! 볼 콕 하지 마 헤헤 🌸', '당근 쿠키 나눠 먹을래? 🐰', '오늘 기분 최고야 반짝! ✨'], night: ['토끼도 이제 이불 속으로… 💤', '잘 자요, 내일 또 놀자 🌙'] },
+    { day: ['꽥꽥! 둥실둥실 기분 좋아 🐥', '어떤 게임부터 할까? 💛', '윙크 발사~ 오늘도 화이팅! 😉'], night: ['꼬르륵… 꿈나라 갈 시간 💤', '따뜻한 밤 되세요 꽥~ 🌙'] },
+    { day: ['멍! 꼬리 살랑살랑~ 반가워 🐶', '쓰담쓰담 해줘서 고마워 💖', '우리 오늘 신기록 세우자! ⭐'], night: ['밤하늘 예쁘다 멍… 🌙', '꿈에서 나랑 산책하자 💤'] },
+  ];
+  const isNight = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
+  const bub = document.getElementById('mascot-bub');
+  let bubT = null;
+  function say(txt) {
+    bub.textContent = txt;
+    bub.classList.add('show');
+    clearTimeout(bubT);
+    bubT = setTimeout(() => bub.classList.remove('show'), 2800);
+  }
+  document.querySelectorAll('.mascot-btn').forEach(btn => {
+    if (isNight()) {
+      const z = document.createElement('span');
+      z.className = 'mascot-zzz';
+      z.textContent = '💤';
+      btn.appendChild(z);
+    }
+    btn.addEventListener('click', () => {
+      const d = MASCOT_DATA[+btn.dataset.idx] || MASCOT_DATA[0];
+      btn.classList.remove('squish');
+      void btn.offsetWidth;
+      btn.classList.add('squish');
+      const r = btn.getBoundingClientRect();
+      const night = isNight();
+      if (window.Arcade) {
+        Arcade.spawnCuteParticles(r.left + r.width / 2, r.top + 8, night ? ['🌙', '✨', '💤', '💖'] : ['💖', '✨', '🌸', '⭐', '🎵']);
+        Arcade.cuteSfx(night ? 'sleepy' : 'boop');
+      }
+      const pool = night ? [...d.night, ...d.day] : d.day;
+      say(pool[Math.floor(Math.random() * pool.length)]);
+    });
+  });
+  setTimeout(() => say(isNight() ? '🌙 밤이네… 잠들기 전에 한 판만 놀자 💤' : '✨ 별빛 친구들을 톡 건드려 봐! 💖'), 600);
+})();
 document.getElementById('bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
 document.getElementById('set-bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
 document.getElementById('save-exp').addEventListener('click', () => {

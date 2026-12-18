@@ -17,6 +17,8 @@
     titleBadge: 'starlight-title',
     checkin: 'starlight-checkin',
     dailyMission: 'starlight-daily-m',
+    theme: 'starlight-theme',
+    petOn: 'starlight-pet',
   };
   const COIN_UPGRADES = [
     { id: 'coinBoost', icon: '💎', name: '코인 부스터',   desc: '게임 보상 코인 +10% (레벨당)', max: 10, baseCost: 200 },
@@ -86,6 +88,20 @@
     .arc-rps-btns button span{display:block;font-size:11px;margin-top:4px;color:#d6d3ee;font-weight:700}
     #arc-rps-res{min-height:46px;font-size:14px;font-weight:700;margin-bottom:10px;color:#8df0d4}
     #arc-rps-close{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;border:0;border-radius:8px;padding:8px 20px;font-weight:800;font-size:13px;cursor:pointer}
+    .arc-cute-pt{position:fixed;pointer-events:none;z-index:10000;font-size:16px;animation:arcPtFloat .9s ease-out forwards}
+    @keyframes arcPtFloat{0%{opacity:1;transform:translate(0,0) scale(.6)}40%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1.15)}100%{opacity:0;transform:translate(calc(var(--dx)*1.3),calc(var(--dy) - 26px)) scale(.8)}}
+    #arc-pet-wrap{position:fixed;right:12px;bottom:12px;z-index:9980;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;font-family:"Segoe UI","Malgun Gothic",sans-serif}
+    #arc-pet-bub{background:rgba(255,244,250,.96);color:#3a2248;border:2px solid #ffb3d1;border-radius:14px 14px 4px 14px;padding:5px 10px;font-size:11.5px;font-weight:700;box-shadow:0 6px 18px rgba(255,150,200,.28);max-width:170px;line-height:1.35;opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s,transform .2s;pointer-events:none}
+    #arc-pet-bub.show{opacity:1;transform:translateY(0) scale(1)}
+    #arc-pet-btn{pointer-events:auto;position:relative;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,179,209,.75);background:radial-gradient(circle at 35% 30%,rgba(255,220,238,.35),rgba(34,28,66,.88));box-shadow:0 6px 20px rgba(255,160,210,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;animation:arcPetBreath 2.6s ease-in-out infinite;transition:border-color .15s}
+    #arc-pet-btn img{width:42px;height:42px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+    #arc-pet-btn.squish{animation:arcPetSquish .42s cubic-bezier(.34,1.56,.64,1)}
+    #arc-pet-btn.jump{animation:arcPetJump .65s ease-out}
+    #arc-pet-zzz{position:absolute;top:-6px;right:-4px;font-size:13px;animation:arcZzz 2.2s ease-in-out infinite;pointer-events:none}
+    @keyframes arcPetBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.03,.97)}}
+    @keyframes arcPetSquish{0%{transform:scale(1,1)}28%{transform:scale(1.26,.76)}58%{transform:scale(.9,1.14)}100%{transform:scale(1,1)}}
+    @keyframes arcPetJump{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-18px) scale(1.12) rotate(-8deg)}60%{transform:translateY(-4px) scale(.94) rotate(6deg)}100%{transform:translateY(0) scale(1)}}
+    @keyframes arcZzz{0%,100%{transform:translateY(0) scale(.9);opacity:.75}50%{transform:translateY(-5px) scale(1.1);opacity:1}}
   `;
   document.head.appendChild(style);
 
@@ -281,6 +297,9 @@
       if (gameId === 'planet-merge' && score >= 1500) this.unlockAch('pm_sun');
       if (gameId === 'stack-up' && score >= 20) this.unlockAch('su_tower');
       if (gameId === 'color-flood' && score > 0) this.unlockAch('cf_win');
+      if (mult >= 7) this.cheerPet(`💎 ${mult}배 대박!! 완전 최고야! ✨`);
+      else if (isNightHour()) this.cheerPet('🌙 잘했어! 오늘도 수고했어 💤');
+      else this.cheerPet('💖 우와 멋져! 한 판 더 놀자~!');
       return { mult, gained };
     },
     // 가위바위보 버튼 슬롯 미니게임 (하루 5회 제한)
@@ -466,9 +485,122 @@
       });
       document.getElementById('arc-rps-close').addEventListener('click', () => { modal.remove(); if (onClose) onClose(); });
     },
+    getTheme: () => get(K.theme, 'pastel'),
+    setTheme(t) { set(K.theme, t); window.dispatchEvent(new CustomEvent('arcade:update')); },
+    isPetOn: () => get(K.petOn, true),
+    togglePet() {
+      const next = !this.isPetOn();
+      set(K.petOn, next);
+      syncPetVisibility();
+      window.dispatchEvent(new CustomEvent('arcade:update'));
+      return next;
+    },
+    cuteSfx(kind = 'boop') {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        if (!BGM.ctx) BGM.ctx = new AC();
+        const ac = BGM.ctx; if (ac.state === 'suspended') ac.resume();
+        const t = ac.currentTime;
+        const playTone = (f1, f2, dur, delay = 0, vol = 0.06, type = 'sine') => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = type; o.frequency.setValueAtTime(f1, t + delay);
+          o.frequency.exponentialRampToValueAtTime(f2, t + delay + dur);
+          g.gain.setValueAtTime(0.0001, t + delay);
+          g.gain.exponentialRampToValueAtTime(vol, t + delay + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + delay + dur);
+          o.connect(g); g.connect(ac.destination);
+          o.start(t + delay); o.stop(t + delay + dur + 0.02);
+        };
+        if (kind === 'cheer') {
+          playTone(587, 880, 0.11, 0, 0.06, 'triangle');
+          playTone(784, 1175, 0.14, 0.08, 0.06, 'sine');
+          playTone(1047, 1397, 0.18, 0.16, 0.05, 'sine');
+        } else if (kind === 'sleepy') {
+          playTone(523, 440, 0.22, 0, 0.045, 'sine');
+          playTone(440, 392, 0.26, 0.14, 0.035, 'sine');
+        } else {
+          playTone(460, 780, 0.12, 0, 0.06, 'sine');
+          playTone(720, 960, 0.09, 0.06, 0.04, 'triangle');
+        }
+      } catch {}
+    },
+    spawnCuteParticles(x, y, emojis = ['💖', '✨', '🌸', '⭐', '🎵']) {
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('span');
+        el.className = 'arc-cute-pt';
+        el.textContent = emojis[i % emojis.length];
+        const ang = (-Math.PI / 2) + (Math.random() - 0.5) * 1.9;
+        const dist = 28 + Math.random() * 34;
+        el.style.left = (x - 8) + 'px';
+        el.style.top = (y - 8) + 'px';
+        el.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+        el.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+    },
+    cheerPet(msg) {
+      const btn = document.getElementById('arc-pet-btn');
+      const bub = document.getElementById('arc-pet-bub');
+      if (!btn || !bub || !this.isPetOn()) return;
+      btn.classList.remove('squish', 'jump');
+      void btn.offsetWidth;
+      btn.classList.add('jump');
+      const r = btn.getBoundingClientRect();
+      this.spawnCuteParticles(r.left + r.width / 2, r.top + 8, ['💖', '🌟', '✨', '🎉']);
+      this.cuteSfx('cheer');
+      showPetBubble(msg);
+    },
     bgm: BGM,
   };
   window.Arcade = Arcade;
+
+  function isNightHour() {
+    const h = new Date().getHours();
+    return h >= 21 || h < 5;
+  }
+
+  let petBubTimer = null;
+  function showPetBubble(text) {
+    const bub = document.getElementById('arc-pet-bub');
+    if (!bub) return;
+    bub.textContent = text;
+    bub.classList.add('show');
+    clearTimeout(petBubTimer);
+    petBubTimer = setTimeout(() => bub.classList.remove('show'), 2800);
+  }
+  function syncPetVisibility() {
+    const w = document.getElementById('arc-pet-wrap');
+    if (w) w.style.display = Arcade.isPetOn() ? 'flex' : 'none';
+  }
+  function mountCheerPet() {
+    if (!document.querySelector('a.home') || document.getElementById('arc-pet-wrap')) return;
+    const pets = [
+      { img: '../assets/star-kitty.png', lines: ['냐옹~ 응원하고 있어! 💖', '말랑말랑 기분 좋아~ ✨', '화이팅! 최고 기록 가자! 🌟'], night: ['졸려도 응원할게… 💤', '꿈에서도 같이 놀자 🌙'] },
+      { img: '../assets/char-bunny.png', lines: ['깡총! 너무 잘한다! 🐰', '볼 콕 하지 마 헤헤 🌸', '반짝반짝 별빛 응원! ✨'], night: ['달빛이 포근해… 잘자 🌙', '조금만 더 하고 자자 💤'] },
+      { img: '../assets/char-duck.png', lines: ['꽥꽥! 완전 고수야! 🐥', '둥실둥실 힘내라~ 💛', '최고야! 윙크 발사 😉'], night: ['꼬르륵… 꿈나라 갈 시간 💤', '따뜻한 이불 속 최고 🌙'] },
+      { img: '../assets/char-puppy.png', lines: ['멍! 꼬리 살랑살랑~ 🐶', '쓰담쓰담 해줘서 고마워 💖', '우리 같이 이기자! ⭐'], night: ['밤하늘 예쁘다 멍… 🌙', '잘 자요 내일 또 놀자 💤'] },
+    ];
+    let petIdx = Math.floor(Math.random() * pets.length);
+    const wrap = document.createElement('div');
+    wrap.id = 'arc-pet-wrap';
+    wrap.innerHTML = `<div id="arc-pet-bub"></div><button id="arc-pet-btn" type="button" title="응원 친구 쓰담쓰담"><img src="${pets[petIdx].img}" alt="응원 친구">${isNightHour() ? '<span id="arc-pet-zzz">💤</span>' : ''}</button>`;
+    document.body.appendChild(wrap);
+    syncPetVisibility();
+    const btn = document.getElementById('arc-pet-btn');
+    btn.addEventListener('click', () => {
+      const p = pets[petIdx];
+      btn.classList.remove('squish', 'jump');
+      void btn.offsetWidth;
+      btn.classList.add('squish');
+      const r = btn.getBoundingClientRect();
+      const night = isNightHour();
+      Arcade.spawnCuteParticles(r.left + r.width / 2, r.top + 8, night ? ['🌙', '✨', '💤', '💖'] : ['💖', '✨', '🌸', '🎵']);
+      Arcade.cuteSfx(night ? 'sleepy' : 'boop');
+      const pool = night ? [...p.night, ...p.lines] : p.lines;
+      showPetBubble(pool[Math.floor(Math.random() * pool.length)]);
+    });
+  }
 
   // 전 13개 게임 공통 UI 5개국어 자동 동기화
   const UI_I18N = {
@@ -478,6 +610,8 @@
     es: { home: '← Juegos', soundOn: '🔊 Sonido', soundOff: '🔇 Silencio', newG: 'Nuevo' },
   };
   function syncCommonGameUI() {
+    mountCheerPet();
+    syncPetVisibility();
     const lang = Arcade.getLang(), T = UI_I18N[lang];
     if (!T) return;
     const hm = document.querySelector('a.home'); if (hm) hm.textContent = T.home;
