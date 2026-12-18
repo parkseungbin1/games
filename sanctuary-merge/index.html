@@ -190,11 +190,12 @@ function draw() {
   // 격자
   for (let i = 0; i < grid.length; i++) {
     const x = GX + (i % COLS) * CELL, y = GY + Math.floor(i / COLS) * CELL;
-    ctx.fillStyle = 'rgba(255,255,255,.05)';
-    ctx.strokeStyle = 'rgba(255,179,209,.25)'; ctx.lineWidth = 1.5;
+    const u = grid[i];
+    const canMerge = drag && drag.from !== i && u && grid[drag.from] && u.lv === grid[drag.from].lv && u.lv < UNITS.length - 1;
+    ctx.fillStyle = canMerge ? 'rgba(255,224,138,.22)' : 'rgba(255,255,255,.05)';
+    ctx.strokeStyle = canMerge ? '#ffe08a' : 'rgba(255,179,209,.25)'; ctx.lineWidth = canMerge ? 3 : 1.5;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x + 4, y + 4, CELL - 8, CELL - 8, 12); else ctx.rect(x + 4, y + 4, CELL - 8, CELL - 8);
     ctx.fill(); ctx.stroke();
-    const u = grid[i];
     if (u && (!drag || drag.from !== i)) drawUnit(u, x + CELL / 2, y + CELL / 2);
   }
   for (const e of enemies) {

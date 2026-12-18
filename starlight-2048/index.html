@@ -26,6 +26,10 @@ a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;borde
 .tile{position:absolute;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left .14s ease-out,top .14s ease-out,transform .14s ease-out;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .tile.spawn{animation:spawnIn .16s ease-out}
 .tile.merge{animation:mergePop .24s ease-out}
+.tile.pair{box-shadow:0 0 0 2.5px #ffe08a,0 0 12px rgba(255,224,138,.6)}
+.chain{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:370px}
+.chain .ch-item{display:inline-flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 6px;font-size:10px;color:var(--text)}
+.chain .ch-item img{width:15px;height:15px;object-fit:contain}
 @keyframes spawnIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes mergePop{0%{transform:scale(1)}45%{transform:scale(1.22);box-shadow:0 0 18px #ffe08a}100%{transform:scale(1)}}
 .tile img{width:56%;height:56%;object-fit:contain}
@@ -77,7 +81,7 @@ const TIERS = [
 ];
 const $ = id => document.getElementById(id);
 $('bg-grid').innerHTML = '<div class="bg-cell"></div>'.repeat(16);
-$('chain').innerHTML = TIERS.slice(0, 8).map(t => `<span>${t.name}</span>`).join('→');
+$('chain').innerHTML = TIERS.slice(0, 7).map(t => `<span class="ch-item"><img src="${t.img}" alt="${t.name}">${t.name}</span>`).join('<span style="color:#ffe08a;font-size:10px">→</span>');
 
 let tiles = [], nextId = 1, score = 0, best = +(localStorage.getItem('s2048-best') || 0), over = false, busy = false;
 
@@ -110,6 +114,22 @@ function popMsg(r, c, text) {
 function updateHud() {
   $('score').textContent = score.toLocaleString();
   $('best').textContent = best.toLocaleString();
+  // 바로 합칠 수 있는 같은 캐릭터 쌍을 금빛 테두리로 표시!
+  const g = Array.from({ length: 4 }, () => Array(4).fill(null));
+  for (const t of tiles) g[t.r][t.c] = t;
+  const pairs = new Set();
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const t = g[r][c]; if (!t || t.lv >= TIERS.length - 1) continue;
+    for (const [dr, dc] of [[0,1],[1,0]]) {
+      let nr = r + dr, nc = c + dc;
+      while (nr < 4 && nc < 4 && !g[nr][nc]) { nr += dr; nc += dc; }
+      if (nr < 4 && nc < 4 && g[nr][nc] && g[nr][nc].lv === t.lv) { pairs.add(t.id); pairs.add(g[nr][nc].id); }
+    }
+  }
+  for (const t of tiles) {
+    const el = $('tiles').querySelector(`[data-id="${t.id}"]`);
+    if (el) el.classList.toggle('pair', pairs.has(t.id));
+  }
 }
 
 function spawnTile() {
@@ -191,6 +211,7 @@ function move(dir) {
       popMsg(m.r, m.c, `✨ ${TIERS[m.lv].name}!`);
     }
     spawnTile();
+    updateHud();
     busy = false;
     if (!canMove()) {
       over = true;
