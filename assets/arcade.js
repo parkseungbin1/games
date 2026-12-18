@@ -19,6 +19,17 @@
     dailyMission: 'starlight-daily-m',
     theme: 'starlight-theme',
     petOn: 'starlight-pet',
+    charStyle: 'starlight-char-style',
+  };
+  const MOCHI_MAP = {
+    'star-kitty.png': 'mochi-kitty.png',
+    'char-bunny.png': 'mochi-bunny.png',
+    'char-duck.png': 'mochi-duck.png',
+    'char-puppy.png': 'mochi-puppy.png',
+    'char-raccoon.png': 'mochi-raccoon.png',
+    'char-wolfcat.png': 'mochi-wolfcat.png',
+    'cloud-fairy.png': 'mochi-fairy.png',
+    'tail-dino.png': 'mochi-dino.png',
   };
   const COIN_UPGRADES = [
     { id: 'coinBoost', icon: '💎', name: '코인 부스터',   desc: '게임 보상 코인 +10% (레벨당)', max: 10, baseCost: 200 },
@@ -487,6 +498,15 @@
     },
     getTheme: () => get(K.theme, 'pastel'),
     setTheme(t) { set(K.theme, t); window.dispatchEvent(new CustomEvent('arcade:update')); },
+    getCharStyle: () => get(K.charStyle, 'classic'),
+    setCharStyle(s) { set(K.charStyle, s === 'mochi' ? 'mochi' : 'classic'); window.dispatchEvent(new CustomEvent('arcade:update')); },
+    charImg(path) {
+      if (this.getCharStyle() !== 'mochi') return path;
+      for (const [k, v] of Object.entries(MOCHI_MAP)) {
+        if (path.endsWith(k)) return path.slice(0, -k.length) + v;
+      }
+      return path;
+    },
     isPetOn: () => get(K.petOn, true),
     togglePet() {
       const next = !this.isPetOn();
@@ -580,12 +600,14 @@
       { img: '../assets/char-bunny.png', lines: ['깡총! 너무 잘한다! 🐰', '볼 콕 하지 마 헤헤 🌸', '반짝반짝 별빛 응원! ✨'], night: ['달빛이 포근해… 잘자 🌙', '조금만 더 하고 자자 💤'] },
       { img: '../assets/char-duck.png', lines: ['꽥꽥! 완전 고수야! 🐥', '둥실둥실 힘내라~ 💛', '최고야! 윙크 발사 😉'], night: ['꼬르륵… 꿈나라 갈 시간 💤', '따뜻한 이불 속 최고 🌙'] },
       { img: '../assets/char-puppy.png', lines: ['멍! 꼬리 살랑살랑~ 🐶', '쓰담쓰담 해줘서 고마워 💖', '우리 같이 이기자! ⭐'], night: ['밤하늘 예쁘다 멍… 🌙', '잘 자요 내일 또 놀자 💤'] },
+      { img: '../assets/char-raccoon.png', lines: ['너굴! 동글동글 응원해! 🦝', '꼬리 살랑~ 완전 잘한다! ✨', '말랑 볼 톡톡! 화이팅 💖'], night: ['너굴… 졸려도 지켜볼게 💤', '포근한 밤 되세요 🌙'] },
     ];
     let petIdx = Math.floor(Math.random() * pets.length);
     const wrap = document.createElement('div');
     wrap.id = 'arc-pet-wrap';
-    wrap.innerHTML = `<div id="arc-pet-bub"></div><button id="arc-pet-btn" type="button" title="응원 친구 쓰담쓰담"><img src="${pets[petIdx].img}" alt="응원 친구">${isNightHour() ? '<span id="arc-pet-zzz">💤</span>' : ''}</button>`;
+    wrap.innerHTML = `<div id="arc-pet-bub"></div><button id="arc-pet-btn" type="button" title="응원 친구 쓰담쓰담"><img id="arc-pet-img" src="${Arcade.charImg(pets[petIdx].img)}" alt="응원 친구">${isNightHour() ? '<span id="arc-pet-zzz">💤</span>' : ''}</button>`;
     document.body.appendChild(wrap);
+    wrap.dataset.baseImg = pets[petIdx].img;
     syncPetVisibility();
     const btn = document.getElementById('arc-pet-btn');
     btn.addEventListener('click', () => {
@@ -612,6 +634,8 @@
   function syncCommonGameUI() {
     mountCheerPet();
     syncPetVisibility();
+    const pw = document.getElementById('arc-pet-wrap'), pi = document.getElementById('arc-pet-img');
+    if (pw && pi && pw.dataset.baseImg) pi.src = Arcade.charImg(pw.dataset.baseImg);
     const lang = Arcade.getLang(), T = UI_I18N[lang];
     if (!T) return;
     const hm = document.querySelector('a.home'); if (hm) hm.textContent = T.home;

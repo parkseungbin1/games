@@ -97,6 +97,7 @@ const CONFIG = {
     { id: 'duck',    icon: '🐥', img: '../assets/char-duck.png',    name: '아기 오리',     bullet: '#ffe066', glow: '#ffc75f', trait: '벽에 1회 튕기는 물방울 탄' },
     { id: 'puppy',   icon: '🐶', img: '../assets/char-puppy.png',   name: '별빛 강아지',   bullet: '#ffd2a1', glow: '#ffad69', trait: '체력 +1 · 보호막 충전 2배' },
     { id: 'wolfcat', icon: '🐺', img: '../assets/char-wolfcat.png', name: '늑냥이',        bullet: '#c5b3ff', glow: '#9b8cff', trait: '25% 치명타(2배) · 기본 관통 +1' },
+    { id: 'raccoon', icon: '🦝', img: '../assets/char-raccoon.png', name: '별빛 너구리',   bullet: '#ffd27a', glow: '#ffad69', trait: '벽에 2회 튕기는 도토리 별탄 · 자석 +25%' },
     { id: 'falcon',  icon: '✈️', img: '../assets/star-fighter.png', name: '스텔스 기체',   bullet: '#7ee0e8', glow: '#7cc4ff', trait: '탄속 +25% · 이동 속도 +15%' },
   ],
   keys: { best: 'starhunt-best', sound: 'starhunt-sound', ship: 'starhunt-ship' },
@@ -118,7 +119,7 @@ const activeShip = () => CONFIG.ships.find(s => s.id === shipId) || CONFIG.ships
 const SHIP_IMGS = {};
 for (const s of CONFIG.ships) {
   if (!s.img) continue;
-  const im = new Image(); im.src = s.img; SHIP_IMGS[s.id] = im;
+  const im = new Image(); im.src = window.Arcade ? Arcade.charImg(s.img) : s.img; SHIP_IMGS[s.id] = im;
 }
 const ENEMY_IMGS = {};
 for (const [k, src] of [['rock','../assets/enemy-skull.png'],['pebble','../assets/enemy-skull.png'],['zigzag','../assets/enemy-monster.png'],['shooter','../assets/enemy-vampire.png'],['boss','../assets/enemy-monster.png']]) {
@@ -193,7 +194,7 @@ function reset() {
 function start() { reset(); state = 'play'; hideOverlay(); Sound.start(); }
 
 const fireMs = () => PC.fireMs * Math.pow(0.82, up.rapid) * (shipId === 'bunny' ? 0.82 : 1);
-const magnetR = () => (CONFIG.magnetBase + up.magnet * 45) * (shipId === 'cat' ? 1.4 : 1);
+const magnetR = () => (CONFIG.magnetBase + up.magnet * 45) * (shipId === 'cat' ? 1.4 : shipId === 'raccoon' ? 1.25 : 1);
 const hpScale = () => 1 + CONFIG.spawn.hpGrowPerMin * (time / 60);
 
 /* ========== 적 ========== */
@@ -350,7 +351,7 @@ function update(dt) {
     const n = 1 + up.spread + (shipId === 'bunny' ? 1 : 0), step = 0.11;
     const bSpd = PC.bulletSpeed * (shipId === 'falcon' ? 1.25 : 1);
     const basePierce = up.pierce + (shipId === 'wolfcat' ? 1 : 0);
-    const bnc = shipId === 'duck' ? 1 : 0;
+    const bnc = shipId === 'raccoon' ? 2 : (shipId === 'duck' ? 1 : 0);
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * step; bullets.add({ x: pl.x, y: pl.y - 14, vx: Math.cos(a) * bSpd, vy: Math.sin(a) * bSpd, pierce: basePierce, bounce: bnc, homing: false, hits: [] }); }
     if (shipId === 'cat' && pl.shots % 3 === 0) bullets.add({ x: pl.x, y: pl.y - 16, vx: 0, vy: -bSpd * 0.85, pierce: basePierce, bounce: 0, homing: true, hits: [] });
     Sound.shot();
@@ -659,7 +660,8 @@ function renderShipPicker() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = s.id === shipId ? 'on' : '';
-    const icHtml = s.img ? `<img src="${s.img}" alt="${s.name}">` : s.icon;
+    const imgSrc = s.img && window.Arcade ? Arcade.charImg(s.img) : s.img;
+    const icHtml = imgSrc ? `<img src="${imgSrc}" alt="${s.name}">` : s.icon;
     b.innerHTML = `<span class="sic">${icHtml}</span><span>${s.name}</span>`;
     b.addEventListener('click', e => {
       e.stopPropagation();

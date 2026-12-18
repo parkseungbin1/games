@@ -62,6 +62,7 @@ h1{font-size:28px;letter-spacing:1.2px;margin-bottom:6px}
 .mascot-btn:nth-child(2) img{animation-delay:.4s}
 .mascot-btn:nth-child(3) img{animation-delay:.8s}
 .mascot-btn:nth-child(4) img{animation-delay:1.2s}
+.mascot-btn:nth-child(5) img{animation-delay:1.6s}
 .mascot-btn.squish{animation:mascotSquish .45s cubic-bezier(.34,1.56,.64,1)}
 .mascot-zzz{position:absolute;top:-6px;right:-2px;font-size:12px;pointer-events:none;animation:floaty 2.2s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -89,7 +90,7 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
 .ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:6px;font-size:12px}
 .ach-item.off{opacity:.42}
 </style>
-<script src="assets/arcade.js?v=10"></script>
+<script src="assets/arcade.js?v=11"></script>
 </head>
 <body>
 <div class="dream-clouds"><i></i><i></i><i></i></div>
@@ -105,10 +106,11 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
     <div class="mascots-wrap">
       <div class="mascot-bub" id="mascot-bub">냐옹~ 오늘도 놀러 왔구나! 💖</div>
       <div class="mascots" id="mascots">
-        <button class="mascot-btn" type="button" data-idx="0" title="우주 고양이 쓰담쓰담"><img src="assets/star-kitty.png" alt="우주 고양이"></button>
-        <button class="mascot-btn" type="button" data-idx="1" title="달빛 토끼 쓰담쓰담"><img src="assets/char-bunny.png" alt="달빛 토끼"></button>
-        <button class="mascot-btn" type="button" data-idx="2" title="아기 오리 쓰담쓰담"><img src="assets/char-duck.png" alt="아기 오리"></button>
-        <button class="mascot-btn" type="button" data-idx="3" title="별빛 강아지 쓰담쓰담"><img src="assets/char-puppy.png" alt="별빛 강아지"></button>
+        <button class="mascot-btn" type="button" data-idx="0" title="우주 고양이 쓰담쓰담"><img data-base="assets/star-kitty.png" src="assets/star-kitty.png" alt="우주 고양이"></button>
+        <button class="mascot-btn" type="button" data-idx="1" title="달빛 토끼 쓰담쓰담"><img data-base="assets/char-bunny.png" src="assets/char-bunny.png" alt="달빛 토끼"></button>
+        <button class="mascot-btn" type="button" data-idx="2" title="아기 오리 쓰담쓰담"><img data-base="assets/char-duck.png" src="assets/char-duck.png" alt="아기 오리"></button>
+        <button class="mascot-btn" type="button" data-idx="3" title="별빛 강아지 쓰담쓰담"><img data-base="assets/char-puppy.png" src="assets/char-puppy.png" alt="별빛 강아지"></button>
+        <button class="mascot-btn" type="button" data-idx="4" title="별빛 너구리 쓰담쓰담"><img data-base="assets/char-raccoon.png" src="assets/char-raccoon.png" alt="별빛 너구리"></button>
       </div>
     </div>
   </div>
@@ -258,6 +260,13 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
       <button class="arcade-pill" data-lang="">🌐 자동 감지</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
+      <span style="font-size:13px;font-weight:700">🍡 캐릭터 스타일</span>
+      <div id="style-opts" style="display:flex;gap:6px">
+        <button class="arcade-pill" data-style="classic">🌟 기본</button>
+        <button class="arcade-pill" data-style="mochi">🍡 모찌모찌</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
       <span style="font-size:13px;font-weight:700">🎨 대시보드 테마</span>
       <div id="theme-opts" style="display:flex;gap:6px">
         <button class="arcade-pill" data-theme="pastel">🌌 파스텔 밤</button>
@@ -354,11 +363,17 @@ function syncArcadeUI() {
   const curTheme = Arcade.getTheme();
   document.body.classList.toggle('theme-strawberry', curTheme === 'strawberry');
   document.querySelectorAll('#theme-opts button').forEach(b => b.classList.toggle('gold', b.dataset.theme === curTheme));
+  const curStyle = Arcade.getCharStyle();
+  document.querySelectorAll('#style-opts button').forEach(b => b.classList.toggle('gold', b.dataset.style === curStyle));
+  document.querySelectorAll('.mascot-btn img[data-base]').forEach(im => { im.src = Arcade.charImg(im.dataset.base); });
   document.querySelectorAll('#lang-opts button').forEach(b => {
     const active = b.dataset.lang ? b.dataset.lang === lang : !localStorage.getItem('starlight-lang');
     b.classList.toggle('gold', active);
   });
 }
+document.querySelectorAll('#style-opts button').forEach(b => b.addEventListener('click', () => {
+  Arcade.setCharStyle(b.dataset.style); Arcade.cuteSfx('cheer'); syncArcadeUI();
+}));
 document.querySelectorAll('#theme-opts button').forEach(b => b.addEventListener('click', () => {
   Arcade.setTheme(b.dataset.theme); Arcade.cuteSfx('boop'); syncArcadeUI();
 }));
@@ -371,6 +386,7 @@ document.getElementById('set-pet-btn').addEventListener('click', () => {
     { day: ['깡총! 볼 콕 하지 마 헤헤 🌸', '당근 쿠키 나눠 먹을래? 🐰', '오늘 기분 최고야 반짝! ✨'], night: ['토끼도 이제 이불 속으로… 💤', '잘 자요, 내일 또 놀자 🌙'] },
     { day: ['꽥꽥! 둥실둥실 기분 좋아 🐥', '어떤 게임부터 할까? 💛', '윙크 발사~ 오늘도 화이팅! 😉'], night: ['꼬르륵… 꿈나라 갈 시간 💤', '따뜻한 밤 되세요 꽥~ 🌙'] },
     { day: ['멍! 꼬리 살랑살랑~ 반가워 🐶', '쓰담쓰담 해줘서 고마워 💖', '우리 오늘 신기록 세우자! ⭐'], night: ['밤하늘 예쁘다 멍… 🌙', '꿈에서 나랑 산책하자 💤'] },
+    { day: ['너굴! 동글동글 반가워~ 🦝', '짧은 꼬리 살랑살랑~ ✨', '오늘도 나랑 같이 놀자 💖'], night: ['너굴… 이불 속이 최고야 💤', '꿈에서도 별빛 마을에서 만나 🌙'] },
   ];
   const isNight = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
   const bub = document.getElementById('mascot-bub');

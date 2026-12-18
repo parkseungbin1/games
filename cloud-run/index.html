@@ -76,6 +76,7 @@ const CONFIG = {
     { id: 'puppy',   icon: '🐶', img: '../assets/char-puppy.png',   name: '별빛 강아지', trait: '주변 ⭐ 별을 끌어오는 자석!' },
     { id: 'wolfcat', icon: '🐺', img: '../assets/char-wolfcat.png', name: '늑냥이',      trait: '최종 점수 1.3배 보너스!' },
     { id: 'cat',     icon: '🐱', img: '../assets/star-kitty.png',   name: '우주 냥이',   trait: '추락 시 1회 UFO 긴급 구조!' },
+    { id: 'raccoon', icon: '🦝', img: '../assets/char-raccoon.png', name: '별빛 너구리', trait: '별 점수 2배 + 누르면 둥실 느린 착지!' },
   ],
   keys: { best: 'cloudrun-best', sound: 'cloudrun-sound', char: 'cloudrun-char' },
 };
@@ -95,7 +96,7 @@ if (!CONFIG.chars.some(c => c.id === charId)) charId = 'fairy';
 const CHAR_IMGS = {};
 for (const c of CONFIG.chars) {
   if (!c.img) continue;
-  const im = new Image(); im.src = c.img; CHAR_IMGS[c.id] = im;
+  const im = new Image(); im.src = window.Arcade ? Arcade.charImg(c.img) : c.img; CHAR_IMGS[c.id] = im;
 }
 
 /* ========== 소리 ========== */
@@ -248,9 +249,9 @@ function step(h) {
   if (!pl.ground) {
     pl.coyote -= h; holdT += h;
     const holding = pressing && holdT < CONFIG.jumpHoldMs / 1000 && pl.vy < 0;
-    const gliding = charId === 'fairy' && pressing && pl.vy > 0;
-    pl.vy += CONFIG.gravity * (holding ? CONFIG.holdGravityRatio : gliding ? 0.25 : 1) * h;
-    if (gliding && pl.vy > 110) pl.vy = 110;
+    const gliding = (charId === 'fairy' || charId === 'raccoon') && pressing && pl.vy > 0;
+    pl.vy += CONFIG.gravity * (holding ? CONFIG.holdGravityRatio : gliding ? (charId === 'fairy' ? 0.25 : 0.48) : 1) * h;
+    if (gliding && pl.vy > (charId === 'fairy' ? 110 : 180)) pl.vy = charId === 'fairy' ? 110 : 180;
     const prevBottom = pl.y + P.size;
     pl.y += pl.vy * h;
     if (pl.vy >= 0) {
@@ -273,13 +274,14 @@ function step(h) {
     }
     if (!s.got && Math.abs(s.x - px) < 22 && Math.abs(s.y - py) < 24) {
       s.got = true; starCount++; Sound.star(starCount);
-      pops.push({ x: s.x, y: s.y, text: '+' + CONFIG.star.points, t: 0.6 });
+      const pts = CONFIG.star.points * (charId === 'raccoon' ? 2 : 1);
+      pops.push({ x: s.x, y: s.y, text: '+' + pts, t: 0.6 });
       for (let i = 0; i < 6; i++) parts.push({ x: s.x, y: s.y, vx: rand(-90, 90), vy: rand(-90, 90), life: 0.4, r: 2, star: true });
     }
   }
 }
 
-function score() { const raw = Math.floor(dist / CONFIG.pxPerMeter) + starCount * CONFIG.star.points; return charId === 'wolfcat' ? Math.round(raw * 1.3) : raw; }
+function score() { const raw = Math.floor(dist / CONFIG.pxPerMeter) + starCount * CONFIG.star.points * (charId === 'raccoon' ? 2 : 1); return charId === 'wolfcat' ? Math.round(raw * 1.3) : raw; }
 
 /* ========== 그리기 ========== */
 function mixHex(a, b, t) {
@@ -466,7 +468,8 @@ function renderCharPicker() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = c.id === charId ? 'on' : '';
-    const ic = c.img ? `<img src="${c.img}" alt="${c.name}">` : `<span>${c.icon}</span>`;
+    const imgSrc = c.img && window.Arcade ? Arcade.charImg(c.img) : c.img;
+    const ic = imgSrc ? `<img src="${imgSrc}" alt="${c.name}">` : `<span>${c.icon}</span>`;
     b.innerHTML = `${ic}<span>${c.name}</span>`;
     b.addEventListener('click', e => {
       e.stopPropagation();
