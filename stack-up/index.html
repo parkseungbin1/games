@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>탑 쌓기</title>
 <style>
-:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff}
+:root{--bg:#191633;--panel:rgba(32,28,62,.85);--line:#3b356e;--text:#f5f2ff;--muted:#b2acd4;--accent:#ffb3d1}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+body{background:radial-gradient(circle at 25% 15%,rgba(255,179,209,.22) 0%,transparent 45%),radial-gradient(circle at 80% 25%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1e1a40 0%,#121029 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
 header{display:flex;align-items:center;gap:12px}
 h1{font-size:20px;letter-spacing:3px;font-weight:700}
 h1 span{color:#ffc75f}
@@ -35,6 +35,7 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
 <div id="wrap">
   <canvas id="cv"></canvas>
   <div class="overlay" id="overlay">
+    <img src="../assets/cloud-fairy.png" alt="구름 요정" style="width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(255,179,209,.45))">
     <h2 id="ov-title">탑 쌓기</h2>
     <p id="ov-text">
       좌우로 움직이는 층을 <b>탭·클릭·Space</b>로 내려놓으세요.<br>
@@ -54,11 +55,11 @@ const CONFIG = {
   speedStart: 180, speedPerLayer: 4, speedMax: 520,
   perfectPx: 5, streakRegrow: { every: 5, px: 12 },
   dropCooldownMs: 120, cameraLerp: 6, visibleBelow: 9,
-  themes: [ // 높이(층)별 하늘. 사이 값은 부드럽게 섞인다
-    { from: 0,  top: '#28344f', bottom: '#3b4d6e' },
-    { from: 20, top: '#2a2f63', bottom: '#5a4a8a' },
-    { from: 40, top: '#0b0f1e', bottom: '#1d2244', stars: true },
-    { from: 70, top: '#05060d', bottom: '#120f2a', stars: true },
+  themes: [ // 사쿠라 황혼 -> 파스텔 오로라 -> 별빛 우주
+    { from: 0,  top: '#3c2b5e', bottom: '#8e5a8f' },
+    { from: 20, top: '#25265c', bottom: '#58458a', stars: true },
+    { from: 40, top: '#13163b', bottom: '#2b2a66', stars: true },
+    { from: 70, top: '#090a1f', bottom: '#18143b', stars: true },
   ],
   keys: { best: 'stackup-best', sound: 'stackup-sound' },
 };
@@ -74,6 +75,7 @@ const Store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 let best = Store.get(CONFIG.keys.best, 0); if (typeof best !== 'number' || !(best >= 0)) best = 0;
+const STACK_BG = new Image(); STACK_BG.src = '../assets/stack-bg.jpg';
 
 /* ========== 소리 ========== */
 const Sound = {
@@ -192,35 +194,63 @@ function sky(h) {
   const a = T[i], b = T[i + 1], t = Math.min(1, Math.max(0, (h - a.from) / (b.from - a.from) * 2 - 1)); // 구간 후반부에 섞임
   return { top: mix(a.top, b.top, t), bottom: mix(a.bottom, b.bottom, t), stars: (a.stars ? 1 : 0) * (1 - t) + (b.stars ? 1 : 0) * t };
 }
-function block(x, y, w, h, color) {
+function block(x, y, w, h, color, face = false) {
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, 5); else ctx.rect(x, y, w, h);
+  ctx.clip();
   ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x, y, w, 3);
-  ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(x, y + h - 5, w, 5);
+  // 파스텔 크림 토핑 & 입체 음영
+  ctx.fillStyle = 'rgba(255,255,255,.38)'; ctx.fillRect(x, y, w, 5);
+  ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x, y + h - 5, w, 5);
+  if (face && w >= 42) {
+    const cx = x + w / 2, cy = y + h * 0.54;
+    ctx.fillStyle = '#261e3d';
+    ctx.beginPath(); ctx.arc(cx - 8, cy - 1, 1.8, 0, Math.PI * 2); ctx.arc(cx + 8, cy - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,110,155,.7)';
+    ctx.beginPath(); ctx.arc(cx - 13, cy + 2, 2, 0, Math.PI * 2); ctx.arc(cx + 13, cy + 2, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#261e3d'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy + 1, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+  ctx.restore();
 }
 function draw() {
   const sk = sky(height());
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sk.top); g.addColorStop(1, sk.bottom);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (STACK_BG.complete && STACK_BG.naturalWidth > 0) {
+    const bgAlpha = Math.max(0.15, 1 - height() / 55);
+    ctx.save(); ctx.globalAlpha = bgAlpha;
+    ctx.drawImage(STACK_BG, 0, 0, W, H);
+    ctx.restore();
+  }
+  // 아련한 초승달 & 파스텔 구름 실루엣
+  ctx.fillStyle = 'rgba(255,235,190,.22)';
+  ctx.beginPath(); ctx.arc(W - 58, 76, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = sk.top;
+  ctx.beginPath(); ctx.arc(W - 50, 71, 19, 0, Math.PI * 2); ctx.fill();
   if (sk.stars > 0) {
     const t = performance.now() / 1000;
     for (const s of stars) { ctx.globalAlpha = sk.stars * (0.4 + 0.4 * Math.sin(t * 2 + s.tw)); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.s, s.s); }
     ctx.globalAlpha = 1;
   }
   ctx.save(); ctx.translate(0, -camY);
-  // 땅
+  // 땅 (파스텔 민트 잔디 + 사쿠라 언덕)
   const gy = H - CONFIG.groundH;
   if (gy - camY < H) {
-    ctx.fillStyle = '#1c2a2a'; ctx.fillRect(0, gy, W, CONFIG.groundH + 400);
-    ctx.fillStyle = '#5fd4a8'; ctx.fillRect(0, gy, W, 6);
+    ctx.fillStyle = '#232445'; ctx.fillRect(0, gy, W, CONFIG.groundH + 400);
+    ctx.fillStyle = '#8df0d4'; ctx.fillRect(0, gy, W, 7);
+    ctx.fillStyle = 'rgba(255,179,209,.25)';
+    ctx.beginPath(); ctx.arc(60, gy, 42, Math.PI, 0); ctx.arc(W - 50, gy, 54, Math.PI, 0); ctx.fill();
   }
   // 층 (화면에 보이는 것만)
   const topVisible = camY - CONFIG.layerH, bottomVisible = camY + H;
   for (const L of layers) {
     const y = L.n === 0 ? gy - CONFIG.layerH : layerY(L.n);
     if (y < topVisible || y > bottomVisible) continue;
-    block(L.x, y, L.w, CONFIG.layerH, L.n === 0 ? '#8a95ad' : layerColor(L.n));
+    block(L.x, y, L.w, CONFIG.layerH, L.n === 0 ? '#9aa5c7' : layerColor(L.n), L.n > 0 && L.n % 3 === 0);
   }
-  if (cur && state !== 'over') block(cur.x, layerY(cur.n), cur.w, CONFIG.layerH, layerColor(cur.n));
+  if (cur && state !== 'over') block(cur.x, layerY(cur.n), cur.w, CONFIG.layerH, layerColor(cur.n), true);
   for (const c of chunks) {
     ctx.save(); ctx.translate(c.x + c.w / 2, c.y + CONFIG.layerH / 2); ctx.rotate(c.rot);
     block(-c.w / 2, -CONFIG.layerH / 2, c.w, CONFIG.layerH, c.color); ctx.restore();
