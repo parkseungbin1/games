@@ -68,10 +68,12 @@ const CONFIG = {
   pxPerMeter: 10,
   dayCycleM: 1500,
   chars: [
-    { id: 'fairy', icon: '🧚', name: '구름 요정' },
-    { id: 'cat',   icon: '🐱', name: '구름 냥이' },
-    { id: 'bunny', icon: '🐰', name: '별빛 토끼' },
-    { id: 'chick', icon: '🐥', name: '노란 병아리' },
+    { id: 'fairy',   icon: '🧚', img: '../assets/cloud-fairy.png',  name: '구름 요정' },
+    { id: 'bunny',   icon: '🐰', img: '../assets/char-bunny.png',   name: '달빛 토끼' },
+    { id: 'duck',    icon: '🐥', img: '../assets/char-duck.png',    name: '아기 오리' },
+    { id: 'puppy',   icon: '🐶', img: '../assets/char-puppy.png',   name: '별빛 강아지' },
+    { id: 'wolfcat', icon: '🐺', img: '../assets/char-wolfcat.png', name: '늑냥이' },
+    { id: 'cat',     icon: '🐱', img: '../assets/star-kitty.png',   name: '우주 냥이' },
   ],
   keys: { best: 'cloudrun-best', sound: 'cloudrun-sound', char: 'cloudrun-char' },
 };
@@ -88,7 +90,11 @@ const Store = {
 let best = Store.get(CONFIG.keys.best, 0); if (typeof best !== 'number' || !(best >= 0)) best = 0;
 let charId = Store.get(CONFIG.keys.char, 'fairy');
 if (!CONFIG.chars.some(c => c.id === charId)) charId = 'fairy';
-const FAIRY_IMG = new Image(); FAIRY_IMG.src = '../assets/cloud-fairy.png';
+const CHAR_IMGS = {};
+for (const c of CONFIG.chars) {
+  if (!c.img) continue;
+  const im = new Image(); im.src = c.img; CHAR_IMGS[c.id] = im;
+}
 
 /* ========== 소리 ========== */
 const Sound = {
@@ -332,9 +338,10 @@ function drawFairy(x, y, night) {
   const flap = pl.flap > 0 ? Math.sin(pl.flap * 40) * 0.6 : Math.sin(t * 6) * 0.18;
 
   ctx.save();
-  if (charId === 'fairy' && FAIRY_IMG.complete && FAIRY_IMG.naturalWidth > 0) {
+  const cImg = CHAR_IMGS[charId];
+  if (cImg && cImg.complete && cImg.naturalWidth > 0) {
     const sw = w * 1.48, sh = hh * 1.48;
-    ctx.drawImage(FAIRY_IMG, cx - sw / 2, cy - sh / 2 - 2, sw, sh);
+    ctx.drawImage(cImg, cx - sw / 2, cy - sh / 2 - 2, sw, sh);
   } else if (charId === 'fairy') {
     // 투명 파스텔 날개
     ctx.fillStyle = 'rgba(180,225,255,.88)';
@@ -442,7 +449,7 @@ function renderCharPicker() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = c.id === charId ? 'on' : '';
-    const ic = c.id === 'fairy' ? '<img src="../assets/cloud-fairy.png" alt="구름 요정">' : `<span>${c.icon}</span>`;
+    const ic = c.img ? `<img src="${c.img}" alt="${c.name}">` : `<span>${c.icon}</span>`;
     b.innerHTML = `${ic}<span>${c.name}</span>`;
     b.addEventListener('click', e => {
       e.stopPropagation();

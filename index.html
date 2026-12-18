@@ -3,28 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>내 게임 모음</title>
+<title>✨ 반짝반짝 내 게임 모음</title>
 <style>
-:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff}
+:root{--bg:#13162b;--panel:rgba(28,33,60,.86);--line:#343c6a;--text:#f3f5ff;--muted:#b2badb;--accent:#ffb3d1;--mint:#8df0d4;--sky:#8cd3ff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;padding:48px 20px}
-main{max-width:860px;margin:0 auto}
-h1{font-size:26px;letter-spacing:2px;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14px;margin-bottom:28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:inherit;text-decoration:none;transition:transform .12s,border-color .12s}
-a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.thumb{height:110px;border-radius:10px;background:#0b0f18;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden}
+body{
+  background:
+    radial-gradient(circle at 15% 15%,rgba(255,179,209,.22) 0%,transparent 42%),
+    radial-gradient(circle at 85% 20%,rgba(140,211,255,.22) 0%,transparent 45%),
+    radial-gradient(circle at 50% 90%,rgba(141,240,212,.15) 0%,transparent 50%),
+    linear-gradient(180deg,#181c38 0%,#101326 100%);
+  color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;padding:42px 20px 60px;position:relative;overflow-x:hidden
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%,#fff,transparent),
+    radial-gradient(2px 2px at 28% 72%,#ffe6a8,transparent),
+    radial-gradient(1.5px 1.5px at 44% 26%,#ffb3d1,transparent),
+    radial-gradient(2px 2px at 67% 14%,#8df0d4,transparent),
+    radial-gradient(2px 2px at 82% 62%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 91% 34%,#8cd3ff,transparent),
+    radial-gradient(2px 2px at 20% 88%,#ffb3d1,transparent),
+    radial-gradient(1.5px 1.5px at 58% 82%,#ffe6a8,transparent);
+  background-size:320px 320px;animation:twinkle 5s ease-in-out infinite alternate
+}
+@keyframes twinkle{from{opacity:.38}to{opacity:.75}}
+main{max-width:880px;margin:0 auto;position:relative;z-index:1}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:rgba(32,38,70,.72);border:1px solid rgba(255,179,209,.28);border-radius:20px;padding:20px 24px;margin-bottom:26px;backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(7,10,24,.35)}
+.hero-badge{display:inline-block;font-size:11px;font-weight:700;color:#171a2e;background:linear-gradient(90deg,#ffb3d1,#ffe08a,#8df0d4);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+h1{font-size:27px;letter-spacing:1.5px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.mascots{display:flex;align-items:center;gap:8px}
+.mascots img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:floaty 3s ease-in-out infinite}
+.mascots img:nth-child(2){animation-delay:.4s}
+.mascots img:nth-child(3){animation-delay:.8s}
+.mascots img:nth-child(4){animation-delay:1.2s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s;backdrop-filter:blur(6px)}
+a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);box-shadow:0 12px 26px rgba(255,179,209,.16)}
+.thumb{height:110px;border-radius:12px;background:#0d1124;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
 .thumb i{display:block;width:16px;height:16px;border-radius:4px}
-.card h2{font-size:17px;margin-bottom:6px}
+.card h2{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .card p{font-size:13px;color:var(--muted);line-height:1.6}
-.tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-top:10px}
+.tag{display:inline-block;font-size:11px;color:var(--sky);background:rgba(140,211,255,.08);border:1px solid rgba(140,211,255,.25);border-radius:999px;padding:3px 9px;margin-top:10px}
 </style>
 </head>
 <body>
 <main>
-  <h1>내 게임 모음</h1>
-  <p class="sub">게임마다 하위 폴더 하나씩. 카드를 누르면 바로 시작합니다.</p>
+  <div class="hero">
+    <div>
+      <span class="hero-badge">✨ 귀여운 오리지널 아케이드</span>
+      <h1>반짝반짝 내 게임 모음</h1>
+      <p class="sub">귀여운 친구들과 함께 즐기는 미니게임 천국! 마음에 드는 카드를 눌러 바로 시작해 보세요.</p>
+    </div>
+    <div class="mascots">
+      <img src="assets/star-kitty.png" alt="우주 고양이">
+      <img src="assets/char-bunny.png" alt="달빛 토끼">
+      <img src="assets/char-duck.png" alt="아기 오리">
+      <img src="assets/char-puppy.png" alt="별빛 강아지">
+    </div>
+  </div>
 
   <div class="grid">
     <!-- 새 게임을 만들면 아래 카드를 하나씩 추가 -->
@@ -37,8 +77,8 @@ a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
           <i style="background:#5fd4a8"></i><i style="background:#5fd4a8"></i><i style="background:#ffc75f"></i><i style="background:#6cb8ff"></i><i style="background:#6cb8ff"></i><i style="background:#ff8fab"></i>
         </div>
       </div>
-      <h2>드롭 블록</h2>
-      <p>3·4·5칸 블록 11종을 돌려 가며 쌓고, 넓은 12칸 줄을 채워 지우는 퍼즐.</p>
+      <h2>🧩 드롭 블록</h2>
+      <p>알록달록 블록 11종을 빙글빙글 돌려 빈칸에 쏙! 한 줄을 꽉 채워 시원하게 지워 보세요.</p>
       <span class="tag">퍼즐 · 키보드/터치</span>
     </a>
     <a class="card" href="brick-bounce/index.html">
@@ -50,8 +90,8 @@ a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
         <i style="width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px #7cc4ff"></i>
         <i style="width:56px;height:8px;background:#7cc4ff"></i>
       </div>
-      <h2>튕겨 깨기</h2>
-      <p>막대로 공을 받아 벽돌을 깨는 아케이드. 아이템과 끝없는 스테이지.</p>
+      <h2>🏓 튕겨 깨기</h2>
+      <p>반짝이는 에너지 패들로 공을 톡톡 튕겨 벽돌을 부수는 통쾌한 아케이드! 아이템도 듬뿍!</p>
       <span class="tag">아케이드 · 마우스/키보드/터치</span>
     </a>
     <a class="card" href="planet-merge/index.html">
@@ -62,8 +102,8 @@ a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
         <i style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd2a1,#c27a45)"></i>
         <i style="width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ff9a1f);box-shadow:0 0 18px rgba(255,170,40,.6)"></i>
       </div>
-      <h2>행성 합치기</h2>
-      <p>같은 천체끼리 부딪혀 합치며 먼지에서 태양까지 키우는 물리 퍼즐.</p>
+      <h2>🪐 행성 합치기</h2>
+      <p>동글동글 귀여운 행성들을 콩 부딪혀 키워 보세요! 작은 먼지에서 반짝이는 태양까지!</p>
       <span class="tag">물리 퍼즐 · 마우스/키보드/터치</span>
     </a>
     <a class="card" href="tail-run/index.html">
@@ -72,40 +112,40 @@ a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
           <i style="position:absolute;left:14px;top:56px;width:12px;height:12px;border-radius:4px;background:#6cb8ff"></i><i style="position:absolute;left:28px;top:56px;width:12px;height:12px;border-radius:4px;background:#6eb9f0"></i><i style="position:absolute;left:42px;top:56px;width:12px;height:12px;border-radius:4px;background:#70bde0"></i><i style="position:absolute;left:56px;top:56px;width:12px;height:12px;border-radius:4px;background:#74c3cf"></i><i style="position:absolute;left:56px;top:42px;width:12px;height:12px;border-radius:4px;background:#78c8c0"></i><i style="position:absolute;left:56px;top:28px;width:12px;height:12px;border-radius:4px;background:#7ccdb4"></i><i style="position:absolute;left:70px;top:28px;width:12px;height:12px;border-radius:4px;background:#80d1ad"></i><i style="position:absolute;left:84px;top:28px;width:12px;height:12px;border-radius:4px;background:#5fd4a8"></i><img src="assets/tail-dino.png" alt="꼬리 잇기" style="position:absolute;left:94px;top:20px;width:26px;height:26px;object-fit:contain;transform:rotate(90deg)"><i style="position:absolute;left:140px;top:28px;width:12px;height:12px;border-radius:50%;background:#ff6f91"></i>
         </div>
       </div>
-      <h2>꼬리 잇기</h2>
-      <p>열매를 먹을수록 길어지고 빨라지는 꼬리. 벽 막힘·벽 통과 두 가지 모드.</p>
+      <h2>🦖 꼬리 잇기</h2>
+      <p>달콤한 열매를 냠냠 먹을수록 꼬리가 길~어져요! 토끼·오리·강아지·늑냥이 친구도 골라 보세요.</p>
       <span class="tag">아케이드 · 키보드/스와이프</span>
     </a>
     <a class="card" href="safe-zone/index.html">
       <div class="thumb" style="align-items:center">
         <div style="display:grid;grid-template-columns:repeat(6,20px);gap:3px"><i style="width:20px;height:20px;background:#243049"></i><i style="width:20px;height:20px;background:#243049"></i><i style="width:20px;height:20px;background:#243049"></i><i style="width:20px;height:20px;background:#121826;color:#6cb8ff;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center">1</i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#243049"></i><i style="width:20px;height:20px;background:#121826;color:#5fd4a8;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center">2</i><i style="width:20px;height:20px;background:#121826;color:#6cb8ff;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center">1</i><i style="width:20px;height:20px;background:#121826;color:#6cb8ff;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center">1</i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#243049"></i><i style="width:20px;height:20px;background:#243049;color:#ff8fab;font-style:normal;font-size:12px;line-height:20px;text-align:center">⚑</i><i style="width:20px;height:20px;background:#121826;color:#6cb8ff;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center">1</i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#121826"></i><i style="width:20px;height:20px;background:#121826"></i></div>
       </div>
-      <h2>안전지대</h2>
-      <p>숫자 단서로 숨은 폭탄을 추리하는 논리 퍼즐. 찍지 않고 풀리는 판만 나옵니다.</p>
+      <h2>🚩 안전지대</h2>
+      <p>숫자 힌트만 보고 숨은 폭탄을 쏙쏙 찾아내는 두뇌 추리 퍼즐! 찍기 없이 논리로 풀려요.</p>
       <span class="tag">논리 퍼즐 · 마우스/키보드/터치</span>
     </a>
     <a class="card" href="stack-up/index.html">
       <div class="thumb" style="align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:2px"><i style="width:44px;height:12px;background:hsl(290,72%,72%)"></i><i style="width:56px;height:12px;background:hsl(272,72%,72%)"></i><i style="width:56px;height:12px;background:hsl(254,72%,72%)"></i><i style="width:70px;height:12px;background:hsl(236,72%,72%)"></i><i style="width:80px;height:12px;background:hsl(218,72%,72%)"></i></div></div>
-      <h2>탑 쌓기</h2>
-      <p>움직이는 층을 타이밍 맞춰 내려놓는 쌓기 게임. 딱 맞추면 완벽 연속 보너스.</p>
+      <h2>🎂 탑 쌓기</h2>
+      <p>알록달록 케이크처럼 흔들리는 층을 딱 맞춰 쌓아 올려요! 완벽 타이밍 콤보 도전!</p>
       <span class="tag">타이밍 · 탭/클릭/Space</span>
     </a>
     <a class="card" href="cloud-run/index.html">
       <div class="thumb" style="align-items:center"><div style="position:relative;width:200px;height:86px;border-radius:8px;background:linear-gradient(#7cc4ff,#d9ecff);overflow:hidden"><i style="position:absolute;left:-10px;top:58px;width:90px;height:16px;border-radius:8px;background:#fff"></i><i style="position:absolute;left:120px;top:48px;width:96px;height:16px;border-radius:8px;background:#fff"></i><img src="assets/cloud-fairy.png" alt="구름 요정" style="position:absolute;left:52px;top:14px;width:36px;height:36px;object-fit:contain"><i style="position:absolute;left:104px;top:18px;width:10px;height:10px;border-radius:2px;background:#ffc75f;transform:rotate(45deg)"></i></div></div>
-      <h2>구름 달리기</h2>
-      <p>저절로 달리는 구름 요정. 길게·짧게·2단 점프로 구름 사이를 건너는 러너.</p>
+      <h2>☁️ 구름 달리기</h2>
+      <p>구름 요정과 귀여운 동물 친구들이 몽실몽실 구름 위를 2단 점프로 폴짝폴짝 달립니다!</p>
       <span class="tag">러너 · 한 버튼(키보드/탭)</span>
     </a>
     <a class="card" href="color-flood/index.html">
       <div class="thumb" style="align-items:center"><div style="display:grid;grid-template-columns:repeat(9,14px);gap:0;border-radius:6px;overflow:hidden"><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#5fd4a8"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#6cb8ff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff9b6a"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#5fd4a8"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#6cb8ff"></i><i style="width:14px;height:14px;border-radius:0;background:#6cb8ff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#6cb8ff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ff9b6a"></i><i style="width:14px;height:14px;border-radius:0;background:#ff9b6a"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#9b8cff"></i><i style="width:14px;height:14px;border-radius:0;background:#6cb8ff"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i><i style="width:14px;height:14px;border-radius:0;background:#ffc75f"></i><i style="width:14px;height:14px;border-radius:0;background:#ff8fab"></i></div></div>
-      <h2>색 번지기</h2>
-      <p>왼쪽 위부터 색을 바꿔 이웃을 흡수. 정해진 횟수 안에 판을 한 색으로 만드는 퍼즐. 오늘의 판 포함.</p>
+      <h2>🎨 색 번지기</h2>
+      <p>파스텔 물감처럼 한 칸씩 물들여 판 전체를 예쁜 한 색으로 채우는 감성 퍼즐! 오늘의 판 포함.</p>
       <span class="tag">퍼즐 · 마우스/터치/숫자키</span>
     </a>
     <a class="card" href="star-hunt/index.html">
       <div class="thumb" style="align-items:center"><div style="position:relative;width:200px;height:86px;border-radius:8px;background:#070a16;overflow:hidden"><i style="position:absolute;left:30px;top:14px;width:22px;height:22px;border-radius:40%;background:#c9b8a6"></i><i style="position:absolute;left:140px;top:8px;width:16px;height:16px;border-radius:50%;background:#ff8fab"></i><i style="position:absolute;left:96px;top:24px;width:3px;height:10px;border-radius:1px;background:#a8ffdb"></i><i style="position:absolute;left:96px;top:38px;width:3px;height:10px;border-radius:1px;background:#a8ffdb"></i><img src="assets/star-kitty.png" alt="우주 고양이" style="position:absolute;left:80px;top:48px;width:34px;height:34px;object-fit:contain"><i style="position:absolute;left:56px;top:50px;width:7px;height:7px;border-radius:1px;background:#7ee0e8;transform:rotate(45deg)"></i></div></div>
-      <h2>별똥 사냥</h2>
-      <p>자동으로 쏘는 비행선으로 운석을 피하고 깨는 세로 슈팅. 레벨 업마다 강화 3개 중 하나 고르기, 90초마다 보스.</p>
+      <h2>🚀 별똥 사냥</h2>
+      <p>귀여운 우주 고양이·토끼·오리·강아지·늑냥이와 함께 해골·뱀파이어·말랑 괴물을 물리쳐요!</p>
       <span class="tag">슈팅 · 마우스/터치 끌기/키보드</span>
     </a>
   </div>

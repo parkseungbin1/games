@@ -28,6 +28,10 @@ canvas{display:block;border:1px solid var(--line);border-radius:12px;box-shadow:
 .modes{display:flex;gap:8px}
 .modes button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
 .modes button.on{color:#0b0f18;background:#5fd4a8;border-color:#5fd4a8;font-weight:700}
+.chars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:340px}
+.chars button{display:flex;align-items:center;gap:4px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.chars button.on{border-color:var(--accent);background:rgba(124,196,255,.18);color:#fff}
+.chars img{width:18px;height:18px;object-fit:contain}
 button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:700;cursor:pointer}
 button.main:hover{filter:brightness(1.1)}
 .hint{font-size:12px;color:var(--muted)}
@@ -62,6 +66,7 @@ button.main:hover{filter:brightness(1.1)}
       <button data-mode="wall" class="on">벽에 막힘</button>
       <button data-mode="wrap">벽 통과</button>
     </div>
+    <div class="chars" id="chars"></div>
     <button class="main" id="ov-btn">시작 (Enter)</button>
   </div>
 </div>
@@ -82,7 +87,27 @@ let mode = 'wall', state = 'title';
 let snake = [], prev = [], dir = 'right', queue = [], food = null, star = null;
 let score = 0, eaten = 0, tickMs = START_MS, tAcc = 0, parts = [], pops = [], grow = 0, deadT = 0;
 let best = { wall: +localStorage.getItem(BEST_KEY('wall')) || 0, wrap: +localStorage.getItem(BEST_KEY('wrap')) || 0 };
-const HEAD_IMG = new Image(); HEAD_IMG.src = '../assets/tail-dino.png';
+const CHARS = [
+  { id: 'dino',    name: '아기 공룡',   img: '../assets/tail-dino.png' },
+  { id: 'bunny',   name: '달빛 토끼',   img: '../assets/char-bunny.png' },
+  { id: 'duck',    name: '아기 오리',   img: '../assets/char-duck.png' },
+  { id: 'puppy',   name: '별빛 강아지', img: '../assets/char-puppy.png' },
+  { id: 'wolfcat', name: '늑냥이',      img: '../assets/char-wolfcat.png' },
+];
+let charId = localStorage.getItem('tailrun-char') || 'dino';
+if (!CHARS.some(c => c.id === charId)) charId = 'dino';
+const HEAD_IMGS = {};
+for (const c of CHARS) { const im = new Image(); im.src = c.img; HEAD_IMGS[c.id] = im; }
+function renderCharPicker() {
+  const box = $('chars'); if (!box) return; box.innerHTML = '';
+  CHARS.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = c.id === charId ? 'on' : '';
+    b.innerHTML = `<img src="${c.img}" alt="${c.name}"><span>${c.name}</span>`;
+    b.addEventListener('click', () => { charId = c.id; try { localStorage.setItem('tailrun-char', charId); } catch {} renderCharPicker(); draw(); });
+    box.appendChild(b);
+  });
+}
 
 /* ---------- 효과음 ---------- */
 let soundOn = localStorage.getItem(SOUND_KEY) !== 'off', actx = null;
@@ -239,13 +264,14 @@ function draw() {
       ctx.beginPath(); ctx.moveTo((p.x + 0.5) * C, (p.y + 0.5) * C); ctx.lineTo((q.x + 0.5) * C, (q.y + 0.5) * C); ctx.stroke();
     }
     const h = pts[0], hx = (h.x + 0.5) * C, hy = (h.y + 0.5) * C, [dx, dy] = DIRS[dir];
-    if (HEAD_IMG.complete && HEAD_IMG.naturalWidth > 0) {
+    const hImg = HEAD_IMGS[charId];
+    if (hImg && hImg.complete && hImg.naturalWidth > 0) {
       ctx.save();
       ctx.translate(hx, hy);
       ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
       if (state === 'dead') ctx.globalAlpha = 0.55;
       const hs = C * 1.15;
-      ctx.drawImage(HEAD_IMG, -hs / 2, -hs / 2, hs, hs);
+      ctx.drawImage(hImg, -hs / 2, -hs / 2, hs, hs);
       ctx.restore();
     } else {
       ctx.fillStyle = state === 'dead' ? '#5a6478' : '#5fd4a8';
@@ -305,6 +331,7 @@ document.querySelectorAll('#modes button').forEach(b => b.addEventListener('clic
 function showOverlay(title, html, btn, modes) {
   $('ov-title').textContent = title; $('ov-text').innerHTML = html; $('ov-btn').textContent = btn;
   $('modes').style.display = modes ? 'flex' : 'none';
+  renderCharPicker();
   $('overlay').classList.remove('hidden');
 }
 function hideOverlay() { $('overlay').classList.add('hidden'); }
@@ -358,7 +385,7 @@ addEventListener('pointerup', () => { touch0 = null; });
 addEventListener('pointercancel', () => { touch0 = null; });
 
 addEventListener('resize', resize);
-setSound(soundOn, true); setMode('wall'); resize();
+setSound(soundOn, true); setMode('wall'); renderCharPicker(); resize();
 
 let last = performance.now();
 function frame(now) {

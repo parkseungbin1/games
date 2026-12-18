@@ -33,8 +33,8 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
 .picks .lv{margin-left:auto;font-size:11px;color:#ffc75f}
 .picks .key{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 @media (hover:none){.picks .key{display:none}}
-.ship-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%;max-width:300px;margin:2px 0}
-.ship-picker button{display:flex;align-items:center;gap:6px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;transition:border-color .12s,background .12s}
+.ship-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:340px;margin:2px 0}
+.ship-picker button{display:flex;align-items:center;gap:5px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 7px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;transition:border-color .12s,background .12s}
 .ship-picker button:hover{border-color:var(--accent)}
 .ship-picker button.on{border-color:var(--accent);background:rgba(124,196,255,.15);color:#fff}
 .ship-picker .sic{font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;width:22px;height:22px}
@@ -89,10 +89,12 @@ const CONFIG = {
   },
   gridCell: 64,
   ships: [
-    { id: 'falcon',  icon: '✈️', img: '../assets/star-fighter.png', name: '스텔스 파이터', bullet: '#7ee0e8', glow: '#7cc4ff' },
-    { id: 'crimson', icon: '🚀', name: '네오 블레이드', bullet: '#ffcf6e', glow: '#ff6b8b' },
     { id: 'cat',     icon: '🐱', img: '../assets/star-kitty.png',   name: '우주 고양이',   bullet: '#a8ffdb', glow: '#7ee0e8' },
-    { id: 'bunny',   icon: '🐰', name: '별빛 토끼',     bullet: '#ffb3d1', glow: '#ff8fab' },
+    { id: 'bunny',   icon: '🐰', img: '../assets/char-bunny.png',   name: '달빛 토끼',     bullet: '#ffb3d1', glow: '#ff8fab' },
+    { id: 'duck',    icon: '🐥', img: '../assets/char-duck.png',    name: '아기 오리',     bullet: '#ffe066', glow: '#ffc75f' },
+    { id: 'puppy',   icon: '🐶', img: '../assets/char-puppy.png',   name: '별빛 강아지',   bullet: '#ffd2a1', glow: '#ffad69' },
+    { id: 'wolfcat', icon: '🐺', img: '../assets/char-wolfcat.png', name: '늑냥이',        bullet: '#c5b3ff', glow: '#9b8cff' },
+    { id: 'falcon',  icon: '✈️', img: '../assets/star-fighter.png', name: '스텔스 기체',   bullet: '#7ee0e8', glow: '#7cc4ff' },
   ],
   keys: { best: 'starhunt-best', sound: 'starhunt-sound', ship: 'starhunt-ship' },
 };
@@ -114,6 +116,10 @@ const SHIP_IMGS = {};
 for (const s of CONFIG.ships) {
   if (!s.img) continue;
   const im = new Image(); im.src = s.img; SHIP_IMGS[s.id] = im;
+}
+const ENEMY_IMGS = {};
+for (const [k, src] of [['rock','../assets/enemy-skull.png'],['pebble','../assets/enemy-skull.png'],['zigzag','../assets/enemy-monster.png'],['shooter','../assets/enemy-vampire.png'],['boss','../assets/enemy-monster.png']]) {
+  const im = new Image(); im.src = src; ENEMY_IMGS[k] = im;
 }
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -397,15 +403,37 @@ function draw() {
 }
 function drawEnemy(e) {
   ctx.save(); ctx.translate(e.x, e.y);
+  const eImg = ENEMY_IMGS[e.type];
   if (e.type === 'boss') {
-    ctx.rotate(e.t * 0.3);
-    ctx.fillStyle = e.flash > 0 ? '#fff' : '#8a6a52';
-    ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = e.r * (i % 2 ? 0.88 : 1); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; for (const [x, y, r] of [[-12, -8, 9], [10, 12, 7], [14, -14, 5]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#ffc75f'; ctx.beginPath(); ctx.arc(0, 0, 8 + Math.sin(e.t * 6) * 2, 0, Math.PI * 2); ctx.fill();
+    const bob = 1 + Math.sin(e.t * 4) * 0.04;
+    ctx.scale(bob, 2 - bob);
+    if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+      const sz = e.r * 2.35;
+      ctx.shadowColor = '#ff8fab'; ctx.shadowBlur = 14;
+      ctx.drawImage(eImg, -sz / 2, -sz / 2, sz, sz);
+      ctx.shadowBlur = 0;
+      if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(0, 0, e.r * 0.95, 0, Math.PI * 2); ctx.fill(); }
+    } else {
+      ctx.rotate(e.t * 0.3);
+      ctx.fillStyle = e.flash > 0 ? '#fff' : '#8a6a52';
+      ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = e.r * (i % 2 ? 0.88 : 1); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffc75f'; ctx.beginPath(); ctx.arc(0, 0, 8 + Math.sin(e.t * 6) * 2, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(40, 30, W - 80, 6);
     ctx.fillStyle = '#ff8fab'; ctx.fillRect(40, 30, (W - 80) * Math.max(0, e.hp / e.maxHp), 6);
+    return;
+  }
+  if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+    const tilt = e.type === 'zigzag' ? Math.sin(e.t * 6) * 0.14 : Math.sin(e.t * 3 + e.id) * 0.08;
+    ctx.rotate(tilt);
+    const sz = e.r * 2.4;
+    ctx.drawImage(eImg, -sz / 2, -sz / 2, sz, sz);
+    if (e.flash > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.arc(0, 0, e.r * 0.9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
     return;
   }
   const E = CONFIG.enemies[e.type];
