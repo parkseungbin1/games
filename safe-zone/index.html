@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>안전지대</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff;--good:#5fd4a8;--warn:#ff8fab}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:20px;letter-spacing:3px;font-weight:700}
+h1 span{color:var(--good)}
+a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
+a.home:hover,button.small:hover{color:var(--text)}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--good);color:#0b0f18;font-weight:700}
+button.tool{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+button.tool.on{background:var(--warn);color:#0b0f18;border-color:var(--warn);font-weight:700}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 12px;min-width:76px;text-align:center}
+.label{font-size:10px;color:var(--muted);letter-spacing:1px}
+.val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#wrap{position:relative}
+canvas{display:block;border-radius:10px;touch-action:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+canvas.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-1px)}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(11,15,24,.8);border-radius:10px;text-align:center;padding:12px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:22px;letter-spacing:2px}
+.overlay p{font-size:13px;color:var(--muted);line-height:1.7}
+.overlay p b{color:var(--text)}
+button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;padding:9px 24px;font-size:15px;font-weight:700;cursor:pointer}
+.note{font-size:12px;color:var(--muted);min-height:16px;text-align:center}
+.note.ok{color:var(--good)}
+.help{font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
+@media (hover:none){.help .pc{display:none}}
+@media (hover:hover){.help .mo{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html">← 게임 목록</a>
+  <h1>SAFE <span>ZONE</span></h1>
+  <button class="small" id="sound-btn">🔊 소리</button>
+</header>
+
+<div class="bar">
+  <div class="seg" id="levels"></div>
+  <button class="tool" id="flag-btn">🚩 깃발 모드</button>
+  <button class="tool" id="new-btn">새 판 (N)</button>
+</div>
+
+<div class="bar">
+  <div class="box"><div class="label">남은 폭탄</div><div class="val" id="left">0</div></div>
+  <div class="box"><div class="label">시간</div><div class="val" id="time">0</div></div>
+  <div class="box"><div class="label">최고 기록</div><div class="val" id="best">-</div></div>
+</div>
+
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="overlay hidden" id="overlay">
+    <h2 id="ov-title"></h2>
+    <p id="ov-text"></p>
+    <button class="main" id="ov-btn">새 판 (N)</button>
+  </div>
+</div>
+<div class="note" id="note">아무 칸이나 눌러 시작하세요. 첫 칸은 항상 안전합니다.</div>
+<div class="help">
+  <span class="pc">왼쪽 클릭 열기 · 오른쪽 클릭 깃발 · 숫자 클릭 = 주변 한 번에 열기 · 방향키+Space/F도 가능</span>
+  <span class="mo">탭 열기 · 길게 누르기 깃발 · 숫자 탭 = 주변 한 번에 열기</span>
+</div>
+
+<script>
+/* ========== 설정: 밸런스·연출 숫자는 여기서만 고친다 ========== */
+const CONFIG = {
+  levels: {
+    easy:   { name: '초급', cols: 9,  rows: 9,  mines: 10 },
+    normal: { name: '중급', cols: 16, rows: 16, mines: 40 },
+    hard:   { name: '고급', cols: 22, rows: 18, mines: 80 },
+  },
+  gen:  { timeBudgetMs: 1500, sliceMs: 25 },
+  anim: { revealStepMs: 18, popMs: 140, longPressMs: 380, moveCancelPx: 10, loseStepMs: 45 },
+  cell: { min: 14, max: 40 },
+  colors: {
+    hidden: '#243049', hiddenTop: '#2e3b58', hover: '#33436a', open: '#121826', grid: '#0b0f18',
+    nums: ['', '#6cb8ff', '#5fd4a8', '#ff8fab', '#9b8cff', '#ffc75f', '#7ee0e8', '#e6ebf5', '#8a95ad'],
+    flag: '#ff8fab', mine: '#e6ebf5', boom: '#ff5c7a', petals: ['#ff8fab', '#ffc75f', '#9b8cff', '#6cb8ff', '#5fd4a8'],
+  },
+  keys: { best: 'safezone-best', level: 'safezone-level', sound: 'safezone-sound' },
+};
+const HIDDEN = 0, OPEN = 1, FLAG = 2;
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+
+/* ========== 저장 (깨진 값 방어) ========== */
+const Store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* 사생활 모드 등 저장 불가 → 무시 */ } },
+};
+function loadBest() {
+  const raw = Store.get(CONFIG.keys.best, {}), out = {};
+  for (const k of Object.keys(CONFIG.levels)) out[k] = typeof raw?.[k] === 'number' && raw[k] > 0 ? raw[k] : null;
+  return out;
+}
+
+/* ========== 소리 ========== */
+const Sound = {
+  on: Store.get(CONFIG.keys.sound, 'on') !== 'off', ctx: null,
+  ac() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur, { type = 'triangle', vol = 0.07, delay = 0, slide = 0 } = {}) {
+    if (!this.on) return;
+    const ac = this.ac(); if (!ac) return;
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  open(rings) { // 연쇄로 열리면 고리마다 음이 올라간다 (최대 12개까지만, 소리 폭주 방지)
+    const n = Math.min(rings, 12);
+    for (let i = 0; i < n; i++) this.tone(520 + i * 45, 0.05, { vol: 0.045, delay: i * CONFIG.anim.revealStepMs * 2 / 1000 });
+    if (rings <= 1) this.tone(600, 0.05, { vol: 0.06 });
+  },
+  flag(on) { this.tone(on ? 760 : 420, 0.06, { type: 'square', vol: 0.04, slide: on ? 200 : -100 }); },
+  deny() { this.tone(180, 0.06, { type: 'square', vol: 0.03 }); },
+  boom() { this.tone(160, 0.5, { type: 'sawtooth', vol: 0.09, slide: -120 }); this.tone(90, 0.4, { type: 'sine', vol: 0.12 }); },
+  pop(i) { this.tone(140 + (i % 5) * 20, 0.08, { type: 'sawtooth', vol: 0.035, delay: i * CONFIG.anim.loseStepMs / 1000 }); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
+};
+function setSound(on, quiet) {
+  Sound.on = on; Store.set(CONFIG.keys.sound, on ? 'on' : 'off');
+  $('sound-btn').textContent = on ? '🔊 소리' : '🔇 소리';
+  if (on && !quiet) Sound.flag(true);
+}
+
+/* ========== 판: 칸 정보와 이웃 ========== */
+function makeBoard(cols, rows, mines) {
+  const n = cols * rows, nbr = new Array(n);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const list = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < cols && ny < rows) list.push(ny * cols + nx);
+    }
+    nbr[y * cols + x] = list;
+  }
+  return { cols, rows, n, mines, nbr, mine: new Uint8Array(n), adj: new Uint8Array(n), st: new Uint8Array(n), opened: 0, flags: 0 };
+}
+function placeMines(b, start) {
+  b.mine.fill(0);
+  const banned = new Set([start, ...b.nbr[start]]);
+  const pool = [];
+  for (let i = 0; i < b.n; i++) if (!banned.has(i)) pool.push(i);
+  for (let k = 0; k < b.mines; k++) { // 부분 셔플: 필요한 개수만 뽑는다
+    const j = k + Math.floor(Math.random() * (pool.length - k));
+    [pool[k], pool[j]] = [pool[j], pool[k]];
+    b.mine[pool[k]] = 1;
+  }
+  for (let i = 0; i < b.n; i++) { let c = 0; for (const j of b.nbr[i]) c += b.mine[j]; b.adj[i] = c; }
+}
+
+/* ========== 풀이기: 찍지 않고 논리만으로 다 열리는지 ========== */
+function isSolvable(b, start) {
+  const st = new Uint8Array(b.n); let opened = 0, flags = 0;
+  const openFrom = s => {
+    const q = [s]; let h = 0;
+    while (h < q.length) {
+      const i = q[h++]; if (st[i] !== HIDDEN) continue;
+      if (b.mine[i]) return false;
+      st[i] = OPEN; opened++;
+      if (b.adj[i] === 0) for (const j of b.nbr[i]) if (st[j] === HIDDEN) q.push(j);
+    }
+    return true;
+  };
+  openFrom(start);
+  const safe = b.n - b.mines;
+  for (let guard = 0; guard < b.n * 4 && opened < safe; guard++) {
+    let progress = false;
+    const cons = [];
+    for (let i = 0; i < b.n; i++) {
+      if (st[i] !== OPEN || !b.adj[i]) continue;
+      const unk = []; let f = 0;
+      for (const j of b.nbr[i]) { if (st[j] === HIDDEN) unk.push(j); else if (st[j] === FLAG) f++; }
+      if (!unk.length) continue;
+      const m = b.adj[i] - f;
+      if (m === 0) { for (const j of unk) if (!openFrom(j)) return false; progress = true; }
+      else if (m === unk.length) { for (const j of unk) if (st[j] === HIDDEN) { st[j] = FLAG; flags++; } progress = true; }
+      else cons.push({ cells: unk, m });
+    }
+    if (progress) continue;
+    // 부분집합 규칙: A의 미확인 칸이 B에 다 들어 있으면, 나머지 칸의 폭탄 수 = B.m - A.m
+    const byCell = new Map();
+    cons.forEach((c, k) => { for (const j of c.cells) { if (!byCell.has(j)) byCell.set(j, []); byCell.get(j).push(k); } });
+    for (let a = 0; a < cons.length && !progress; a++) {
+      const A = cons[a], seen = new Set();
+      for (const k of byCell.get(A.cells[0])) {
+        if (k === a || seen.has(k)) continue; seen.add(k);
+        const B = cons[k];
+        if (B.cells.length <= A.cells.length) continue;
+        const setB = new Set(B.cells);
+        if (!A.cells.every(j => setB.has(j))) continue;
+        const setA = new Set(A.cells), diff = B.cells.filter(j => !setA.has(j)), dm = B.m - A.m;
+        if (dm === 0) { for (const j of diff) if (st[j] === HIDDEN && !openFrom(j)) return false; progress = true; break; }
+        if (dm === diff.length) { for (const j of diff) if (st[j] === HIDDEN) { st[j] = FLAG; flags++; } progress = true; break; }
+      }
+    }
+    if (progress) continue;
+    // 전체 개수 규칙
+    const unknown = []; for (let i = 0; i < b.n; i++) if (st[i] === HIDDEN) unknown.push(i);
+    const left = b.mines - flags;
+    if (left === 0) { for (const j of unknown) if (!openFrom(j)) return false; continue; }
+    if (left === unknown.length) { for (const j of unknown) { st[j] = FLAG; flags++; } continue; }
+    return false; // 더 이상 논리로 진행 불가 = 찍어야 하는 판
+  }
+  return opened === safe;
+}
+
+/* ========== 판 만들기: 화면이 멈추지 않게 잘게 나눠 시도 ========== */
+function generate(b, start, done) {
+  const t0 = performance.now();
+  let tries = 0;
+  const slice = () => {
+    const sliceEnd = performance.now() + CONFIG.gen.sliceMs;
+    while (performance.now() < sliceEnd) {
+      tries++;
+      placeMines(b, start);
+      if (isSolvable(b, start)) return done(true, tries);
+      if (performance.now() - t0 > CONFIG.gen.timeBudgetMs) return done(false, tries); // 마지막 판을 그대로 쓴다
+    }
+    setTimeout(slice, 0);
+  };
+  slice();
+}
+
+/* ========== 게임 진행 ========== */
+const Game = {
+  level: CONFIG.levels[Store.get(CONFIG.keys.level, 'easy')] ? Store.get(CONFIG.keys.level, 'easy') : 'easy',
+  state: 'ready', // ready | gen | play | won | lost
+  board: null, best: loadBest(), flagMode: false, noGuess: null,
+  t0: 0, pausedAt: 0, elapsed: 0, token: 0,
+  revealAt: null, hitCell: -1, cursor: -1, hover: -1, animUntil: 0, dirty: true,
+
+  newGame() {
+    const L = CONFIG.levels[this.level];
+    let { cols, rows } = L;
+    if (innerHeight > innerWidth && cols > rows) [cols, rows] = [rows, cols]; // 세로 화면이면 판을 돌린다
+    this.board = makeBoard(cols, rows, L.mines);
+    this.revealAt = new Float64Array(this.board.n);
+    this.state = 'ready'; this.elapsed = 0; this.t0 = 0; this.pausedAt = 0; this.hitCell = -1; this.noGuess = null;
+    this.cursor = -1; this.token++; // 진행 중이던 판 만들기 결과를 버리기 위한 표식
+    UI.hideOverlay(); UI.note('아무 칸이나 눌러 시작하세요. 첫 칸은 항상 안전합니다.');
+    Render.resize(); UI.hud(); this.dirty = true;
+  },
+
+  primary(i) { // 왼쪽 클릭 / 탭
+    if (this.flagMode && (this.state === 'play')) return this.toggleFlag(i);
+    if (this.state === 'ready') return this.firstOpen(i);
+    if (this.state !== 'play') return;
+    const b = this.board;
+    if (b.st[i] === OPEN) return this.chord(i);
+    if (b.st[i] === HIDDEN) this.open([i]);
+  },
+
+  firstOpen(i) {
+    this.state = 'gen'; UI.note('판 만드는 중…');
+    const token = this.token, b = this.board;
+    generate(b, i, (ok, tries) => {
+      if (token !== this.token) return; // 그 사이 새 판을 눌렀다
+      this.noGuess = ok;
+      UI.note(ok ? '✓ 찍지 않고 풀 수 있는 판' : '이번 판은 찍어야 하는 곳이 있을 수 있어요', ok);
+      this.state = 'play'; this.t0 = performance.now();
+      this.open([i]);
+    });
+  },
+
+  open(starts) {
+    const b = this.board, now = performance.now(), step = CONFIG.anim.revealStepMs;
+    const q = [], depth = new Map();
+    for (const s of starts) if (b.st[s] === HIDDEN) { q.push(s); depth.set(s, 0); }
+    let h = 0, maxD = 0, boom = -1;
+    while (h < q.length) {
+      const i = q[h++]; if (b.st[i] !== HIDDEN) continue;
+      if (b.mine[i]) { boom = i; break; }
+      const d = depth.get(i); maxD = Math.max(maxD, d);
+      b.st[i] = OPEN; b.opened++; this.revealAt[i] = now + d * step;
+      if (b.adj[i] === 0) for (const j of b.nbr[i]) if (b.st[j] === HIDDEN && !depth.has(j)) { depth.set(j, d + 1); q.push(j); }
+    }
+    if (boom >= 0) return this.lose(boom);
+    if (q.length) { Sound.open(maxD + 1); this.animate(maxD * step + CONFIG.anim.popMs); }
+    if (b.opened === b.n - b.mines) this.win();
+    UI.hud();
+  },
+
+  chord(i) {
+    const b = this.board; if (!b.adj[i]) return;
+    let f = 0; const targets = [];
+    for (const j of b.nbr[i]) { if (b.st[j] === FLAG) f++; else if (b.st[j] === HIDDEN) targets.push(j); }
+    if (!targets.length) return;
+    if (f !== b.adj[i]) { Sound.deny(); return; } // 깃발 수가 숫자와 같을 때만
+    // 폭탄이 섞여 있으면 그 칸으로 진다 (잘못 꽂은 깃발 책임)
+    const bad = targets.find(j => b.mine[j]);
+    if (bad !== undefined) return this.lose(bad);
+    this.open(targets);
+  },
+
+  toggleFlag(i) {
+    if (this.state !== 'play') return;
+    const b = this.board;
+    if (b.st[i] === OPEN) return this.flagMode ? this.chord(i) : undefined;
+    const on = b.st[i] === HIDDEN;
+    b.st[i] = on ? FLAG : HIDDEN; b.flags += on ? 1 : -1;
+    this.revealAt[i] = performance.now(); this.animate(CONFIG.anim.popMs);
+    Sound.flag(on); UI.hud();
+  },
+
+  time() {
+    if (this.state === 'play') return this.elapsed + (this.pausedAt ? 0 : (performance.now() - this.t0) / 1000);
+    return this.elapsed;
+  },
+  pause() { if (this.state === 'play' && !this.pausedAt) { this.elapsed += (performance.now() - this.t0) / 1000; this.pausedAt = 1; } },
+  resume() { if (this.state === 'play' && this.pausedAt) { this.t0 = performance.now(); this.pausedAt = 0; } },
+  stopClock() { if (!this.pausedAt) this.elapsed += (performance.now() - this.t0) / 1000; this.pausedAt = 0; },
+
+  win() {
+    this.stopClock(); this.state = 'won';
+    const b = this.board, now = performance.now();
+    for (let i = 0; i < b.n; i++) if (b.mine[i] && b.st[i] !== FLAG) { b.st[i] = FLAG; b.flags++; }
+    for (let i = 0; i < b.n; i++) if (b.mine[i]) this.revealAt[i] = now + 300 + Math.random() * 500;
+    this.animate(1000);
+    const t = Math.round(this.elapsed * 10) / 10, prev = this.best[this.level], isBest = prev === null || t < prev;
+    if (isBest) { this.best[this.level] = t; Store.set(CONFIG.keys.best, this.best); }
+    Sound.win(); UI.hud();
+    setTimeout(() => this.state === 'won' && UI.overlay('안전지대 확보! 🌸',
+      `${CONFIG.levels[this.level].name} · <b>${t.toFixed(1)}초</b><br>` + (isBest ? '🎉 최고 기록!' : `최고 기록 ${prev.toFixed(1)}초`)), 900);
+  },
+
+  lose(hit) {
+    this.stopClock(); this.state = 'lost'; this.hitCell = hit;
+    const b = this.board, now = performance.now(), hx = hit % b.cols, hy = Math.floor(hit / b.cols);
+    const mines = [];
+    for (let i = 0; i < b.n; i++) if (b.mine[i] && b.st[i] !== FLAG) mines.push(i);
+    mines.sort((a, c) => dist(a) - dist(c));
+    function dist(i) { return Math.hypot(i % b.cols - hx, Math.floor(i / b.cols) - hy); }
+    mines.forEach((i, k) => { this.revealAt[i] = now + k * CONFIG.anim.loseStepMs; if (k && k < 16) Sound.pop(k); });
+    this.animate(mines.length * CONFIG.anim.loseStepMs + 300);
+    Sound.boom(); cv.classList.remove('shake'); void cv.offsetWidth; cv.classList.add('shake');
+    UI.hud();
+    setTimeout(() => this.state === 'lost' && UI.overlay('펑! 💥', '숫자를 다시 보고 도전해 보세요.'), Math.min(1600, mines.length * CONFIG.anim.loseStepMs + 500));
+  },
+
+  animate(ms) { this.animUntil = Math.max(this.animUntil, performance.now() + ms); this.dirty = true; },
+};
+
+/* ========== 그리기 ========== */
+const Render = {
+  cell: 30,
+  resize() {
+    const b = Game.board;
+    const byW = (innerWidth - 20) / b.cols, byH = (innerHeight - 210) / b.rows;
+    this.cell = Math.max(CONFIG.cell.min, Math.min(CONFIG.cell.max, Math.floor(Math.min(byW, byH))));
+    const w = b.cols * this.cell, h = b.rows * this.cell;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    Game.dirty = true;
+  },
+  rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  },
+  draw(now) {
+    const b = Game.board, C = this.cell, K = CONFIG.colors, g = Math.max(1, C * 0.06), r = Math.max(2, C * 0.18);
+    ctx.fillStyle = K.grid; ctx.fillRect(0, 0, b.cols * C, b.rows * C);
+    const over = Game.state === 'won' || Game.state === 'lost';
+    for (let i = 0; i < b.n; i++) {
+      const x = (i % b.cols) * C, y = Math.floor(i / b.cols) * C, st = b.st[i], t = now - Game.revealAt[i];
+      const showOpen = st === OPEN && t >= 0;
+      const showMine = Game.state === 'lost' && b.mine[i] && st !== FLAG && t >= 0;
+      if (showOpen || showMine) {
+        ctx.fillStyle = i === Game.hitCell ? K.boom : K.open;
+        this.rr(x + g, y + g, C - 2 * g, C - 2 * g, r); ctx.fill();
+        const k = Math.min(1, t / CONFIG.anim.popMs), s = 0.6 + 0.4 * k;
+        if (showMine) this.mine(x + C / 2, y + C / 2, C * 0.3 * s);
+        else if (b.adj[i]) {
+          ctx.fillStyle = K.nums[b.adj[i]]; ctx.globalAlpha = k;
+          ctx.font = `800 ${Math.round(C * 0.6 * s)}px "Segoe UI",sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(b.adj[i], x + C / 2, y + C / 2 + C * 0.03); ctx.globalAlpha = 1;
+        }
+      } else {
+        const hl = (i === Game.hover && !over && Game.state !== 'gen') || i === Game.cursor;
+        ctx.fillStyle = hl ? K.hover : K.hidden;
+        this.rr(x + g, y + g, C - 2 * g, C - 2 * g, r); ctx.fill();
+        ctx.fillStyle = K.hiddenTop; ctx.fillRect(x + g + r, y + g + 1, C - 2 * g - 2 * r, Math.max(1, C * 0.07));
+        if (st === FLAG) {
+          const k = Math.min(1, Math.max(0, t) / CONFIG.anim.popMs);
+          if (Game.state === 'won' && b.mine[i] && t >= 0) this.flower(x + C / 2, y + C / 2, C * 0.36 * k, i);
+          else this.flag(x + C / 2, y + C / 2, C * (0.7 + 0.3 * k));
+          if (Game.state === 'lost' && !b.mine[i]) this.cross(x, y, C);
+        }
+      }
+      if (i === Game.cursor) { ctx.strokeStyle = '#7cc4ff'; ctx.lineWidth = 2; this.rr(x + 1.5, y + 1.5, C - 3, C - 3, r); ctx.stroke(); }
+    }
+  },
+  flag(cx, cy, s) {
+    ctx.fillStyle = '#c8d0e0'; ctx.fillRect(cx - s * 0.16, cy - s * 0.3, Math.max(1.5, s * 0.06), s * 0.6);
+    ctx.fillStyle = CONFIG.colors.flag; ctx.beginPath();
+    ctx.moveTo(cx - s * 0.1, cy - s * 0.3); ctx.lineTo(cx + s * 0.28, cy - s * 0.15); ctx.lineTo(cx - s * 0.1, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c8d0e0'; ctx.fillRect(cx - s * 0.26, cy + s * 0.27, s * 0.3, Math.max(1.5, s * 0.06));
+  },
+  mine(cx, cy, r) {
+    ctx.strokeStyle = CONFIG.colors.mine; ctx.lineWidth = Math.max(1.5, r * 0.22); ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * r * 1.3, cy - Math.sin(a) * r * 1.3); ctx.lineTo(cx + Math.cos(a) * r * 1.3, cy + Math.sin(a) * r * 1.3); ctx.stroke(); }
+    ctx.fillStyle = CONFIG.colors.mine; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#121826'; ctx.beginPath(); ctx.arc(cx - r * 0.3, cy - r * 0.3, r * 0.25, 0, Math.PI * 2); ctx.fill();
+  },
+  flower(cx, cy, r, seed) {
+    if (r <= 0.5) return;
+    ctx.fillStyle = CONFIG.colors.petals[seed % 5];
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + seed; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.42, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.32, 0, Math.PI * 2); ctx.fill();
+  },
+  cross(x, y, C) {
+    ctx.strokeStyle = '#ff5c7a'; ctx.lineWidth = Math.max(2, C * 0.08);
+    ctx.beginPath(); ctx.moveTo(x + C * 0.22, y + C * 0.22); ctx.lineTo(x + C * 0.78, y + C * 0.78);
+    ctx.moveTo(x + C * 0.78, y + C * 0.22); ctx.lineTo(x + C * 0.22, y + C * 0.78); ctx.stroke();
+  },
+};
+
+/* ========== 화면 위 정보 ========== */
+const UI = {
+  lastTime: -1,
+  hud() {
+    const b = Game.board;
+    $('left').textContent = b.mines - b.flags;
+    const best = Game.best[Game.level];
+    $('best').textContent = best === null ? '-' : best.toFixed(1) + 's';
+    this.lastTime = -1; this.tick();
+  },
+  tick() {
+    const s = Math.floor(Game.time());
+    if (s !== this.lastTime) { this.lastTime = s; $('time').textContent = s; }
+  },
+  note(text, ok) { const n = $('note'); n.textContent = text; n.classList.toggle('ok', !!ok); },
+  overlay(title, html) { $('ov-title').textContent = title; $('ov-text').innerHTML = html; $('overlay').classList.remove('hidden'); },
+  hideOverlay() { $('overlay').classList.add('hidden'); },
+  levels() {
+    const box = $('levels'); box.innerHTML = '';
+    for (const [key, L] of Object.entries(CONFIG.levels)) {
+      const btn = document.createElement('button');
+      btn.textContent = L.name; btn.classList.toggle('on', key === Game.level);
+      btn.addEventListener('click', () => { Game.level = key; Store.set(CONFIG.keys.level, key); UI.levels(); Game.newGame(); btn.blur(); });
+      box.appendChild(btn);
+    }
+  },
+};
+
+/* ========== 입력: 마우스·터치·키보드 → 명령 ========== */
+function cellAt(e) {
+  const rect = cv.getBoundingClientRect(), C = Render.cell, b = Game.board;
+  const x = Math.floor((e.clientX - rect.left) / C), y = Math.floor((e.clientY - rect.top) / C);
+  return x >= 0 && y >= 0 && x < b.cols && y < b.rows ? y * b.cols + x : -1;
+}
+let press = null; // 터치 길게 누르기 추적
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  const i = cellAt(e); if (i < 0) return;
+  Game.cursor = -1; Game.dirty = true;
+  if (e.pointerType === 'mouse') {
+    if (e.button === 0) Game.primary(i);
+    else if (e.button === 2) Game.toggleFlag(i);
+    else if (e.button === 1) { e.preventDefault(); if (Game.state === 'play' && Game.board.st[i] === OPEN) Game.chord(i); }
+    return;
+  }
+  e.preventDefault();
+  const p = { i, x: e.clientX, y: e.clientY, used: false, id: e.pointerId };
+  p.timer = setTimeout(() => {
+    if (press !== p) return;
+    p.used = true;
+    if (Game.state === 'play' && Game.board.st[i] !== OPEN) { Game.toggleFlag(i); navigator.vibrate?.(25); }
+  }, CONFIG.anim.longPressMs);
+  press = p;
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { const i = cellAt(e); if (i !== Game.hover) { Game.hover = i; Game.dirty = true; } return; }
+  if (press && press.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > CONFIG.anim.moveCancelPx) { clearTimeout(press.timer); press = null; }
+});
+cv.addEventListener('pointerleave', () => { Game.hover = -1; Game.dirty = true; });
+const endPress = (e, cancel) => {
+  if (!press || press.id !== e.pointerId) return;
+  clearTimeout(press.timer);
+  if (!press.used && !cancel) Game.primary(press.i); // 길게 눌러 깃발을 꽂았으면 손 뗄 때 열지 않는다
+  press = null;
+};
+cv.addEventListener('pointerup', e => endPress(e, false));
+cv.addEventListener('pointercancel', e => endPress(e, true));
+
+addEventListener('keydown', e => {
+  const c = e.code, b = Game.board;
+  if (c === 'KeyN') return Game.newGame();
+  if (c === 'KeyM') return setSound(!Sound.on);
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (moves[c]) {
+    e.preventDefault();
+    if (Game.cursor < 0) Game.cursor = Math.floor(b.rows / 2) * b.cols + Math.floor(b.cols / 2);
+    else {
+      const x = Math.max(0, Math.min(b.cols - 1, Game.cursor % b.cols + moves[c][0]));
+      const y = Math.max(0, Math.min(b.rows - 1, Math.floor(Game.cursor / b.cols) + moves[c][1]));
+      Game.cursor = y * b.cols + x;
+    }
+    Game.dirty = true; return;
+  }
+  if ((c === 'Space' || c === 'Enter') && Game.cursor >= 0) { e.preventDefault(); if (!e.repeat) Game.primary(Game.cursor); }
+  else if (c === 'KeyF' && Game.cursor >= 0 && !e.repeat) Game.toggleFlag(Game.cursor);
+  else if ((c === 'Space' || c === 'Enter') && (Game.state === 'won' || Game.state === 'lost')) { e.preventDefault(); Game.newGame(); }
+});
+
+$('flag-btn').addEventListener('click', e => { Game.flagMode = !Game.flagMode; e.currentTarget.classList.toggle('on', Game.flagMode); e.currentTarget.blur(); });
+$('new-btn').addEventListener('click', e => { Game.newGame(); e.currentTarget.blur(); });
+$('ov-btn').addEventListener('click', () => Game.newGame());
+$('sound-btn').addEventListener('click', e => { setSound(!Sound.on); e.currentTarget.blur(); });
+document.addEventListener('visibilitychange', () => document.hidden ? Game.pause() : Game.resume()); // 다른 탭에 있는 동안은 기록 시간에서 뺀다
+let resizeT = 0;
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => Render.resize(), 100); });
+
+/* ========== 시작 ========== */
+setSound(Sound.on, true);
+UI.levels();
+Game.newGame();
+let needFinal = false;
+function frame() {
+  const now = performance.now(); // revealAt과 같은 시계를 써야 한다 (rAF 타임스탬프는 몇 ms 어긋날 수 있음)
+  // 바뀐 게 있을 때만 다시 그린다. 애니메이션이 끝난 뒤엔 마지막 모습을 반드시 한 번 더 그린다 (프레임이 건너뛰어져도 화면이 중간에 멈추지 않게)
+  const animating = now < Game.animUntil;
+  if (Game.dirty || animating || needFinal) { Render.draw(now); Game.dirty = false; needFinal = animating; }
+  UI.tick();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

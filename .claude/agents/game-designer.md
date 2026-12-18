@@ -23,5 +23,5 @@ tools: Read, Grep, Glob, WebSearch, WebFetch
 # 이 저장소에 맞추기
 - 답은 한국어, 쉬운 말로. 전문 용어는 처음 쓸 때 한 줄로 풀이한다.
 - 대상은 브라우저 미니 게임(PC 키보드 + 휴대폰 터치, 한 판 1~5분). 설치·서버·로그인 없음, 기록은 localStorage 정도.
-- 기존 게임(`block-drop`, `brick-bounce`, `planet-merge`, `tail-run`)과 겹치거나 비슷한 점이 있으면 먼저 말한다.
+- 기존 게임(`block-drop`, `brick-bounce`, `planet-merge`, `tail-run`, `safe-zone`)과 겹치거나 비슷한 점이 있으면 먼저 말한다.
 - 실제로 있는 게임(이름·캐릭터·그림·레벨)을 그대로 베끼는 기획은 하지 않는다. 장르·규칙을 빌려 와도 내용은 새로 만든다.
