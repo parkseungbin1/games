@@ -10,24 +10,34 @@
 :root{--bg:#151630;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffb3d1}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
 header{display:flex;align-items:center;gap:12px}
 h1{font-size:19px;letter-spacing:2px;font-weight:800}
 h1 span{color:#ffe08a}
 a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
 .hud{display:flex;gap:8px;align-items:center}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 14px;min-width:80px;text-align:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 14px;min-width:78px;text-align:center}
 .label{font-size:10px;color:var(--muted)}
 .val{font-size:16px;font-weight:800}
-#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(16,18,40,.9);border:2px solid var(--line);border-radius:14px;padding:10px;width:min(360px,92vw);aspect-ratio:1;position:relative;box-shadow:0 12px 36px rgba(0,0,0,.45)}
-.cell{background:rgba(255,255,255,.05);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .12s}
-.cell.pop{animation:popTile .18s ease-out}
-@keyframes popTile{0%{transform:scale(.75)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
-.cell img{width:56%;height:56%;object-fit:contain}
-.cell .nm{font-size:10px;font-weight:800;margin-top:2px;color:#14152c}
-.cell .num{position:absolute;top:4px;right:6px;font-size:9px;font-weight:800;color:rgba(20,21,44,.65)}
+#stage{position:relative;width:min(344px,92vw);height:min(344px,92vw);background:rgba(16,18,40,.92);border:2px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+#bg-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;width:100%;height:100%}
+.bg-cell{background:rgba(255,255,255,.05);border-radius:10px}
+#tiles{position:absolute;inset:8px;pointer-events:none}
+.tile{position:absolute;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left .14s ease-out,top .14s ease-out,transform .14s ease-out;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.tile.spawn{animation:spawnIn .16s ease-out}
+.tile.merge{animation:mergePop .24s ease-out}
+@keyframes spawnIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes mergePop{0%{transform:scale(1)}45%{transform:scale(1.22);box-shadow:0 0 18px #ffe08a}100%{transform:scale(1)}}
+.tile img{width:56%;height:56%;object-fit:contain}
+.tile .nm{font-size:10px;font-weight:800;margin-top:1px;color:#14152c}
+.tile .num{position:absolute;top:3px;right:5px;font-size:9px;font-weight:800;color:rgba(20,21,44,.65)}
+.pop-msg{position:absolute;font-size:12px;font-weight:800;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.8);pointer-events:none;animation:floatUp .65s ease-out forwards;z-index:10;white-space:nowrap;transform:translate(-50%,-50%)}
+@keyframes floatUp{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-26px}}
+.pad{display:grid;grid-template-columns:repeat(3,40px);gap:5px;margin-top:2px}
+.pad button{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:14px;cursor:pointer}
+.pad button:active{background:rgba(255,179,209,.25)}
 .chain{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:360px}
-.chain span{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+.chain span{font-size:10.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -40,9 +50,16 @@ a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;borde
   <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
   <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
 </div>
-<div id="board"></div>
+<div id="stage">
+  <div id="bg-grid"></div>
+  <div id="tiles"></div>
+</div>
+<div class="pad">
+  <div></div><button data-dir="up">▲</button><div></div>
+  <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</div>
 <div class="chain" id="chain"></div>
-<div style="font-size:12px;color:var(--muted)">방향키 · WASD · 스와이프로 같은 친구를 합쳐 진화시키세요!</div>
+<div style="font-size:11.5px;color:var(--muted)">같은 캐릭터 2마리가 부딪히면 다음 단계로 진화해요!</div>
 
 <script>
 const TIERS = [
@@ -59,108 +76,154 @@ const TIERS = [
   { v: 2048, name: '별빛왕', bg: '#fff3b0', img: '../assets/cloud-fairy.png' },
 ];
 const $ = id => document.getElementById(id);
-let g = [], score = 0, best = +(localStorage.getItem('s2048-best') || 0), over = false;
+$('bg-grid').innerHTML = '<div class="bg-cell"></div>'.repeat(16);
 $('chain').innerHTML = TIERS.slice(0, 8).map(t => `<span>${t.name}</span>`).join('→');
 
-function init() {
-  g = Array.from({ length: 4 }, () => Array(4).fill(0));
-  score = 0; over = false; spawn(); spawn(); render();
+let tiles = [], nextId = 1, score = 0, best = +(localStorage.getItem('s2048-best') || 0), over = false, busy = false;
+
+function cellRect(r, c) {
+  const w = $('tiles').clientWidth, gap = 8, sz = (w - gap * 3) / 4;
+  return { left: c * (sz + gap), top: r * (sz + gap), sz };
 }
-function spawn() {
+function createEl(t, cls) {
+  const T = TIERS[t.lv], d = document.createElement('div');
+  d.className = 'tile ' + (cls || '');
+  d.dataset.id = t.id;
+  d.style.background = T.bg;
+  d.innerHTML = `<span class="num">${T.v}</span><img src="${T.img}" alt="${T.name}"><span class="nm">${T.name}</span>`;
+  positionEl(d, t.r, t.c);
+  $('tiles').appendChild(d);
+  return d;
+}
+function positionEl(d, r, c) {
+  const rc = cellRect(r, c);
+  d.style.width = rc.sz + 'px'; d.style.height = rc.sz + 'px';
+  d.style.left = rc.left + 'px'; d.style.top = rc.top + 'px';
+}
+function popMsg(r, c, text) {
+  const rc = cellRect(r, c), el = document.createElement('div');
+  el.className = 'pop-msg'; el.textContent = text;
+  el.style.left = (rc.left + rc.sz / 2) + 'px'; el.style.top = (rc.top + rc.sz / 2) + 'px';
+  $('tiles').appendChild(el);
+  setTimeout(() => el.remove(), 680);
+}
+function updateHud() {
+  $('score').textContent = score.toLocaleString();
+  $('best').textContent = best.toLocaleString();
+}
+
+function spawnTile() {
+  const used = new Set(tiles.map(t => t.r + ',' + t.c));
   const empty = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
-  if (!empty.length) return false;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!used.has(r + ',' + c)) empty.push([r, c]);
+  if (!empty.length) return;
   const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-  g[r][c] = Math.random() < 0.85 ? 0 : 1;
-  return true;
+  const t = { id: nextId++, r, c, lv: Math.random() < 0.85 ? 0 : 1 };
+  tiles.push(t);
+  createEl(t, 'spawn');
 }
-function slideRow(row) {
-  const nz = row.filter(x => x !== 0).map(x => x - 1);
-  let moved = false, merged = [];
-  for (let i = 0; i < nz.length; i++) {
-    if (i + 1 < nz.length && nz[i] === nz[i + 1] && nz[i] < TIERS.length - 1) {
-      const nl = nz[i] + 1;
-      merged.push(nl + 1); score += TIERS[nl].v * 2; i++;
-    } else merged.push(nz[i] + 1);
-  }
-  while (merged.length < 4) merged.push(0);
-  for (let i = 0; i < 4; i++) if (merged[i] !== row[i]) moved = true;
-  return { row: merged, moved };
+
+function init() {
+  tiles = []; $('tiles').innerHTML = ''; score = 0; over = false; busy = false;
+  spawnTile(); spawnTile(); updateHud();
 }
+
 function move(dir) {
-  if (over) return;
-  // g stores 0 = empty, 1..N = tierIndex+1
-  let changed = false;
-  const rot = m => m[0].map((_, c) => m.map(r => r[c]).reverse());
-  let m = g.map(r => r.slice());
-  const turns = dir === 'left' ? 0 : dir === 'down' ? 1 : dir === 'right' ? 2 : 3;
-  for (let t = 0; t < turns; t++) m = rot(m);
-  for (let r = 0; r < 4; r++) {
-    const res = slideRow(m[r]);
-    if (res.moved) changed = true;
-    m[r] = res.row;
+  if (over || busy) return;
+  const dr = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
+  const dc = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+  const grid = Array.from({ length: 4 }, () => Array(4).fill(null));
+  for (const t of tiles) grid[t.r][t.c] = t;
+
+  const order = [0, 1, 2, 3];
+  const rOrd = dr === 1 ? [...order].reverse() : order;
+  const cOrd = dc === 1 ? [...order].reverse() : order;
+  let moved = false;
+  const mergedPos = new Set(), removeIds = [], newMerges = [];
+
+  for (const r of rOrd) for (const c of cOrd) {
+    const t = grid[r][c]; if (!t) continue;
+    let nr = r, nc = c;
+    while (true) {
+      const tr = nr + dr, tc = nc + dc;
+      if (tr < 0 || tr > 3 || tc < 0 || tc > 3) break;
+      const hit = grid[tr][tc];
+      if (!hit) { nr = tr; nc = tc; continue; }
+      if (hit.lv === t.lv && !mergedPos.has(tr + ',' + tc) && t.lv < TIERS.length - 1) {
+        // t가 hit 위치로 슬라이드한 뒤 합쳐진다!
+        grid[r][c] = null;
+        t.r = tr; t.c = tc; moved = true;
+        mergedPos.add(tr + ',' + tc);
+        removeIds.push(t.id, hit.id);
+        const nlv = t.lv + 1;
+        score += TIERS[nlv].v * 2;
+        newMerges.push({ r: tr, c: tc, lv: nlv });
+        grid[tr][tc] = { id: -1, r: tr, c: tc, lv: nlv }; // 자리 점유
+      }
+      break;
+    }
+    if (!removeIds.includes(t.id) && (nr !== r || nc !== c)) {
+      grid[r][c] = null; grid[nr][nc] = t; t.r = nr; t.c = nc; moved = true;
+    }
   }
-  for (let t = 0; t < (4 - turns) % 4; t++) m = rot(m);
-  if (!changed) return;
-  g = m;
-  // spawn using 1-based tier
-  const empty = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
-  if (empty.length) { const [r, c] = empty[Math.floor(Math.random() * empty.length)]; g[r][c] = Math.random() < 0.85 ? 1 : 2; }
+
+  if (!moved) return;
+  busy = true;
+  // 1단계: 모든 타일이 새 좌표로 부드럽게 슬라이드!
+  for (const t of tiles) {
+    const el = $('tiles').querySelector(`[data-id="${t.id}"]`);
+    if (el) positionEl(el, t.r, t.c);
+  }
   if (score > best) { best = score; localStorage.setItem('s2048-best', best); }
-  render();
-  if (!canMove()) {
-    over = true;
-    if (window.Arcade) Arcade.recordGame('starlight-2048', '별빛 친구 진화 2048', score, '', Math.max(8, Math.floor(score / 60)));
-    setTimeout(() => { if (confirm(`더 이상 움직일 수 없어요! 점수: ${score.toLocaleString()}\n다시 하시겠습니까?`)) init(); }, 250);
-  }
+  updateHud();
+
+  // 2단계(140ms 뒤): 합쳐진 타일 제거 & 진화한 새 캐릭터 팝!
+  setTimeout(() => {
+    for (const id of removeIds) {
+      const el = $('tiles').querySelector(`[data-id="${id}"]`);
+      if (el) el.remove();
+    }
+    tiles = tiles.filter(t => !removeIds.includes(t.id));
+    for (const m of newMerges) {
+      const nt = { id: nextId++, r: m.r, c: m.c, lv: m.lv };
+      tiles.push(nt);
+      createEl(nt, 'merge');
+      popMsg(m.r, m.c, `✨ ${TIERS[m.lv].name}!`);
+    }
+    spawnTile();
+    busy = false;
+    if (!canMove()) {
+      over = true;
+      if (window.Arcade) Arcade.recordGame('starlight-2048', '별빛 친구 진화 2048', score, '', Math.max(8, Math.floor(score / 60)));
+      setTimeout(() => { if (confirm(`더 이상 움직일 수 없어요! 점수: ${score.toLocaleString()}\n다시 하시겠습니까?`)) init(); }, 250);
+    }
+  }, 150);
 }
+
 function canMove() {
+  if (tiles.length < 16) return true;
+  const g = Array.from({ length: 4 }, () => Array(4).fill(-1));
+  for (const t of tiles) g[t.r][t.c] = t.lv;
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-    if (!g[r][c]) return true;
     if (r < 3 && g[r][c] === g[r + 1][c]) return true;
     if (c < 3 && g[r][c] === g[r][c + 1]) return true;
   }
   return false;
 }
-function render() {
-  $('score').textContent = score.toLocaleString();
-  $('best').textContent = best.toLocaleString();
-  const bd = $('board'); bd.innerHTML = '';
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-    const v = g[r][c], d = document.createElement('div');
-    d.className = 'cell' + (v ? ' pop' : '');
-    if (v) {
-      const T = TIERS[v - 1];
-      d.style.background = T.bg;
-      d.innerHTML = `<span class="num">${T.v}</span><img src="${T.img}" alt="${T.name}"><span class="nm">${T.name}</span>`;
-    }
-    bd.appendChild(d);
-  }
-}
-// Fix initial spawn to 1-based
-function initFix() {
-  g = Array.from({ length: 4 }, () => Array(4).fill(0));
-  score = 0; over = false;
-  for (let k = 0; k < 2; k++) {
-    const empty = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
-    const [r, c] = empty[Math.floor(Math.random() * empty.length)]; g[r][c] = Math.random() < 0.85 ? 1 : 2;
-  }
-  render();
-}
-init = initFix;
 
 $('new-btn').addEventListener('click', init);
+document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => move(b.dataset.dir)));
 const KM = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
 addEventListener('keydown', e => { if (KM[e.code]) { e.preventDefault(); move(KM[e.code]); } else if (e.code === 'KeyR') init(); });
 let t0 = null;
-$('board').addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY }; });
-$('board').addEventListener('pointerup', e => {
+$('stage').addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY }; });
+$('stage').addEventListener('pointerup', e => {
   if (!t0) return;
   const dx = e.clientX - t0.x, dy = e.clientY - t0.y; t0 = null;
-  if (Math.hypot(dx, dy) < 22) return;
+  if (Math.hypot(dx, dy) < 20) return;
   move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
+addEventListener('resize', () => { for (const t of tiles) { const el = $('tiles').querySelector(`[data-id="${t.id}"]`); if (el) positionEl(el, t.r, t.c); } });
 init();
 </script>
 </body>
