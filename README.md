@@ -4,7 +4,7 @@
 
 | 게임 | 폴더 |
 |---|---|
-| 드롭 블록 (블록 쌓기 퍼즐) | [block-drop/](block-drop/) |
+| 젤리 드롭 (젤리 친구 쌓기 퍼즐) | [block-drop/](block-drop/) |
 | 튕겨 깨기 (벽돌 깨기 아케이드) | [brick-bounce/](brick-bounce/) |
 | 행성 합치기 (물리 합치기 퍼즐) | [planet-merge/](planet-merge/) |
 | 꼬리 잇기 (뱀 아케이드) | [tail-run/](tail-run/) |
@@ -13,5 +13,7 @@
 | 구름 달리기 (한 버튼 러너) | [cloud-run/](cloud-run/) |
 | 색 번지기 (색 채우기 퍼즐) | [color-flood/](color-flood/) |
 | 별똥 사냥 (세로 슈팅) | [star-hunt/](star-hunt/) |
+
+젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 
 새 게임은 하위 폴더 하나에 `index.html`로 만들고, 루트 `index.html`에 카드를 추가합니다.
