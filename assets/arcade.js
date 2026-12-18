@@ -97,7 +97,16 @@
 
   const Arcade = {
     ACHS,
-    getLang: () => get(K.lang, 'ko'),
+    getLang() {
+      const saved = get(K.lang, null);
+      if (saved) return saved;
+      const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+      if (nav.startsWith('ko')) return 'ko';
+      if (nav.startsWith('ja')) return 'ja';
+      if (nav.startsWith('zh')) return 'zh';
+      if (nav.startsWith('es')) return 'es';
+      return 'en';
+    },
     setLang(l) { set(K.lang, l); window.dispatchEvent(new CustomEvent('arcade:update')); },
     isSupporter: () => !!get(K.supporter, false),
     getSupTier: () => get(K.supTier, 0),
