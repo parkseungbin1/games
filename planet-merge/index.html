@@ -45,6 +45,7 @@ button.main:hover{filter:brightness(1.1)}
   <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
   <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
   <div class="box"><div class="label">다음</div><canvas id="next"></canvas></div>
+  <button class="sound" id="shake-btn" style="border-radius:10px;padding:6px 10px;font-weight:700;color:#ffe08a">🫨 흔들기 (2)</button>
 </div>
 
 <div id="wrap">
@@ -97,7 +98,7 @@ let scale = 1;
 let state = 'title'; // title | play | pause | over
 let bodies = [], parts = [], pops = [], rings = [];
 let score = 0, best = +localStorage.getItem(BEST_KEY) || 0;
-let curLv = 0, nextLv = 0, aimX = W / 2, cool = 0, dangerT = 0, acc = 0, keyDir = 0, nextId = 1;
+let curLv = 0, nextLv = 0, aimX = W / 2, cool = 0, dangerT = 0, acc = 0, keyDir = 0, nextId = 1, shakeLeft = 2;
 let stars = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.4 + 0.3, a: Math.random() }));
 
 /* ---------- 효과음 ---------- */
@@ -309,6 +310,12 @@ function drawPlanet(c, x, y, r, lv, seed, spin, expr = 0) {
       c.strokeStyle = '#241c38'; c.lineWidth = Math.max(1.2, r * 0.07); c.lineCap = 'round';
       for (const sx of [-1, 1]) { c.beginPath(); c.arc(x + sx * ex, ey + er * 0.3, er * 1.1, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
       c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(x, ey + r * 0.14, r * 0.14, 0, Math.PI); c.fill();
+    } else if (expr === 2) {
+      c.strokeStyle = '#241c38'; c.lineWidth = Math.max(1.2, r * 0.07); c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(x - ex - er, ey - er); c.lineTo(x - ex + er * 0.5, ey); c.lineTo(x - ex - er, ey + er);
+      c.moveTo(x + ex + er, ey - er); c.lineTo(x + ex - er * 0.5, ey); c.lineTo(x + ex + er, ey + er);
+      c.stroke();
     } else {
       c.fillStyle = '#241c38';
       c.beginPath(); c.arc(x - ex, ey, er, 0, Math.PI * 2); c.arc(x + ex, ey, er, 0, Math.PI * 2); c.fill();
@@ -377,7 +384,8 @@ function draw() {
   }
   for (const b of bodies) {
     const pop = b.happyT > 0 ? 1 + Math.sin(b.happyT * Math.PI / 0.75) * 0.15 : 1;
-    drawPlanet(ctx, b.x, b.y, b.r * pop, b.lv, b.seed, b.spin, b.happyT > 0 ? 1 : 0);
+    const expr = b.happyT > 0 ? 1 : (b.age > 1 && b.y - b.r < LINE_Y + 36) ? 2 : 0;
+    drawPlanet(ctx, b.x, b.y, b.r * pop, b.lv, b.seed, b.spin, expr);
   }
   for (const r of rings) {
     const k = 1 - r.t / 0.45, rr = r.r + (r.maxR - r.r) * k;
@@ -439,7 +447,8 @@ function showOverlay(title, html, btn) {
 }
 function hideOverlay() { $('overlay').classList.add('hidden'); }
 function start() {
-  bodies = []; parts = []; pops = []; rings = []; score = 0; dangerT = 0; cool = 0; acc = 0;
+  bodies = []; parts = []; pops = []; rings = []; score = 0; dangerT = 0; cool = 0; acc = 0; shakeLeft = 2;
+  if ($('shake-btn')) $('shake-btn').textContent = '🫨 흔들기 (2)';
   curLv = pickLv(); nextLv = pickLv();
   state = 'play'; hideOverlay(); updateHud(); drawNext(); SFX.start();
 }
@@ -459,6 +468,13 @@ function gameOver() {
     (isBest ? '🎉 최고 점수 갱신!' : `최고 점수 ${best.toLocaleString()}`), '다시 하기 (Enter)');
 }
 $('ov-btn').addEventListener('click', () => { if (state === 'pause') togglePause(); else start(); });
+$('shake-btn').addEventListener('click', e => {
+  e.currentTarget.blur();
+  if (state !== 'play' || shakeLeft <= 0) return;
+  shakeLeft--; $('shake-btn').textContent = `🫨 흔들기 (${shakeLeft})`;
+  for (const b of bodies) { b.py += 3.5; b.px += (Math.random() - 0.5) * 4; }
+  SFX.drop();
+});
 
 /* ---------- 입력 ---------- */
 const held = new Set();

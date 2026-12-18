@@ -42,6 +42,7 @@ button.bake:disabled{opacity:.4;cursor:default}
 </header>
 <div class="hud">
   <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
+  <div class="box"><div class="label">콤보</div><div class="val" id="combo" style="color:#ffb3d1">0</div></div>
   <div class="box"><div class="label">에너지</div><div class="val" id="energy">30</div></div>
   <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
 </div>
@@ -63,18 +64,18 @@ const GUESTS = [
   '../assets/star-kitty.png', '../assets/char-bunny.png', '../assets/char-duck.png', '../assets/char-puppy.png'
 ];
 const $ = id => document.getElementById(id);
-let tray = [], orders = [], score = 0, energy = 30, best = +(localStorage.getItem('cm-best') || 0), sel = -1;
+let tray = [], orders = [], score = 0, energy = 30, best = +(localStorage.getItem('cm-best') || 0), sel = -1, combo = 0;
 
 function newOrder() {
   return {
     guest: GUESTS[Math.floor(Math.random() * GUESTS.length)],
-    lv: 1 + Math.floor(Math.random() * 4), // 컵케이크~별빛파르페
+    lv: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 5 : 4)),
   };
 }
 function init() {
   tray = Array(16).fill(-1);
   orders = [newOrder(), newOrder()];
-  score = 0; energy = 30; sel = -1;
+  score = 0; energy = 30; sel = -1; combo = 0;
   bake(true); bake(true); bake(true); bake(true);
   render();
 }
@@ -86,6 +87,7 @@ function bake(free = false) {
   if (!free) energy--;
   const idx = empty[Math.floor(Math.random() * empty.length)];
   tray[idx] = Math.random() < 0.8 ? 0 : 1;
+  if (!free) combo = Math.max(0, combo - 1);
   if (energy <= 0 && !canMergeOrServe()) finish();
   render();
 }
@@ -113,8 +115,8 @@ function clickSlot(i) {
 function serve(oi) {
   const o = orders[oi], idx = tray.indexOf(o.lv);
   if (idx < 0) return;
-  tray[idx] = -1; sel = -1;
-  const pts = (o.lv + 1) * 40;
+  tray[idx] = -1; sel = -1; combo++;
+  const pts = Math.round((o.lv + 1) * 40 * (1 + Math.min(2, (combo - 1) * 0.5)));
   score += pts; energy += 3 + o.lv;
   if (score > best) { best = score; localStorage.setItem('cm-best', best); }
   orders[oi] = newOrder();
@@ -126,6 +128,7 @@ function finish() {
 }
 function render() {
   $('score').textContent = score.toLocaleString();
+  $('combo').textContent = combo > 1 ? `♥ ×${combo}` : combo;
   $('energy').textContent = energy;
   $('best').textContent = best.toLocaleString();
   $('bake-btn').disabled = energy <= 0 || tray.every(x => x >= 0);

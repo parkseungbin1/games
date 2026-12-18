@@ -53,6 +53,8 @@ a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;borde
 <div class="hud">
   <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
   <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
+  <button class="small" id="undo-btn">↶ 되돌리기 (3)</button>
+  <button class="small" id="bomb-btn">💣 폭탄 (2)</button>
 </div>
 <div id="stage">
   <div id="bg-grid"></div>
@@ -84,6 +86,7 @@ $('bg-grid').innerHTML = '<div class="bg-cell"></div>'.repeat(16);
 $('chain').innerHTML = TIERS.slice(0, 7).map(t => `<span class="ch-item"><img src="${t.img}" alt="${t.name}">${t.name}</span>`).join('<span style="color:#ffe08a;font-size:10px">→</span>');
 
 let tiles = [], nextId = 1, score = 0, best = +(localStorage.getItem('s2048-best') || 0), over = false, busy = false;
+let undoStack = [], undosLeft = 3, bombsLeft = 2, bombMode = false;
 
 function cellRect(r, c) {
   const w = $('tiles').clientWidth, gap = 8, sz = (w - gap * 3) / 4;
@@ -114,6 +117,11 @@ function popMsg(r, c, text) {
 function updateHud() {
   $('score').textContent = score.toLocaleString();
   $('best').textContent = best.toLocaleString();
+  $('undo-btn').textContent = `↶ 되돌리기 (${undosLeft})`;
+  $('undo-btn').disabled = undosLeft <= 0 || !undoStack.length || busy;
+  $('bomb-btn').textContent = bombMode ? '💣 칸 선택!' : `💣 폭탄 (${bombsLeft})`;
+  $('bomb-btn').style.borderColor = bombMode ? '#ff8fab' : '';
+  $('bomb-btn').disabled = bombsLeft <= 0 || busy;
   // 바로 합칠 수 있는 같은 캐릭터 쌍을 금빛 테두리로 표시!
   const g = Array.from({ length: 4 }, () => Array(4).fill(null));
   for (const t of tiles) g[t.r][t.c] = t;
@@ -145,6 +153,7 @@ function spawnTile() {
 
 function init() {
   tiles = []; $('tiles').innerHTML = ''; score = 0; over = false; busy = false;
+  undoStack = []; undosLeft = 3; bombsLeft = 2; bombMode = false;
   spawnTile(); spawnTile(); updateHud();
 }
 
@@ -188,6 +197,8 @@ function move(dir) {
   }
 
   if (!moved) return;
+  undoStack.push({ tiles: tiles.map(t => ({ ...t })), score });
+  if (undoStack.length > 5) undoStack.shift();
   busy = true;
   // 1단계: 모든 타일이 새 좌표로 부드럽게 슬라이드!
   for (const t of tiles) {
@@ -233,6 +244,31 @@ function canMove() {
 }
 
 $('new-btn').addEventListener('click', init);
+$('undo-btn').addEventListener('click', () => {
+  if (undosLeft <= 0 || !undoStack.length || busy) return;
+  const prev = undoStack.pop(); undosLeft--; over = false;
+  score = prev.score; tiles = prev.tiles.map(t => ({ ...t }));
+  $('tiles').innerHTML = '';
+  for (const t of tiles) createEl(t, 'spawn');
+  updateHud();
+});
+$('bomb-btn').addEventListener('click', () => {
+  if (bombsLeft <= 0 || busy) return;
+  bombMode = !bombMode; updateHud();
+});
+$('stage').addEventListener('click', e => {
+  if (!bombMode || busy) return;
+  const rect = $('tiles').getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / (rect.width / 4));
+  const r = Math.floor((e.clientY - rect.top) / (rect.height / 4));
+  const idx = tiles.findIndex(t => t.r === r && t.c === c);
+  if (idx >= 0) {
+    const t = tiles.splice(idx, 1)[0];
+    const el = $('tiles').querySelector(`[data-id="${t.id}"]`); if (el) el.remove();
+    popMsg(r, c, '💥 펑!');
+    bombsLeft--; bombMode = false; updateHud();
+  }
+});
 document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => move(b.dataset.dir)));
 const KM = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
 addEventListener('keydown', e => { if (KM[e.code]) { e.preventDefault(); move(KM[e.code]); } else if (e.code === 'KeyR') init(); });
