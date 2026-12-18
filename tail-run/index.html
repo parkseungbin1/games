@@ -82,6 +82,7 @@ let mode = 'wall', state = 'title';
 let snake = [], prev = [], dir = 'right', queue = [], food = null, star = null;
 let score = 0, eaten = 0, tickMs = START_MS, tAcc = 0, parts = [], pops = [], grow = 0, deadT = 0;
 let best = { wall: +localStorage.getItem(BEST_KEY('wall')) || 0, wrap: +localStorage.getItem(BEST_KEY('wrap')) || 0 };
+const HEAD_IMG = new Image(); HEAD_IMG.src = '../assets/tail-dino.png';
 
 /* ---------- 효과음 ---------- */
 let soundOn = localStorage.getItem(SOUND_KEY) !== 'off', actx = null;
@@ -238,16 +239,26 @@ function draw() {
       ctx.beginPath(); ctx.moveTo((p.x + 0.5) * C, (p.y + 0.5) * C); ctx.lineTo((q.x + 0.5) * C, (q.y + 0.5) * C); ctx.stroke();
     }
     const h = pts[0], hx = (h.x + 0.5) * C, hy = (h.y + 0.5) * C, [dx, dy] = DIRS[dir];
-    ctx.fillStyle = state === 'dead' ? '#5a6478' : '#5fd4a8';
-    ctx.beginPath(); ctx.arc(hx, hy, C * 0.42, 0, Math.PI * 2); ctx.fill();
-    // 눈
-    const px = -dy, py = dx;
-    for (const s of [-1, 1]) {
-      const ex = hx + dx * C * 0.14 + px * s * C * 0.17, ey = hy + dy * C * 0.14 + py * s * C * 0.17;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, C * 0.11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0b0f18';
-      if (state === 'dead') { ctx.font = `bold ${C * 0.22}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('x', ex, ey); }
-      else { ctx.beginPath(); ctx.arc(ex + dx * C * 0.04, ey + dy * C * 0.04, C * 0.055, 0, Math.PI * 2); ctx.fill(); }
+    if (HEAD_IMG.complete && HEAD_IMG.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+      if (state === 'dead') ctx.globalAlpha = 0.55;
+      const hs = C * 1.15;
+      ctx.drawImage(HEAD_IMG, -hs / 2, -hs / 2, hs, hs);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = state === 'dead' ? '#5a6478' : '#5fd4a8';
+      ctx.beginPath(); ctx.arc(hx, hy, C * 0.42, 0, Math.PI * 2); ctx.fill();
+      // 눈
+      const px = -dy, py = dx;
+      for (const s of [-1, 1]) {
+        const ex = hx + dx * C * 0.14 + px * s * C * 0.17, ey = hy + dy * C * 0.14 + py * s * C * 0.17;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, C * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0b0f18';
+        if (state === 'dead') { ctx.font = `bold ${C * 0.22}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('x', ex, ey); }
+        else { ctx.beginPath(); ctx.arc(ex + dx * C * 0.04, ey + dy * C * 0.04, C * 0.055, 0, Math.PI * 2); ctx.fill(); }
+      }
     }
   }
 

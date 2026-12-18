@@ -37,7 +37,8 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
 .ship-picker button{display:flex;align-items:center;gap:6px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;transition:border-color .12s,background .12s}
 .ship-picker button:hover{border-color:var(--accent)}
 .ship-picker button.on{border-color:var(--accent);background:rgba(124,196,255,.15);color:#fff}
-.ship-picker .sic{font-size:16px;line-height:1}
+.ship-picker .sic{font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;width:22px;height:22px}
+.ship-picker .sic img{width:22px;height:22px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -88,9 +89,9 @@ const CONFIG = {
   },
   gridCell: 64,
   ships: [
-    { id: 'falcon',  icon: '✈️', name: '스텔스 파이터', bullet: '#7ee0e8', glow: '#7cc4ff' },
+    { id: 'falcon',  icon: '✈️', img: '../assets/star-fighter.png', name: '스텔스 파이터', bullet: '#7ee0e8', glow: '#7cc4ff' },
     { id: 'crimson', icon: '🚀', name: '네오 블레이드', bullet: '#ffcf6e', glow: '#ff6b8b' },
-    { id: 'cat',     icon: '🐱', name: '우주 고양이',   bullet: '#a8ffdb', glow: '#7ee0e8' },
+    { id: 'cat',     icon: '🐱', img: '../assets/star-kitty.png',   name: '우주 고양이',   bullet: '#a8ffdb', glow: '#7ee0e8' },
     { id: 'bunny',   icon: '🐰', name: '별빛 토끼',     bullet: '#ffb3d1', glow: '#ff8fab' },
   ],
   keys: { best: 'starhunt-best', sound: 'starhunt-sound', ship: 'starhunt-ship' },
@@ -106,9 +107,14 @@ const Store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 let best = Store.get(CONFIG.keys.best, 0); if (typeof best !== 'number' || !(best >= 0)) best = 0;
-let shipId = Store.get(CONFIG.keys.ship, 'falcon');
-if (!CONFIG.ships.some(s => s.id === shipId)) shipId = 'falcon';
+let shipId = Store.get(CONFIG.keys.ship, 'cat');
+if (!CONFIG.ships.some(s => s.id === shipId)) shipId = 'cat';
 const activeShip = () => CONFIG.ships.find(s => s.id === shipId) || CONFIG.ships[0];
+const SHIP_IMGS = {};
+for (const s of CONFIG.ships) {
+  if (!s.img) continue;
+  const im = new Image(); im.src = s.img; SHIP_IMGS[s.id] = im;
+}
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ========== 소리 ========== */
@@ -424,7 +430,10 @@ function drawShip() {
   ctx.translate(pl.x, pl.y);
   ctx.rotate(pl.tilt || 0);
 
-  if (shipId === 'falcon') {
+  const sprite = SHIP_IMGS[shipId];
+  if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+    ctx.drawImage(sprite, -21, -21, 42, 42);
+  } else if (shipId === 'falcon') {
     // 트윈 플라즈마 분사구
     ctx.fillStyle = `rgba(124,196,255,${0.65 + Math.random() * 0.35})`;
     for (const sx of [-6, 6]) {
@@ -572,7 +581,8 @@ function renderShipPicker() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = s.id === shipId ? 'on' : '';
-    b.innerHTML = `<span class="sic">${s.icon}</span><span>${s.name}</span>`;
+    const icHtml = s.img ? `<img src="${s.img}" alt="${s.name}">` : s.icon;
+    b.innerHTML = `<span class="sic">${icHtml}</span><span>${s.name}</span>`;
     b.addEventListener('click', e => {
       e.stopPropagation();
       shipId = s.id;
