@@ -13,6 +13,7 @@
 | 구름 달리기 (한 버튼 러너) | [cloud-run/](cloud-run/) |
 | 친구 번지기 (젤리 친구 모으기 퍼즐) | [color-flood/](color-flood/) |
 | 별똥 사냥 (세로 슈팅) | [star-hunt/](star-hunt/) |
+| 별빛 기사단 (2.5D SD 액션 RPG) | [starlight-knights/](starlight-knights/) |
 
 젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 
