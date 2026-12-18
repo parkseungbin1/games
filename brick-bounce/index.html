@@ -29,9 +29,13 @@ canvas{display:block;background:#0b0f18;border:1px solid var(--line);border-radi
 button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:700;cursor:pointer}
 button.main:hover{filter:brightness(1.1)}
 .pw{display:inline-block;font-size:11px;font-weight:800;color:#0b0f18;border-radius:4px;padding:0 5px;margin-right:3px}
+#ult-btn{background:var(--panel);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:7px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .14s,background .15s,color .15s,border-color .15s}
+#ult-btn.ready{background:linear-gradient(90deg,#ffb3d9,#ffe08a);color:#2b1438;border-color:#ffe08a;box-shadow:0 0 18px rgba(255,224,138,.55);animation:ultPulse 1s ease-in-out infinite alternate}
+#ult-btn:active{transform:scale(.94)}
+@keyframes ultPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
 @media (max-width:520px){.box{min-width:60px;padding:5px 8px}.val{font-size:15px}h1{font-size:17px}}
 </style>
-<script src="../assets/arcade.js"></script>
+<script src="../assets/arcade.js?v=12"></script>
 </head>
 <body>
 <header>
@@ -55,14 +59,19 @@ button.main:hover{filter:brightness(1.1)}
       막대로 공을 받아 벽돌을 모두 깨면 다음 스테이지!<br>
       <b>마우스·터치</b> 또는 <b>← →</b>로 막대 이동 · <b>클릭/Space</b> 발사<br>
       <b>P</b> 일시정지 · <b>M</b> 소리<br><br>
-      <span class="pw" style="background:#5fd4a8">W</span>막대 넓게
+      <span class="pw" style="background:#5fd4a8">W</span>넓게
       <span class="pw" style="background:#ffc75f">M</span>공 3개
       <span class="pw" style="background:#6cb8ff">S</span>느리게
-      <span class="pw" style="background:#ff8fab">♥</span>목숨 +1
+      <span class="pw" style="background:#ff8fab">♥</span>목숨<br>
+      <span class="pw" style="background:#ff9f43">🔥</span>관통불
+      <span class="pw" style="background:#c5b3ff">🔫</span>레이저
+      <span class="pw" style="background:#8df0d4">🛡️</span>바닥막
+      <span class="pw" style="background:#ff6b81">💣</span>폭탄공
     </p>
     <button class="main" id="ov-btn">시작 (Enter)</button>
   </div>
 </div>
+<button id="ult-btn" type="button">⚡ 필살기 충전 0%</button>
 
 <script>
 const W = 480, H = 640;
@@ -75,6 +84,10 @@ const POWERS = {
   M: { color: '#ffc75f', text: 'M' },
   S: { color: '#6cb8ff', text: 'S' },
   L: { color: '#ff8fab', text: '♥' },
+  F: { color: '#ff9f43', text: '🔥' },
+  Z: { color: '#c5b3ff', text: '🔫' },
+  B: { color: '#8df0d4', text: '🛡️' },
+  X: { color: '#ff6b81', text: '💣' },
 };
 // '.' 빈칸, 1~3 = 벽돌 단단함
 const LEVELS = [
@@ -87,15 +100,54 @@ const LEVELS = [
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
 let scale = 1;
+const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+bgGrad.addColorStop(0, '#161436'); bgGrad.addColorStop(1, '#101326');
+
+// 벽돌 6종 오프스크린 캐싱 (매 프레임 clip() 제거 → 60fps 렉 완전 해결)
+const BRICK_CACHE = {};
+function buildBrickCache() {
+  for (let hp = 1; hp <= 3; hp++) {
+    for (const cracked of [false, true]) {
+      const oc = document.createElement('canvas');
+      oc.width = BW * 2; oc.height = BH * 2;
+      const g = oc.getContext('2d');
+      g.scale(2, 2);
+      const r = 7;
+      g.beginPath(); g.moveTo(r, 0);
+      g.arcTo(BW, 0, BW, BH, r); g.arcTo(BW, BH, 0, BH, r);
+      g.arcTo(0, BH, 0, 0, r); g.arcTo(0, 0, BW, 0, r); g.closePath();
+      g.save(); g.clip();
+      g.fillStyle = HP_COLORS[hp]; g.fillRect(0, 0, BW, BH);
+      g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(0, 0, BW, BH * 0.36);
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, BH * 0.68, BW, BH * 0.32);
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      g.beginPath(); g.ellipse(12, 5, 7, 2, -0.15, 0, Math.PI * 2); g.fill();
+      if (hp >= 2) { g.fillStyle = 'rgba(255,255,255,0.38)'; g.beginPath(); g.arc(BW - 9, BH * 0.5, 2.2, 0, Math.PI * 2); g.fill(); }
+      if (cracked) {
+        g.strokeStyle = 'rgba(11,15,24,0.58)'; g.lineWidth = 1.5; g.beginPath();
+        g.moveTo(BW * 0.55, 0); g.lineTo(BW * 0.45, BH * 0.5); g.lineTo(BW * 0.6, BH); g.stroke();
+      }
+      g.restore();
+      g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(r, 0.5);
+      g.arcTo(BW - 0.5, 0.5, BW - 0.5, BH - 0.5, r); g.arcTo(BW - 0.5, BH - 0.5, 0.5, BH - 0.5, r);
+      g.arcTo(0.5, BH - 0.5, 0.5, 0.5, r); g.arcTo(0.5, 0.5, BW - 0.5, 0.5, r); g.closePath(); g.stroke();
+      BRICK_CACHE[hp + '_' + (cracked ? 1 : 0)] = oc;
+    }
+  }
+}
+buildBrickCache();
 
 let state = 'title'; // title | play | pause | clear | over
 let score = 0, best = +localStorage.getItem(BEST_KEY) || 0, stage = 1, lives = 3;
-let bricks = [], balls = [], drops = [], parts = [], rings = [];
+let bricks = [], balls = [], drops = [], parts = [], rings = [], lasers = [], ultBeams = [];
 let paddle = { x: W / 2, w: PW_BASE }, targetX = null, mouseMode = false, paddleHitT = 0, gauge = 0;
-const BB_KITTY = new Image(); BB_KITTY.src = '../assets/star-kitty.png';
-let wideT = 0, slowT = 0, combo = 0, clearT = 0, keyDir = 0;
+const BB_KITTY = new Image();
+BB_KITTY.src = window.Arcade ? Arcade.charImg('../assets/star-kitty.png') : '../assets/star-kitty.png';
+let wideT = 0, slowT = 0, fireT = 0, laserT = 0, laserCd = 0, floorShield = false, bombReady = false;
+let combo = 0, clearT = 0, keyDir = 0;
 
 /* ---------- 효과음 (Web Audio로 직접 합성) ---------- */
 let soundOn = localStorage.getItem(SOUND_KEY) !== 'off', actx = null;
@@ -185,29 +237,65 @@ function norm(b) {
   if (Math.abs(b.dy) < 0.28) b.dy = b.dy < 0 ? -0.28 : 0.28; // 너무 수평으로 흐르지 않게
   const l = Math.hypot(b.dx, b.dy); b.dx /= l; b.dy /= l;
 }
+function damageBrick(k, dmg = 1, allowDrop = true) {
+  const idx = bricks.indexOf(k);
+  if (idx < 0) return;
+  k.hp -= dmg; combo++; gauge = Math.min(100, gauge + 6);
+  if (k.hp <= 0) {
+    score += 50 + Math.min(combo - 1, 15) * 10;
+    bricks.splice(idx, 1);
+    burst(k.x + BW / 2, k.y + BH / 2, HP_COLORS[k.max]);
+    SFX.brk(combo);
+    if (allowDrop && Math.random() < 0.24) {
+      const keys = Object.keys(POWERS), t = keys[Math.floor(Math.random() * keys.length)];
+      drops.push({ x: k.x + BW / 2, y: k.y + BH / 2, t });
+    }
+  } else { score += 10; SFX.hit(k.hp); }
+  updateHud();
+}
 function hitBrick(b) {
   for (const k of bricks) {
     if (!circleRect(b.x, b.y, k.x, k.y, BW, BH)) continue;
-    k.hp--; combo++; gauge = Math.min(100, gauge + 8);
-    if (gauge >= 100 && state === 'play') {
-      gauge = 0; wideT = Math.max(wideT, 7);
-      if (balls.length < 6 && balls[0]) { const b0 = balls[0]; balls.push({ x: b0.x, y: b0.y, dx: -b0.dx, dy: b0.dy, stuck: false }); }
-      banner = { text: '✨ 고양이 필살기! 멀티볼 + 와이드!', t: 1.4 }; SFX.power();
+    const bx = k.x + BW / 2, by = k.y + BH / 2;
+    if (bombReady) {
+      bombReady = false;
+      rings.push({ x: bx, y: by, r: 10, maxR: 82, t: 0.28, color: '#ff6b81' });
+      SFX.power();
+      const targets = bricks.filter(o => Math.hypot((o.x + BW / 2) - bx, (o.y + BH / 2) - by) <= 78);
+      for (const t of targets) damageBrick(t, 2, true);
+      return fireT <= 0;
     }
-    if (k.hp <= 0) {
-      score += 50 + (combo - 1) * 10;
-      bricks.splice(bricks.indexOf(k), 1);
-      burst(k.x + BW / 2, k.y + BH / 2, HP_COLORS[k.max]);
-      SFX.brk(combo);
-      if (Math.random() < 0.14) {
-        const keys = Object.keys(POWERS), t = keys[Math.floor(Math.random() * keys.length)];
-        drops.push({ x: k.x + BW / 2, y: k.y + BH / 2, t });
-      }
-    } else { score += 10; SFX.hit(k.hp); }
-    updateHud();
-    return true;
+    damageBrick(k, fireT > 0 ? 3 : 1, true);
+    return fireT <= 0; // 파이어볼 중엔 반사 없이 관통!
   }
   return false;
+}
+function triggerUltimate() {
+  if (state !== 'play' || gauge < 100) return;
+  gauge = 0;
+  fireT = Math.max(fireT, 5);
+  wideT = Math.max(wideT, 7);
+  SFX.clear();
+  banner = { text: '⚡ 별빛 유성우 필살기!!', t: 1.5 };
+  // 5줄기 초대형 별빛 레이저 발사
+  const xs = [W * 0.14, W * 0.32, W * 0.5, W * 0.68, W * 0.86];
+  for (const lx of xs) {
+    ultBeams.push({ x: lx, t: 0.42 });
+    const hits = bricks.filter(k => lx >= k.x - 10 && lx <= k.x + BW + 10);
+    for (const k of hits) damageBrick(k, 2, true);
+  }
+  // 멀티볼 최대 2개 추가
+  const src = balls.find(b => !b.stuck) || balls[0];
+  if (src) {
+    if (src.stuck) launch();
+    for (const a of [-0.38, 0.38]) {
+      if (balls.length >= 8) break;
+      const c = Math.cos(a), s = Math.sin(a);
+      const nb = { x: src.x, y: src.y, dx: src.dx * c - src.dy * s, dy: src.dx * s + src.dy * c, stuck: false };
+      norm(nb); balls.push(nb);
+    }
+  }
+  updateHud();
 }
 function stepBall(b, dt) {
   const v = speed(), dist = v * dt, n = Math.max(1, Math.ceil(dist / 4)), s = dist / n;
@@ -228,14 +316,20 @@ function stepBall(b, dt) {
       b.y = PADDLE_Y - R; combo = 0; paddleHitT = 0.32; SFX.paddle();
     rings.push({ x: b.x, y: PADDLE_Y, r: 6, maxR: 34, t: 0.28, color: '#ffb3d1' });
     }
+    if (b.y > H - 10 && floorShield && b.dy > 0) {
+      b.y = H - 12; b.dy = -Math.abs(b.dy); floorShield = false; SFX.paddle();
+      rings.push({ x: b.x, y: H - 10, r: 8, maxR: 48, t: 0.28, color: '#8df0d4' });
+      banner = { text: '🛡️ 바닥 방어막 세이브!', t: 1.0 };
+    }
     if (b.y > H + R * 2) { b.dead = true; return; }
   }
 }
 
 function burst(x, y, color) {
-  for (let i = 0; i < 10; i++) {
+  if (parts.length > 80) return;
+  for (let i = 0; i < 8; i++) {
     const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 140;
-    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5, color });
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.45, color });
   }
 }
 
@@ -244,10 +338,15 @@ function catchPower(t) {
   if (t === 'W') wideT = 12;
   else if (t === 'S') slowT = 8;
   else if (t === 'L') lives = Math.min(MAX_LIVES, lives + 1);
+  else if (t === 'F') { fireT = 8; banner = { text: '🔥 파이어볼 관통!', t: 1.0 }; }
+  else if (t === 'Z') { laserT = 8; banner = { text: '🔫 레이저 패들!', t: 1.0 }; }
+  else if (t === 'B') { floorShield = true; banner = { text: '🛡️ 바닥 방어막 설치!', t: 1.0 }; }
+  else if (t === 'X') { bombReady = true; banner = { text: '💣 폭탄 공 장전!', t: 1.0 }; }
   else if (t === 'M') {
     const src = balls.find(b => !b.stuck) || balls[0];
     if (src.stuck) launch();
     for (const a of [-0.45, 0.45]) {
+      if (balls.length >= 8) break;
       const c = Math.cos(a), s = Math.sin(a);
       const nb = { x: src.x, y: src.y, dx: src.dx * c - src.dy * s, dy: src.dx * s + src.dy * c, stuck: false };
       norm(nb); balls.push(nb);
@@ -264,7 +363,26 @@ function update(dt) {
     return;
   }
   if (state !== 'play') return;
-  wideT = Math.max(0, wideT - dt); slowT = Math.max(0, slowT - dt); paddleHitT = Math.max(0, paddleHitT - dt);
+  wideT = Math.max(0, wideT - dt); slowT = Math.max(0, slowT - dt); fireT = Math.max(0, fireT - dt); laserT = Math.max(0, laserT - dt); paddleHitT = Math.max(0, paddleHitT - dt);
+  if (laserT > 0) {
+    laserCd -= dt;
+    if (laserCd <= 0) {
+      laserCd = 0.34;
+      lasers.push({ x: paddle.x - paddle.w / 2 + 8, y: PADDLE_Y - 6 }, { x: paddle.x + paddle.w / 2 - 8, y: PADDLE_Y - 6 });
+      SFX.wall();
+    }
+  }
+  for (const lz of lasers) {
+    lz.y -= 580 * dt;
+    for (const k of bricks) {
+      if (lz.x >= k.x && lz.x <= k.x + BW && lz.y >= k.y && lz.y <= k.y + BH) {
+        lz.dead = true; damageBrick(k, 1, true); break;
+      }
+    }
+  }
+  lasers = lasers.filter(lz => !lz.dead && lz.y > -12);
+  for (const ub of ultBeams) ub.t -= dt;
+  ultBeams = ultBeams.filter(ub => ub.t > 0);
   // 막대
   const goalW = wideT > 0 ? PW_WIDE : PW_BASE;
   paddle.w += (goalW - paddle.w) * Math.min(1, dt * 10);
@@ -319,39 +437,35 @@ function rr(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function draw() {
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#161436'); bg.addColorStop(1, '#101326');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
   const tw = performance.now() / 1000;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 20; i++) {
     ctx.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(tw * 1.5 + i));
     ctx.fillStyle = i % 2 ? '#ffd6eb' : '#bfe8ff';
     ctx.fillRect((i * 73) % W, (i * 137) % H, 2, 2);
   }
   ctx.globalAlpha = 1;
-  // 벽돌 (귀여운 마카롱/캔디 텍스처)
+  // 벽돌 (오프스크린 캐시 1회 drawImage → 60fps 렉 없음!)
   for (const k of bricks) {
-    ctx.save(); rr(k.x, k.y, BW, BH, 7); ctx.clip();
-    ctx.fillStyle = HP_COLORS[k.hp]; ctx.fillRect(k.x, k.y, BW, BH);
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(k.x, k.y, BW, BH * 0.36);
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(k.x, k.y + BH * 0.68, BW, BH * 0.32);
-    // 캔디 광택 + 작은 별/무늬
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.beginPath(); ctx.ellipse(k.x + 12, k.y + 5, 7, 2, -0.15, 0, Math.PI * 2); ctx.fill();
-    if (k.hp >= 2) {
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.beginPath(); ctx.arc(k.x + BW - 9, k.y + BH * 0.5, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-    if (k.max > k.hp) { // 금 간 표시
-      ctx.strokeStyle = 'rgba(11,15,24,0.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
-      ctx.moveTo(k.x + BW * 0.55, k.y); ctx.lineTo(k.x + BW * 0.45, k.y + BH * 0.5); ctx.lineTo(k.x + BW * 0.6, k.y + BH); ctx.stroke();
-    }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
-    rr(k.x + 0.5, k.y + 0.5, BW - 1, BH - 1, 7); ctx.stroke();
+    const spr = BRICK_CACHE[k.hp + '_' + (k.max > k.hp ? 1 : 0)];
+    if (spr) ctx.drawImage(spr, k.x, k.y, BW, BH);
   }
+  // 바닥 방어막
+  if (floorShield) {
+    ctx.fillStyle = 'rgba(141,240,212,.25)'; ctx.fillRect(6, H - 14, W - 12, 5);
+    ctx.fillStyle = '#8df0d4'; ctx.fillRect(6, H - 12, W - 12, 2);
+  }
+  // 필살기 메가 레이저 & 패들 레이저
+  for (const ub of ultBeams) {
+    const a = ub.t / 0.42;
+    ctx.globalAlpha = a * 0.45; ctx.fillStyle = '#ffb3d9'; ctx.fillRect(ub.x - 14, 0, 28, H);
+    ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#fff5b8'; ctx.fillRect(ub.x - 5, 0, 10, H);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#e5d4ff';
+  for (const lz of lasers) ctx.fillRect(lz.x - 2, lz.y - 10, 4, 12);
   // 파편 & 임팩트 링
-  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / 0.5); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / 0.45); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
   for (const r of rings) {
     const k = 1 - r.t / 0.28; ctx.globalAlpha = Math.max(0, 0.7 * (1 - k)); ctx.strokeStyle = r.color; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.r + (r.maxR - r.r) * k, 0, Math.PI * 2); ctx.stroke();
@@ -360,20 +474,18 @@ function draw() {
   // 아이템
   for (const d of drops) {
     const P = POWERS[d.t];
-    rr(d.x - 13, d.y - 8, 26, 16, 8); ctx.fillStyle = P.color; ctx.fill();
+    rr(d.x - 14, d.y - 9, 28, 18, 9); ctx.fillStyle = P.color; ctx.fill();
     ctx.fillStyle = '#0b0f18'; ctx.font = 'bold 11px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(P.text, d.x, d.y + 1);
   }
-  // 막대 (귀여운 고양이 쿠션 보드)
+  // 막대 (shadowBlur 제거 → 가벼운 반투명 글로우로 60fps 유지)
   if (state !== 'title') {
-    const px = paddle.x - paddle.w / 2, col = wideT > 0 ? '#5fd4a8' : '#7cc4ff', glow = wideT > 0 ? '#a8ffdb' : '#bfe3ff';
+    const px = paddle.x - paddle.w / 2, col = laserT > 0 ? '#c5b3ff' : wideT > 0 ? '#5fd4a8' : '#7cc4ff';
     ctx.save();
-    ctx.shadowColor = col; ctx.shadowBlur = 12;
-    rr(px, PADDLE_Y, paddle.w, PADDLE_H, 7);
-    ctx.fillStyle = col; ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.24; ctx.fillStyle = col; rr(px - 4, PADDLE_Y - 3, paddle.w + 8, PADDLE_H + 6, 10); ctx.fill();
+    ctx.globalAlpha = 1;
+    rr(px, PADDLE_Y, paddle.w, PADDLE_H, 7); ctx.fillStyle = col; ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.3)'; rr(px + 4, PADDLE_Y + 1.5, paddle.w - 8, 4, 2); ctx.fill();
-    // 양쪽 핑크 캡 & 중앙 귀여운 고양이 귀/표정
     ctx.fillStyle = '#ff8fab';
     rr(px, PADDLE_Y, 9, PADDLE_H, 5); ctx.fill();
     rr(px + paddle.w - 9, PADDLE_Y, 9, PADDLE_H, 5); ctx.fill();
@@ -390,43 +502,41 @@ function draw() {
     }
     ctx.fillStyle = 'rgba(255,120,160,0.85)';
     ctx.beginPath(); ctx.arc(paddle.x - 7, PADDLE_Y + 7.5, 1.5, 0, Math.PI * 2); ctx.arc(paddle.x + 7, PADDLE_Y + 7.5, 1.5, 0, Math.PI * 2); ctx.fill();
-    // 패들 위 귀여운 우주 고양이 응원단
-    if (BB_KITTY.complete && BB_KITTY.naturalWidth > 0) {
-      ctx.drawImage(BB_KITTY, paddle.x - 13, PADDLE_Y - 24, 26, 26);
-    }
+    if (BB_KITTY.complete && BB_KITTY.naturalWidth > 0) ctx.drawImage(BB_KITTY, paddle.x - 13, PADDLE_Y - 24, 26, 26);
     ctx.restore();
   }
   // 필살기 게이지 바
   if (state === 'play') {
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(10, H - 10, W - 20, 4);
-    ctx.fillStyle = '#ffe08a'; ctx.fillRect(10, H - 10, (W - 20) * (gauge / 100), 4);
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(10, H - 6, W - 20, 4);
+    ctx.fillStyle = gauge >= 100 ? '#ff8fab' : '#ffe08a'; ctx.fillRect(10, H - 6, (W - 20) * (gauge / 100), 4);
   }
-  // 공
+  // 공 (shadowBlur 제거 → 가벼운 글로우 링)
   for (const b of balls) {
-    ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
-    ctx.fillStyle = slowT > 0 ? '#bfe3ff' : '#ffffff'; ctx.shadowColor = '#7cc4ff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+    const gc = fireT > 0 ? 'rgba(255,159,67,.38)' : bombReady ? 'rgba(255,107,129,.42)' : 'rgba(124,196,255,.32)';
+    ctx.fillStyle = gc; ctx.beginPath(); ctx.arc(b.x, b.y, R + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = fireT > 0 ? '#ffd27a' : bombReady ? '#ff8fab' : slowT > 0 ? '#bfe3ff' : '#ffffff';
+    ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fill();
   }
-  // 안내 문구
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (state === 'play' && balls.some(b => b.stuck)) {
-    ctx.fillStyle = 'rgba(230,235,245,0.7)'; ctx.font = '14px "Malgun Gothic",sans-serif';
+    ctx.fillStyle = 'rgba(230,235,245,0.75)'; ctx.font = '14px "Malgun Gothic",sans-serif';
     ctx.fillText('클릭 · Space · 탭으로 발사', W / 2, PADDLE_Y - 60);
   }
   if (banner) {
     ctx.globalAlpha = Math.min(1, banner.t * 2);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px "Malgun Gothic",sans-serif';
-    ctx.shadowColor = 'rgba(124,196,255,.8)'; ctx.shadowBlur = 12;
-    ctx.fillText(banner.text, W / 2, H * 0.55); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 22px "Malgun Gothic",sans-serif';
+    ctx.fillText(banner.text, W / 2, H * 0.55); ctx.globalAlpha = 1;
   }
-  // 남은 효과 시간
   let tx = 10;
   ctx.font = 'bold 11px "Segoe UI",sans-serif'; ctx.textAlign = 'left';
-  if (wideT > 0) { ctx.fillStyle = '#5fd4a8'; ctx.fillText('넓게 ' + Math.ceil(wideT) + 's', tx, H - 14); tx += 70; }
-  if (slowT > 0) { ctx.fillStyle = '#6cb8ff'; ctx.fillText('느리게 ' + Math.ceil(slowT) + 's', tx, H - 14); }
+  if (wideT > 0) { ctx.fillStyle = '#5fd4a8'; ctx.fillText('넓게 ' + Math.ceil(wideT) + 's', tx, H - 16); tx += 58; }
+  if (slowT > 0) { ctx.fillStyle = '#6cb8ff'; ctx.fillText('느림 ' + Math.ceil(slowT) + 's', tx, H - 16); tx += 58; }
+  if (fireT > 0) { ctx.fillStyle = '#ff9f43'; ctx.fillText('🔥관통 ' + Math.ceil(fireT) + 's', tx, H - 16); tx += 68; }
+  if (laserT > 0) { ctx.fillStyle = '#c5b3ff'; ctx.fillText('🔫레이저 ' + Math.ceil(laserT) + 's', tx, H - 16); }
 }
 
 function resize() {
-  scale = Math.min((innerWidth - 20) / W, (innerHeight - 130) / H, 1.25);
+  scale = Math.min((innerWidth - 20) / W, (innerHeight - 170) / H, 1.25);
   scale = Math.max(0.4, scale);
   cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
   cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
@@ -440,6 +550,12 @@ function updateHud() {
   $('best').textContent = Math.max(best, score).toLocaleString();
   $('stage').textContent = stage;
   $('lives').textContent = lives > 0 ? '♥'.repeat(lives) : '-';
+  const ub = $('ult-btn');
+  if (ub) {
+    const ready = gauge >= 100 && state === 'play';
+    ub.classList.toggle('ready', ready);
+    ub.textContent = ready ? '⚡ 별빛 유성우 필살기! (Space / 탭)' : `⚡ 필살기 충전 ${Math.round(gauge)}%`;
+  }
 }
 function showOverlay(title, html, btn) {
   $('ov-title').textContent = title; $('ov-text').innerHTML = html; $('ov-btn').textContent = btn;
@@ -448,7 +564,8 @@ function showOverlay(title, html, btn) {
 function hideOverlay() { $('overlay').classList.add('hidden'); }
 
 function start() {
-  score = 0; stage = 1; lives = 3; wideT = 0; slowT = 0; parts = []; banner = null;
+  score = 0; stage = 1; lives = 3; wideT = 0; slowT = 0; fireT = 0; laserT = 0; laserCd = 0; floorShield = false; bombReady = false; gauge = 0;
+  parts = []; lasers = []; ultBeams = []; banner = null;
   paddle = { x: W / 2, w: PW_BASE }; targetX = null;
   buildStage(); resetBall(); state = 'play'; hideOverlay(); updateHud(); SFX.start();
 }
@@ -478,9 +595,11 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (c === 'KeyM') { setSound(!soundOn); return; }
   if (c === 'KeyP' || c === 'Escape') { togglePause(); return; }
-  if (c === 'Space' || c === 'ArrowUp') { if (state === 'play') launch(); return; }
+  if (c === 'Space' || c === 'ArrowUp') { if (state === 'play') { if (balls.some(b => b.stuck)) launch(); else if (gauge >= 100) triggerUltimate(); } return; }
+  if (c === 'ShiftLeft' || c === 'ShiftRight') { if (state === 'play' && gauge >= 100) triggerUltimate(); return; }
   held.add(c); syncKeyDir();
 });
+$('ult-btn').addEventListener('pointerdown', e => { e.preventDefault(); triggerUltimate(); });
 addEventListener('keyup', e => { held.delete(e.code); syncKeyDir(); });
 addEventListener('blur', () => { held.clear(); keyDir = 0; if (state === 'play') togglePause(); });
 

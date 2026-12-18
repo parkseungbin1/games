@@ -40,6 +40,7 @@
 - [x] **별빛 너구리 & 모찌모찌 2종류 캐릭터 세트** ([CHIBI_RACCOON_PLAN.md](CHIBI_RACCOON_PLAN.md)): 전 캐릭터 8종 모찌모찌 PNG 추가, 설정에서 기본/모찌모찌 2종류 전환, 대시보드 5번째 마스코트·응원 펫·`구름 달리기`·`별똥 사냥` 너구리 합류
 - [x] **14번째 게임: 🔨🍡 너구리 모찌 강화하기 (+0~+100강)** ([RACCOON_MOCHI_ENHANCE_GDD.md](RACCOON_MOCHI_ENHANCE_GDD.md)): 검 강화하기 스타일 확률 강화, 0.45초 드럼롤·성공/유지/터짐 연출, 10강 안전 체크포인트, 모찌 팔기, 행운 별가루·쫀득 보호막, 10티어 100강 도감
 - [x] **전 게임 1~100 스테이지 통합 시스템** ([ALL_GAMES_100_STAGES_PLAN.md](ALL_GAMES_100_STAGES_PLAN.md)): 기존 13개 게임 전체 1~100 스테이지 목표·하단 스테이지 뱃지·5챕터 맵 모달·클리어 보너스·대시보드 카드 진행도 표시
+- [x] **🏓 튕겨 깨기 60fps 최적화 + 아이템 8종 + 액티브 필살기** ([BRICK_BOUNCE_UPGRADE_PLAN.md](BRICK_BOUNCE_UPGRADE_PLAN.md)): 벽돌 오프스크린 캐싱 & `shadowBlur` 제거, 파이어볼·레이저·바닥 방어막·폭탄 공 추가, 직접 발동 `⚡ 별빛 유성우` 필살기
 
 ---
 
