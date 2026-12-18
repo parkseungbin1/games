@@ -178,7 +178,7 @@ let drag = null; // { offX, offY }
 const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() }));
 
 function reset() {
-  pl = { x: W / 2, y: H - 90, hp: PC.hp, maxHp: PC.hp, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0 };
+  pl = { x: W / 2, y: H - 90, hp: PC.hp, maxHp: PC.hp, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0, shootT: 0, hurtT: 0 };
   up = Object.fromEntries(Object.keys(CONFIG.upgrades).map(k => [k, 0]));
   time = 0; score = 0; level = 1; xp = 0; xpNeed = CONFIG.xpTable[0]; spawnAcc = 0;
   nextBoss = CONFIG.boss.every; bossCount = 0; boss = null; nextId = 1; kills = 0;
@@ -266,7 +266,7 @@ function damage(e, d) {
 function hurtPlayer() {
   if (pl.inv > 0) return;
   if (pl.shield > 0) { pl.shield--; pl.inv = 0.6; Sound.block(); explode(pl.x, pl.y, 10, '#7cc4ff'); return; }
-  pl.hp--; pl.inv = PC.invMs / 1000; Sound.hurt(); shake(0.3); flashT = 0.25; explode(pl.x, pl.y, 14, '#ff8fab');
+  pl.hp--; pl.inv = PC.invMs / 1000; pl.hurtT = 0.7; Sound.hurt(); shake(0.3); flashT = 0.25; explode(pl.x, pl.y, 14, '#ff8fab');
   if (pl.hp <= 0) gameOver();
 }
 function explode(x, y, n, color) { for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), v = rand(40, 220); parts.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.3, 0.6), color }); } }
@@ -325,11 +325,14 @@ function update(dt) {
   const targetTilt = Math.max(-0.28, Math.min(0.28, (pl.x - prevX) * 0.035));
   pl.tilt += (targetTilt - pl.tilt) * Math.min(1, dt * 18);
   pl.inv = Math.max(0, pl.inv - dt);
+  pl.shootT = Math.max(0, pl.shootT - dt);
+  pl.hurtT = Math.max(0, pl.hurtT - dt);
   if (pl.shield < up.shield) { pl.shieldT += dt; if (pl.shieldT >= CONFIG.shieldRegenS) { pl.shield++; pl.shieldT = 0; } }
   // 자동 사격
   pl.fireT -= dt;
   if (pl.fireT <= 0) {
     pl.fireT += fireMs() / 1000; if (pl.fireT < 0) pl.fireT = 0;
+    pl.shootT = 0.09;
     const n = 1 + up.spread, step = 0.11;
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * step; bullets.add({ x: pl.x, y: pl.y - 14, vx: Math.cos(a) * PC.bulletSpeed, vy: Math.sin(a) * PC.bulletSpeed, pierce: up.pierce, hits: [] }); }
     Sound.shot();
@@ -385,7 +388,13 @@ function draw() {
   ctx.save();
   if (shakeT > 0) ctx.translate(rand(-4, 4) * shakeT * 5, rand(-4, 4) * shakeT * 5);
   ctx.fillStyle = '#070a16'; ctx.fillRect(-10, -10, W + 20, H + 20);
-  for (const s of bgStars) { ctx.globalAlpha = 0.3 + s.z * 0.6; ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, 1 + s.z * 1.5, 1 + s.z * 1.5 + s.z * 2); }
+  const nb1 = ctx.createRadialGradient(W * 0.22, H * 0.28, 10, W * 0.22, H * 0.28, 180);
+  nb1.addColorStop(0, 'rgba(155,140,255,.14)'); nb1.addColorStop(1, 'rgba(155,140,255,0)');
+  ctx.fillStyle = nb1; ctx.fillRect(-10, -10, W + 20, H + 20);
+  const nb2 = ctx.createRadialGradient(W * 0.8, H * 0.72, 10, W * 0.8, H * 0.72, 170);
+  nb2.addColorStop(0, 'rgba(255,143,171,.12)'); nb2.addColorStop(1, 'rgba(255,143,171,0)');
+  ctx.fillStyle = nb2; ctx.fillRect(-10, -10, W + 20, H + 20);
+  for (const s of bgStars) { ctx.globalAlpha = 0.3 + s.z * 0.6; ctx.fillStyle = s.z > 0.7 ? '#ffd6eb' : '#fff'; ctx.fillRect(s.x, s.y, 1 + s.z * 1.5, 1 + s.z * 1.5 + s.z * 2); }
   ctx.globalAlpha = 1;
   for (const g of gems.items) { ctx.fillStyle = g.big ? '#ffc75f' : '#7ee0e8'; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 6; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
   for (const e of enemies.items) drawEnemy(e);
@@ -427,11 +436,14 @@ function drawEnemy(e) {
   if (eImg && eImg.complete && eImg.naturalWidth > 0) {
     const tilt = e.type === 'zigzag' ? Math.sin(e.t * 6) * 0.14 : Math.sin(e.t * 3 + e.id) * 0.08;
     ctx.rotate(tilt);
+    if (e.flash > 0) ctx.scale(1.14, 0.86);
     const sz = e.r * 2.4;
     ctx.drawImage(eImg, -sz / 2, -sz / 2, sz, sz);
     if (e.flash > 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.6)';
       ctx.beginPath(); ctx.arc(0, 0, e.r * 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff5c7a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-2, -1); ctx.lineTo(-6, 2); ctx.moveTo(6, -4); ctx.lineTo(2, -1); ctx.lineTo(6, 2); ctx.stroke();
     }
     ctx.restore();
     return;
@@ -455,12 +467,20 @@ function drawShip() {
   if (pl.inv > 0 && Math.floor(pl.inv * 12) % 2 && state === 'play') return; // 무적 중 깜빡임
   const S = activeShip(), pulse = Math.sin(time * 14) * 2.5, t = performance.now() / 1000;
   ctx.save();
-  ctx.translate(pl.x, pl.y);
+  ctx.translate(pl.x, pl.y + (pl.shootT > 0 ? 2.5 : 0));
   ctx.rotate(pl.tilt || 0);
-
+  if (pl.shootT > 0) {
+    ctx.fillStyle = S.bullet; ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.arc(0, -23, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   const sprite = SHIP_IMGS[shipId];
   if (sprite && sprite.complete && sprite.naturalWidth > 0) {
     ctx.drawImage(sprite, -21, -21, 42, 42);
+    if (pl.hurtT > 0) {
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('💫', 14, -18);
+    }
   } else if (shipId === 'falcon') {
     // 트윈 플라즈마 분사구
     ctx.fillStyle = `rgba(124,196,255,${0.65 + Math.random() * 0.35})`;

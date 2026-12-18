@@ -295,8 +295,13 @@ function draw() {
   // 별
   const t = performance.now() / 1000;
   for (const s of stars) drawStar(s.x, s.y + Math.sin(t * 4 + s.x * 0.05) * 3, 9, t);
-  // 요정
+  // 요정 + 2단 점프 임팩트 링
   drawFairy(P.x, pl.y, night);
+  if (pl.flap > 0) {
+    const rk = 1 - pl.flap / 0.35;
+    ctx.strokeStyle = `rgba(255,220,130,${0.7 * (1 - rk)})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(P.x + P.size / 2, pl.y + P.size / 2, 12 + rk * 24, 0, Math.PI * 2); ctx.stroke();
+  }
   for (const p of parts) {
     ctx.globalAlpha = Math.max(0, p.life / 0.45); ctx.fillStyle = p.star ? '#ffc75f' : '#ffffff';
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();

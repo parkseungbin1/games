@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>드롭 블록</title>
 <style>
-:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff;--side:120px}
+:root{--bg:#151630;--panel:rgba(28,30,60,.86);--line:#343a6a;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffb3d1;--side:120px}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
 header{display:flex;align-items:center;gap:14px}
 h1{font-size:20px;letter-spacing:3px;font-weight:700}
 h1 span{color:var(--accent)}
@@ -22,7 +22,7 @@ button.sound:hover{color:var(--text)}
 .label{font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
 .val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 #board-wrap{position:relative}
-canvas#board{background:#0b0f18;border:1px solid var(--line);border-radius:10px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+canvas#board{background:linear-gradient(180deg,#141634 0%,#0d1024 100%);border:1px solid var(--line);border-radius:10px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(11,15,24,.86);border-radius:10px;text-align:center;padding:16px}
 .overlay.hidden{display:none}
 .overlay h2{font-size:24px;letter-spacing:2px}

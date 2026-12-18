@@ -201,6 +201,7 @@ const Game = {
       this.oldColor[i] = before[i]; this.changeAt[i] = now + depth[i] * CONFIG.waveStepMs; maxD = Math.max(maxD, depth[i]);
     }
     this.animate(maxD * CONFIG.waveStepMs + 200);
+    if (gained >= 3) this.popUntil = now + 400;
     Sound.pick(c, gained);
     if (countOwned(this.owned) === this.n * this.n) this.win();
     else if (this.moves >= this.limit) this.lose();
@@ -281,10 +282,11 @@ const Render = {
       if (!own(cx + 1, cy)) { ctx.moveTo(x + C - 1, y); ctx.lineTo(x + C - 1, y + C); }
     }
     ctx.stroke();
-    // 본진 (0, 0)에 선택한 귀여운 캐릭터 배치!
+    // 본진 (0, 0)에 선택한 귀여운 캐릭터 배치! (많이 점령할 때 퐁 뛰어오름)
     const hImg = TerritoryChar.img();
     if (hImg && hImg.complete && hImg.naturalWidth > 0) {
-      const sz = Math.max(22, C * 1.15);
+      const pop = now < (Game.popUntil || 0) ? 1 + Math.sin(((Game.popUntil - now) / 400) * Math.PI) * 0.25 : 1;
+      const sz = Math.max(22, C * 1.15) * pop;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4;
       ctx.drawImage(hImg, 2, 2, sz, sz);

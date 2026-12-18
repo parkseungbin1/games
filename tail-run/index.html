@@ -85,7 +85,7 @@ let scale = 1;
 
 let mode = 'wall', state = 'title';
 let snake = [], prev = [], dir = 'right', queue = [], food = null, star = null;
-let score = 0, eaten = 0, tickMs = START_MS, tAcc = 0, parts = [], pops = [], grow = 0, deadT = 0;
+let score = 0, eaten = 0, tickMs = START_MS, tAcc = 0, parts = [], pops = [], rings = [], grow = 0, deadT = 0, eatPopT = 0;
 let best = { wall: +localStorage.getItem(BEST_KEY('wall')) || 0, wrap: +localStorage.getItem(BEST_KEY('wrap')) || 0 };
 const CHARS = [
   { id: 'dino',    name: '아기 공룡',   img: '../assets/tail-dino.png' },
@@ -176,8 +176,9 @@ function tick() {
   if (grow > 0) { grow--; prev.push({ ...prev[prev.length - 1] }); } else snake.pop();
 
   if (food && nx === food.x && ny === food.y) {
-    eaten++; score += 10; grow += 1;
+    eaten++; score += 10; grow += 1; eatPopT = 0.35;
     burst(nx, ny, '#ff8fab'); SFX.eat(eaten);
+    rings.push({ x: (nx + 0.5) * C, y: (ny + 0.5) * C, r: 4, maxR: C * 1.6, t: 0.32, color: '#ff8fab' });
     pops.push({ x: nx, y: ny, text: '+10', t: 0.6 });
     const before = tickMs; tickMs = speedFor(eaten);
     if (eaten % 10 === 0 && tickMs < before) { SFX.speed(); pops.push({ x: N / 2, y: N / 2, text: '속도 업!', t: 1, big: true }); }
@@ -186,7 +187,8 @@ function tick() {
   }
   if (star && nx === star.x && ny === star.y) {
     const pts = 30 + Math.ceil(star.life) * 10;
-    score += pts; grow += 2; burst(nx, ny, '#ffc75f', 24); SFX.star();
+    score += pts; grow += 2; eatPopT = 0.45; burst(nx, ny, '#ffc75f', 24); SFX.star();
+    rings.push({ x: (nx + 0.5) * C, y: (ny + 0.5) * C, r: 6, maxR: C * 2.2, t: 0.35, color: '#ffc75f' });
     pops.push({ x: nx, y: ny, text: '★ +' + pts, t: 0.9 });
     star = null;
   }
@@ -208,8 +210,11 @@ function crash() {
 }
 
 function update(dt) {
+  eatPopT = Math.max(0, eatPopT - dt);
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt; }
   parts = parts.filter(p => p.life > 0);
+  for (const r of rings) r.t -= dt;
+  rings = rings.filter(r => r.t > 0);
   for (const p of pops) p.t -= dt;
   pops = pops.filter(p => p.t > 0);
   if (state === 'dead') { deadT -= dt; if (deadT <= 0) gameOver(); return; }
@@ -239,8 +244,10 @@ function bodyColor(i, n) {
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
 }
 function draw() {
-  ctx.fillStyle = '#0b0f18'; ctx.fillRect(0, 0, SIZE, SIZE);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2) { ctx.fillStyle = 'rgba(255,255,255,0.022)'; ctx.fillRect(x * C, y * C, C, C); }
+  const bg = ctx.createLinearGradient(0, 0, 0, SIZE);
+  bg.addColorStop(0, '#141736'); bg.addColorStop(1, '#0d1024');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, SIZE, SIZE);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2) { ctx.fillStyle = 'rgba(255,179,209,0.032)'; ctx.fillRect(x * C, y * C, C, C); }
   if (mode === 'wall') { ctx.strokeStyle = 'rgba(255,110,110,.35)'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, SIZE - 3, SIZE - 3); }
   else { ctx.save(); ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(124,196,255,.35)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, SIZE - 2, SIZE - 2); ctx.restore(); }
 
@@ -307,10 +314,17 @@ function draw() {
       ctx.save();
       ctx.translate(hx, hy);
       ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+      const sc = eatPopT > 0 ? 1 + Math.sin(eatPopT * Math.PI / 0.35) * 0.22 : 1;
+      ctx.scale(sc, sc);
       if (state === 'dead') ctx.globalAlpha = 0.55;
       const hs = C * 1.15;
       ctx.drawImage(hImg, -hs / 2, -hs / 2, hs, hs);
       ctx.restore();
+      if (state === 'dead') {
+        ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💫', hx, hy - C * 0.65);
+      } else if (eatPopT > 0) {
+        ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✨', hx, hy - C * 0.7);
+      }
     } else {
       ctx.fillStyle = state === 'dead' ? '#5a6478' : '#5fd4a8';
       ctx.beginPath(); ctx.arc(hx, hy, C * 0.42, 0, Math.PI * 2); ctx.fill();
@@ -327,6 +341,10 @@ function draw() {
   }
 
   for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / 0.5); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+  for (const r of rings) {
+    const k = 1 - r.t / 0.35; ctx.globalAlpha = Math.max(0, 0.75 * (1 - k)); ctx.strokeStyle = r.color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r + (r.maxR - r.r) * k, 0, Math.PI * 2); ctx.stroke();
+  }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const p of pops) {
