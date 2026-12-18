@@ -10,9 +10,16 @@
     charm: 'starlight-charm',
     lang: 'starlight-lang',
     rpsDaily: 'starlight-rps-daily',
+    supTier: 'starlight-sup-tier',
   };
   const todayStr = () => new Date().toISOString().slice(0, 10);
-  const MAX_RPS_DAILY = 5;
+  const SUPPORTER_TIERS = [
+    { lv: 1, price: '₩1,000',   icon: '☕', name: '개발자 커피 한 잔',       coins: 1000,   rpsBonus: 0, perk: '광고 제거(예정) · 매 판 ✌️슬롯 +1 · 👑배지' },
+    { lv: 2, price: '₩5,000',   icon: '🍰', name: '개발자 야식 & 케이크 팩', coins: 5500,   rpsBonus: 1, perk: '🍀 럭키부적 자동장착 · 하루 슬롯 +1회' },
+    { lv: 3, price: '₩10,000',  icon: '⌨️', name: '장비 업그레이드 팩',      coins: 12000,  rpsBonus: 3, perk: '하루 슬롯 +3회(총 8회) · 코인 +12,000' },
+    { lv: 4, price: '₩50,000',  icon: '🚀', name: '서버비 든든 지원 팩',     coins: 65000,  rpsBonus: 5, perk: '하루 슬롯 +5회(총 10회) · 코인 +65,000' },
+    { lv: 5, price: '₩100,000', icon: '👑', name: '명예의 전당 VIP 팩',      coins: 150000, rpsBonus: 10, perk: '하루 슬롯 15회 · VIP 💎배지 · 코인 +150,000' },
+  ];
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -93,10 +100,15 @@
     getLang: () => get(K.lang, 'ko'),
     setLang(l) { set(K.lang, l); window.dispatchEvent(new CustomEvent('arcade:update')); },
     isSupporter: () => !!get(K.supporter, false),
+    getSupTier: () => get(K.supTier, 0),
+    getMaxRpsDaily() {
+      const lv = this.getSupTier(), T = SUPPORTER_TIERS.find(t => t.lv === lv);
+      return 5 + (T ? T.rpsBonus : 0);
+    },
     hasCharm: () => !!get(K.charm, false),
     getRpsLeft() {
       const d = get(K.rpsDaily, { date: todayStr(), count: 0 });
-      return d.date === todayStr() ? Math.max(0, MAX_RPS_DAILY - (d.count || 0)) : MAX_RPS_DAILY;
+      return d.date === todayStr() ? Math.max(0, this.getMaxRpsDaily() - (d.count || 0)) : this.getMaxRpsDaily();
     },
     useRpsDaily() {
       const t = todayStr(), d = get(K.rpsDaily, { date: t, count: 0 });
@@ -165,7 +177,7 @@
       if (document.getElementById('arc-rps-modal')) return;
       const left = this.getRpsLeft();
       if (left <= 0) {
-        toast('✌️', '오늘의 럭키 슬롯 완료! (0/5)', '하루 5회까지만 가능해요. 내일 다시 도전해 보세요!');
+        toast('✌️', `오늘의 럭키 슬롯 완료! (0/${this.getMaxRpsDaily()})`, '오늘 횟수를 모두 사용했어요. 내일 다시 도전해 보세요!');
         if (onClose) onClose();
         return;
       }
@@ -179,7 +191,7 @@
       modal.innerHTML = `
         <div id="arc-rps-box">
           <h3>✌️✊✋ 럭키 가위바위보 슬롯!</h3>
-          <p>오늘 남은 횟수: <b style="color:#ffe08a">${left} / ${MAX_RPS_DAILY}회</b><br>이기면 <b>2~10배 보석</b>과 <b>랜덤 아이템</b> 지급! (비기면 재도전)</p>
+          <p>오늘 남은 횟수: <b style="color:#ffe08a">${left} / ${this.getMaxRpsDaily()}회</b><br>이기면 <b>2~10배 보석</b>과 <b>랜덤 아이템</b> 지급! (비기면 재도전)</p>
           <div class="arc-rps-btns">
             <button data-c="0">✌️<span>가위</span></button>
             <button data-c="1">✊<span>바위</span></button>
@@ -230,34 +242,42 @@
     },
     openShop(onClose) {
       if (document.getElementById('arc-rps-modal')) return;
-      const sup = this.isSupporter(), chm = this.hasCharm(), coins = this.getCoins();
+      const curLv = this.getSupTier(), chm = this.hasCharm(), coins = this.getCoins();
       const modal = document.createElement('div');
       modal.id = 'arc-rps-modal';
+      const tierHtml = SUPPORTER_TIERS.map(t => `
+        <button class="shop-tier" data-lv="${t.lv}" style="background:${curLv >= t.lv ? 'rgba(141,240,212,.12)' : 'linear-gradient(90deg,rgba(255,224,138,.16),rgba(255,179,209,.16))'};border:1px solid ${curLv >= t.lv ? '#8df0d4' : '#ffe08a'};border-radius:10px;padding:8px 10px;color:#fff;cursor:pointer;font-family:inherit;text-align:left">
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:12.5px;color:#ffe08a">
+            <span>${t.icon} ${t.name}</span><span>${t.price}</span>
+          </div>
+          <div style="font-size:11px;color:#d6d3ee;margin-top:2px">${t.perk} · 코인 +${t.coins.toLocaleString()}</div>
+          <div style="font-size:10.5px;color:#8df0d4;margin-top:2px">${curLv >= t.lv ? '✓ 보유 완료' : '▶ 무료 테스트 체험하기'}</div>
+        </button>`).join('');
       modal.innerHTML = `
-        <div id="arc-rps-box" style="max-width:380px">
+        <div id="arc-rps-box" style="max-width:400px;max-height:85vh;overflow-y:auto">
           <h3>☕ 개발자 개발비 응원 상점</h3>
-          <p>인디 개발자의 커피값과 서버비를 응원해 주세요!<br>보유 코인: <b style="color:#ffe08a">${coins.toLocaleString()}개</b></p>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;text-align:left">
-            <button id="shop-sup" style="background:linear-gradient(90deg,rgba(255,224,138,.18),rgba(255,179,209,.18));border:1px solid #ffe08a;border-radius:12px;padding:10px 12px;color:#fff;cursor:pointer;font-family:inherit">
-              <div style="font-weight:800;font-size:13px;color:#ffe08a">☕ 개발자 커피 &amp; 개발비 보태주기 (₩1,100)</div>
-              <div style="font-size:11px;color:#d6d3ee;margin-top:3px">광고 제거(예정) + 매 판 ✌️럭키슬롯 +1 + 코인 1,000개 + 👑배지</div>
-              <div style="font-size:11px;color:#8df0d4;margin-top:3px">${sup ? '✓ 이미 후원해 주셨어요! 감사합니다 👑' : '▶ 무료 테스트 체험하기 (웹 버전)'}</div>
-            </button>
-            <button id="shop-charm" style="background:#262b5c;border:1px solid #484f91;border-radius:12px;padding:10px 12px;color:#fff;cursor:pointer;font-family:inherit">
-              <div style="font-weight:800;font-size:13px">🍀 럭키 슬롯 부적 (💎 300 코인)</div>
-              <div style="font-size:11px;color:#d6d3ee;margin-top:3px">가위바위보 슬롯 승리 시 보너스 코인 +50 영구 추가</div>
-              <div style="font-size:11px;color:#8df0d4;margin-top:3px">${chm ? '✓ 보유 중' : '▶ 코인으로 구매하기'}</div>
+          <p>₩1,000부터 ₩100,000까지! 인디 개발자를 응원해 주세요.<br>보유 코인: <b style="color:#ffe08a">${coins.toLocaleString()}개</b></p>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+            ${tierHtml}
+            <button id="shop-charm" style="background:#262b5c;border:1px solid #484f91;border-radius:10px;padding:8px 10px;color:#fff;cursor:pointer;font-family:inherit;text-align:left">
+              <div style="font-weight:800;font-size:12.5px">🍀 럭키 슬롯 부적 (💎 300 코인)</div>
+              <div style="font-size:11px;color:#d6d3ee;margin-top:2px">가위바위보 슬롯 승리 시 보너스 코인 +50 영구 추가</div>
+              <div style="font-size:10.5px;color:#8df0d4;margin-top:2px">${chm ? '✓ 보유 중' : '▶ 코인으로 구매하기'}</div>
             </button>
           </div>
           <button id="arc-rps-close">닫기</button>
         </div>`;
       document.body.appendChild(modal);
-      document.getElementById('shop-sup').addEventListener('click', () => {
-        if (!this.isSupporter()) {
-          set(K.supporter, true); this.addCoins(1000); this.unlockAch('supporter');
-          toast('👑', '개발자 후원 감사해요!', '별빛 코인 +1,000 & 매 판 ✌️슬롯 +1 적용!');
-        }
-        modal.remove(); if (onClose) onClose();
+      modal.querySelectorAll('.shop-tier').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lv = +btn.dataset.lv, T = SUPPORTER_TIERS.find(t => t.lv === lv);
+          if (!T || this.getSupTier() >= lv) return;
+          set(K.supporter, true); set(K.supTier, lv);
+          if (lv >= 2) set(K.charm, true);
+          this.addCoins(T.coins); this.unlockAch('supporter');
+          toast(T.icon, `${T.name} 감사해요!`, `별빛 코인 +${T.coins.toLocaleString()} & 혜택 즉시 적용!`);
+          modal.remove(); if (onClose) onClose();
+        });
       });
       document.getElementById('shop-charm').addEventListener('click', () => {
         if (this.hasCharm()) return;

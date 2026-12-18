@@ -217,7 +217,7 @@ function syncArcadeUI() {
   document.querySelector('h1').textContent = T.h1;
   document.querySelector('.sub').textContent = T.sub;
   document.getElementById('shop-btn').textContent = T.shop;
-  document.getElementById('rps-btn').textContent = `${T.rps} (${Arcade.getRpsLeft()}/5)`;
+  document.getElementById('rps-btn').textContent = `${T.rps} (${Arcade.getRpsLeft()}/${Arcade.getMaxRpsDaily()})`;
   document.getElementById('lang-btn').textContent = T.lang;
   document.querySelectorAll('.card h2').forEach((el, i) => { if (T.titles[i]) el.textContent = T.titles[i]; });
   document.getElementById('ach-btn').textContent = `🏆 (${Object.keys(achs).length}/${Object.keys(Arcade.ACHS).length})`;
