@@ -24,13 +24,13 @@
   ];
   const progGoal = (p, lv) => lv === 0 ? p.base : lv === 1 ? p.base * 10 : Math.round(p.base * 10 * Math.pow(1.16, lv - 1));
   const progReward = (p, lv) => Math.round(p.rwd * Math.pow(1.12, lv));
-  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
   const SUPPORTER_TIERS = [
-    { lv: 1, price: "₩5,000",   icon: "☕", name: "광고 제거 & 커피 한 잔",   coins: 3000,   rpsBonus: 1, perk: "광고 영구 제거(예정) · 매 판 ✌️슬롯 +1 · 하루 슬롯 +1회" },
-    { lv: 2, price: "₩10,000",  icon: "🍰", name: "개발자 야식 & 부적 팩",   coins: 8000,   rpsBonus: 2, perk: "🍀 럭키부적 자동장착 · 하루 슬롯 +2회(총 7회)" },
-    { lv: 3, price: "₩30,000",  icon: "⌨️", name: "장비 업그레이드 팩",      coins: 28000,  rpsBonus: 4, perk: "하루 슬롯 +4회(총 9회) · 코인 +28,000" },
-    { lv: 4, price: "₩50,000",  icon: "🚀", name: "서버비 든든 지원 팩",     coins: 55000,  rpsBonus: 6, perk: "하루 슬롯 +6회(총 11회) · 코인 +55,000" },
-    { lv: 5, price: "₩100,000", icon: "👑", name: "명예의 전당 VIP 팩",      coins: 130000, rpsBonus: 10, perk: "하루 슬롯 15회 · VIP 👑배지 · 코인 +130,000" },
+    { lv: 1, price: "₩5,000",   icon: "☕", name: "광고 제거 & 커피 한 잔",   coins: 3000,   perk: "광고 영구 제거(예정) · 매 판 시작 스킬 +1 · 👑배지" },
+    { lv: 2, price: "₩10,000",  icon: "🍰", name: "개발자 야식 & 부적 팩",   coins: 8000,   perk: "🍀 럭키부적 자동장착 · 코인 +8,000" },
+    { lv: 3, price: "₩30,000",  icon: "⌨️", name: "장비 업그레이드 팩",      coins: 28000,  perk: "황금 이펙트 · 코인 +28,000" },
+    { lv: 4, price: "₩50,000",  icon: "🚀", name: "서버비 든든 지원 팩",     coins: 55000,  perk: "전 게임 보너스 코인 · 코인 +55,000" },
+    { lv: 5, price: "₩100,000", icon: "👑", name: "명예의 전당 VIP 팩",      coins: 130000, perk: "VIP 👑배지 · 코인 +130,000" },
   ];
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -148,10 +148,7 @@
     setLang(l) { set(K.lang, l); window.dispatchEvent(new CustomEvent('arcade:update')); },
     isSupporter: () => !!get(K.supporter, false),
     getSupTier: () => get(K.supTier, 0),
-    getMaxRpsDaily() {
-      const lv = this.getSupTier(), T = SUPPORTER_TIERS.find(t => t.lv === lv);
-      return 5 + (T ? T.rpsBonus : 0);
-    },
+    getMaxRpsDaily: () => 5,
     hasCharm: () => !!get(K.charm, false),
     getRpsLeft() {
       const d = get(K.rpsDaily, { date: todayStr(), count: 0 });
@@ -242,7 +239,7 @@
       modal.innerHTML = `
         <div id="arc-rps-box">
           <h3>✌️✊✋ 럭키 가위바위보 슬롯!</h3>
-          <p>오늘 남은 횟수: <b style="color:#ffe08a">${left} / ${this.getMaxRpsDaily()}회</b><br>이기면 <b>2~10배 보석</b>과 <b>랜덤 아이템</b> 지급! (비기면 재도전)</p>
+          <p>오늘 남은 횟수: <b style="color:#ffe08a">${left} / 5회</b><br>이기면 <b>2~10배 보석</b>! 지면 <b style="color:#ff8fab">코인 -500 차감!</b> (비기면 재도전)</p>
           <div class="arc-rps-btns">
             <button data-c="0">✌️<span>가위</span></button>
             <button data-c="1">✊<span>바위</span></button>
@@ -281,9 +278,9 @@
             res.innerHTML = `상대: ${icons[cpu]} — <b>승리! 🎉</b><br>${item.label} & 코인 +${coins} (×${mult}배!)`;
             if (onWin) onWin(item, mult, coins);
           } else {
-            this.addCoins(10);
-            res.style.color = '#ffb3d1';
-            res.innerHTML = `상대: ${icons[cpu]} — 앗, 졌어요! 😅<br>위로 보너스 코인 +10 지급!`;
+            this.addCoins(-500);
+            res.style.color = "#ff8fab";
+            res.innerHTML = `상대: ${icons[cpu]} — 앗, 졌어요! 😱<br>별빛 코인 <b>-500개 차감!</b>`;
             if (onLose) onLose();
           }
         });
