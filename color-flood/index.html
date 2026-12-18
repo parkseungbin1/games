@@ -91,6 +91,8 @@ const CONFIG = {
   palette: ['#ff8fab', '#ffc75f', '#5fd4a8', '#6cb8ff', '#9b8cff', '#ff9b6a'],
   slack: 2,                // 컴퓨터(탐욕 풀이) 횟수 + 2 = 제한 횟수
   waveStepMs: 16, maxBoardPx: 520,
+  // 스킬: 한 판에 최대 5번까지만 생긴다. 게이지 한 칸 = 판 전체 칸 수의 1/6을 새로 차지할 때
+  skill: { maxPerGame: 5, gaugeShare: 1 / 6 },
   keys: { best: 'colorflood-best', daily: 'colorflood-daily', size: 'colorflood-size', mode: 'colorflood-mode', sound: 'colorflood-sound' },
 };
 const MODES = { random: '무작위', daily: '오늘의 판' };
@@ -181,7 +183,7 @@ const Game = {
   mode: MODES[Store.get(CONFIG.keys.mode, 'random')] ? Store.get(CONFIG.keys.mode, 'random') : 'random',
   n: 14, grid: null, owned: null, moves: 0, limit: 0, cpu: 0, state: 'play', undo: null, undoUsed: false,
   oldColor: null, changeAt: null, animUntil: 0, dirty: true, day: 0,
-  strays: [], skillPts: 0, skillCharges: 0, hintColor: -1,
+  strays: [], skillPts: 0, skillCharges: 0, skillEarned: 0, hintColor: -1,
 
   newGame() {
     this.n = CONFIG.sizes[this.size].n; this.day = todayKey();
@@ -192,7 +194,7 @@ const Game = {
     this.cpu = greedySolve(this.grid, this.n); this.limit = this.cpu + CONFIG.slack;
     this.moves = 0; this.state = 'play'; this.undo = null; this.undoUsed = false;
     this.oldColor = this.grid.slice(); this.changeAt = new Float64Array(this.n * this.n);
-    this.skillPts = 0; this.skillCharges = 0; this.hintColor = -1;
+    this.skillPts = 0; this.skillCharges = 0; this.skillEarned = 0; this.hintColor = -1;
     // 길 잃은 우주친구 3명 배치 (본진에서 떨어진 미점령 칸)
     this.strays = [];
     const pool = [];
@@ -209,21 +211,27 @@ const Game = {
   },
   dailyKey() { return this.day + '-' + this.size; },
 
+  skillNeed() { return Math.ceil(this.n * this.n * CONFIG.skill.gaugeShare); },
+  addCharge() { if (this.skillEarned >= CONFIG.skill.maxPerGame) return false; this.skillCharges++; this.skillEarned++; return true; },
   addSkillPts(pts) {
+    if (this.skillEarned >= CONFIG.skill.maxPerGame) { this.skillPts = 0; return; }
     this.skillPts += pts;
-    while (this.skillPts >= 12) { this.skillPts -= 12; this.skillCharges++; }
+    const need = this.skillNeed();
+    while (this.skillPts >= need && this.addCharge()) this.skillPts -= need;
+    if (this.skillEarned >= CONFIG.skill.maxPerGame) this.skillPts = 0;
   },
 
   pick(c) {
     if (this.state !== 'play') return;
     if (c === this.grid[0]) return Sound.deny();
-    this.undo = { grid: this.grid.slice(), owned: this.owned.slice(), moves: this.moves };
+    // 되돌리기로 스킬 게이지를 다시 모으지 못하게 게이지·구출 상태도 함께 저장
+    this.undo = { grid: this.grid.slice(), owned: this.owned.slice(), moves: this.moves, skillPts: this.skillPts, skillCharges: this.skillCharges, skillEarned: this.skillEarned, strays: this.strays.map(s => s.got) };
     const before = this.grid.slice();
     const { gained, depth } = flood(this.grid, this.owned, this.n, c);
     this.moves++; this.hintColor = -1;
     this.addSkillPts(gained);
     for (const s of this.strays) {
-      if (!s.got && this.owned[s.idx]) { s.got = true; this.addSkillPts(12); this.popUntil = performance.now() + 500; Sound.win(); }
+      if (!s.got && this.owned[s.idx]) { s.got = true; this.addCharge(); this.popUntil = performance.now() + 500; Sound.win(); }
     }
     // 거리순으로 번지듯 색이 바뀐다 (데이터는 이미 바뀜, 그림만 늦게)
     const now = performance.now(); let maxD = 0;
@@ -241,7 +249,7 @@ const Game = {
   useSkill() {
     if (this.state !== 'play' || this.skillCharges <= 0) return Sound.deny();
     const id = TerritoryChar.id, n = this.n, curC = this.grid[0];
-    this.skillCharges--;
+    this.skillCharges--; this.undo = null; // 스킬을 쓴 뒤엔 되돌리기로 충전 횟수를 돌려받지 못하게
     this.popUntil = performance.now() + 500;
     if (id === 'kitty') {
       // UFO 빔: 가장 미점령 칸이 많은 3x3 영역을 내 색으로 변환 후 흡수
@@ -304,7 +312,9 @@ const Game = {
 
   doUndo() {
     if (this.state !== 'play' || !this.undo || this.undoUsed) return Sound.deny();
-    Object.assign(this, { grid: this.undo.grid, owned: this.undo.owned, moves: this.undo.moves });
+    const u = this.undo;
+    Object.assign(this, { grid: u.grid, owned: u.owned, moves: u.moves, skillPts: u.skillPts, skillCharges: u.skillCharges, skillEarned: u.skillEarned });
+    u.strays.forEach((got, k) => { if (this.strays[k]) this.strays[k].got = got; });
     this.undo = null; this.undoUsed = true; // 한 판에 한 번만
     this.oldColor = this.grid.slice(); this.changeAt.fill(0);
     Sound.undo(); this.dirty = true; UI.update();
@@ -425,7 +435,9 @@ const UI = {
     const sk = $('skill-btn');
     if (sk) {
       const names = { kitty: 'UFO 빔', bunny: '깡총 +2수', duck: '오리 나침반', puppy: '되감기', wolfcat: '대각 발톱', dino: '꼬리 폭탄' };
-      sk.textContent = `✨ ${names[TerritoryChar.id] || '스킬'} (${Game.skillCharges})`;
+      const full = Game.skillEarned >= CONFIG.skill.maxPerGame;
+      sk.textContent = `✨ ${names[TerritoryChar.id] || '스킬'} ×${Game.skillCharges}` + (full ? ' · 이번 판 끝' : ` · 게이지 ${Math.floor(Game.skillPts / Game.skillNeed() * 100)}%`);
+      sk.title = `한 판에 최대 ${CONFIG.skill.maxPerGame}번 (지금까지 ${Game.skillEarned}번 생김)`;
       sk.disabled = Game.skillCharges <= 0 || Game.state !== 'play';
     }
     $('undo-btn').disabled = !Game.undo || Game.undoUsed || Game.state !== 'play';
