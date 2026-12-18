@@ -228,6 +228,18 @@ const I18N = {
     sub: '宇宙ネコとかわいい仲間たちのミニゲーム広場！好きなカードを選んで遊ぼう。',
     shop: '☕ 開発者応援ショップ', rps: '✌️ じゃんけんスロット', idea: '💌 アイデア提案', lang: '🌐 日本語',
     titles: ['🧩 ドロップブロック','🏓 バウンスブレイク','🪐 プラネットマージ','🦖 テイルラン','🚩 ハムスターの庭','🎂 スタックアップ','☁️ クラウドラン','🌈 宇宙フレンズ集め','🚀 スターハント','⚔️ スターライト騎士団']
+  },
+  zh: {
+    h1: '星光遊樂場',
+    sub: '和可愛的宇宙貓咪與星光夥伴一起玩的迷你遊戲合輯！選擇一張卡片立即開始。',
+    shop: '☕ 贊助開發者商店', rps: '✌️ 猜拳幸運輪盤', idea: '💌 意見投稿', lang: '🌐 中文',
+    titles: ['🧩 軟糖方塊','🏓 彈跳破磚','🪐 星球合成','🦖 貪吃小恐龍','🚩 倉鼠花園','🎂 層層疊高','☁️ 雲端跑酷','🌈 收集宇宙夥伴','🚀 星空射擊','⚔️ 星光騎士團']
+  },
+  es: {
+    h1: 'STARLIGHT ARCADE',
+    sub: '¡Minijuegos adorables con amigos cósmicos! Elige una tarjeta y empieza a jugar.',
+    shop: '☕ Tienda de Apoyo', rps: '✌️ Ruleta PPT', idea: '💌 Sugerir Idea', lang: '🌐 Español',
+    titles: ['🧩 Bloques Jelly','🏓 Rompe Ladrillos','🪐 Fusión Planeta','🦖 Cola Veloz','🚩 Jardín Hámster','🎂 Torre Alta','☁️ Corre Nubes','🌈 Amigos Espaciales','🚀 Caza Estrellas','⚔️ Caballeros Estelares']
   }
 };
 function syncArcadeUI() {
@@ -249,7 +261,7 @@ function syncArcadeUI() {
 document.getElementById('bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
 document.getElementById('shop-btn').addEventListener('click', () => Arcade.openShop(syncArcadeUI));
 document.getElementById('lang-btn').addEventListener('click', () => {
-  const order = ['ko', 'en', 'ja'], next = order[(order.indexOf(Arcade.getLang()) + 1) % 3];
+  const order = ['ko', 'en', 'ja', 'zh', 'es'], next = order[(order.indexOf(Arcade.getLang()) + 1) % 5];
   Arcade.setLang(next);
 });
 document.getElementById('rps-btn').addEventListener('click', () => Arcade.openRpsSlot({ onClose: syncArcadeUI }));

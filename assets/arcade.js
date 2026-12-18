@@ -256,7 +256,7 @@
       modal.innerHTML = `
         <div id="arc-rps-box" style="max-width:400px;max-height:85vh;overflow-y:auto">
           <h3>☕ 개발자 개발비 응원 상점</h3>
-          <p>₩1,000부터 ₩100,000까지! 인디 개발자를 응원해 주세요.<br>보유 코인: <b style="color:#ffe08a">${coins.toLocaleString()}개</b></p>
+          <p>₩5,000(광고 제거)부터 ₩100,000까지! 인디 개발자를 응원해 주세요.<br>보유 코인: <b style="color:#ffe08a">${coins.toLocaleString()}개</b></p>
           <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
             ${tierHtml}
             <button id="shop-charm" style="background:#262b5c;border:1px solid #484f91;border-radius:10px;padding:8px 10px;color:#fff;cursor:pointer;font-family:inherit;text-align:left">
