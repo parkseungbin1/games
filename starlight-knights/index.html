@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>별빛 모험단 · 별빛 아케이드</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<script src="../assets/arcade.js?v=2"></script>
+<script src="../assets/arcade.js?v=9"></script>
 <style>
 :root{--bg:#14152c;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffe08a;--pink:#ffb3d1}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -139,8 +139,10 @@ const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math
 
 function reset() {
   const J = curJob();
+  const hpBonus = window.Arcade ? Arcade.getUpgrade('hpBoost') : 0;
+  const skBonus = window.Arcade ? Arcade.getUpgrade('skillBoost') : 0;
   const rpsStart = 1 + (window.Arcade && Arcade.isSupporter() ? 1 : 0);
-  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, rpsCharges: rpsStart, dashT: 0, auraT: 0 };
+  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp + hpBonus, maxHp: J.hp + hpBonus, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1 + skBonus, rpsCharges: rpsStart, dashT: 0, auraT: 0 };
   up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0]));
   enemies = []; bullets = []; eBullets = []; gems = []; parts = []; rings = []; slashes = []; bubbles = []; healZones = [];
   score = 0; kills = 0; wave = 1; waveT = 0; spawnT = 0.6; xp = 0; xpNeed = 8; level = 1; time = 0; shakeT = 0;
