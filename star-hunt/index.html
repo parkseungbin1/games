@@ -182,8 +182,9 @@ const bgStars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Mat
 
 function reset() {
   const hp0 = PC.hp + (shipId === 'puppy' ? 1 : 0);
-  pl = { x: W / 2, y: H - 90, hp: hp0, maxHp: hp0, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0, shootT: 0, hurtT: 0, shots: 0, rps: 1 };
-  if ($('rps-btn')) $('rps-btn').textContent = '✌️ 슬롯 (1)';
+  const rps0 = 1 + (window.Arcade && Arcade.isSupporter() ? 1 : 0);
+  pl = { x: W / 2, y: H - 90, hp: hp0, maxHp: hp0, shield: 0, shieldT: 0, inv: 0, fireT: 0, tx: null, ty: null, mouseMode: false, tilt: 0, shootT: 0, hurtT: 0, shots: 0, rps: rps0 };
+  if ($('rps-btn')) $('rps-btn').textContent = `✌️ 슬롯 (${rps0})`;
   up = Object.fromEntries(Object.keys(CONFIG.upgrades).map(k => [k, 0]));
   time = 0; score = 0; level = 1; xp = 0; xpNeed = CONFIG.xpTable[0]; spawnAcc = 0;
   nextBoss = CONFIG.boss.every; bossCount = 0; boss = null; nextId = 1; kills = 0;

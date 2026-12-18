@@ -6,6 +6,9 @@
     rank: 'starlight-ranks',
     bgm: 'starlight-bgm',
     played: 'starlight-played',
+    supporter: 'starlight-supporter',
+    charm: 'starlight-charm',
+    lang: 'starlight-lang',
   };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -21,6 +24,7 @@
     pm_sun:      { icon: '☀️', name: '태양의 주인',     desc: '행성 합치기에서 1,500점 달성',      reward: 80 },
     su_tower:    { icon: '🎂', name: '하늘까지 쌓기',   desc: '탑 쌓기에서 20층 달성',             reward: 60 },
     cf_win:      { icon: '🌈', name: '우주친구 대장',   desc: '우주친구 모으기 1판 클리어',        reward: 70 },
+    supporter:   { icon: '☕', name: '개발자 후원자',   desc: '개발자 개발비 응원 상점 이용',      reward: 100 },
   };
 
   // 스타일 한 번만 주입
@@ -83,6 +87,10 @@
 
   const Arcade = {
     ACHS,
+    getLang: () => get(K.lang, 'ko'),
+    setLang(l) { set(K.lang, l); window.dispatchEvent(new CustomEvent('arcade:update')); },
+    isSupporter: () => !!get(K.supporter, false),
+    hasCharm: () => !!get(K.charm, false),
     getCoins: () => get(K.coins, 0),
     addCoins(n) {
       const next = Math.max(0, get(K.coins, 0) + n);
@@ -180,7 +188,7 @@
           if (diff === 1) {
             this.unlockAch('rps_win');
             const mult = this.rollMultiplier();
-            const coins = 8 * mult;
+            const coins = 8 * mult + (this.hasCharm() ? 50 : 0);
             this.addCoins(coins);
             if (mult === 10) this.unlockAch('jackpot_10');
             const item = defaultItems[Math.floor(Math.random() * defaultItems.length)];
@@ -199,6 +207,46 @@
         modal.remove();
         if (onClose) onClose();
       });
+    },
+    openShop(onClose) {
+      if (document.getElementById('arc-rps-modal')) return;
+      const sup = this.isSupporter(), chm = this.hasCharm(), coins = this.getCoins();
+      const modal = document.createElement('div');
+      modal.id = 'arc-rps-modal';
+      modal.innerHTML = `
+        <div id="arc-rps-box" style="max-width:380px">
+          <h3>☕ 개발자 개발비 응원 상점</h3>
+          <p>인디 개발자의 커피값과 서버비를 응원해 주세요!<br>보유 코인: <b style="color:#ffe08a">${coins.toLocaleString()}개</b></p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;text-align:left">
+            <button id="shop-sup" style="background:linear-gradient(90deg,rgba(255,224,138,.18),rgba(255,179,209,.18));border:1px solid #ffe08a;border-radius:12px;padding:10px 12px;color:#fff;cursor:pointer;font-family:inherit">
+              <div style="font-weight:800;font-size:13px;color:#ffe08a">☕ 개발자 커피 &amp; 개발비 보태주기 (₩1,100)</div>
+              <div style="font-size:11px;color:#d6d3ee;margin-top:3px">광고 제거(예정) + 매 판 ✌️럭키슬롯 +1 + 코인 1,000개 + 👑배지</div>
+              <div style="font-size:11px;color:#8df0d4;margin-top:3px">${sup ? '✓ 이미 후원해 주셨어요! 감사합니다 👑' : '▶ 무료 테스트 체험하기 (웹 버전)'}</div>
+            </button>
+            <button id="shop-charm" style="background:#262b5c;border:1px solid #484f91;border-radius:12px;padding:10px 12px;color:#fff;cursor:pointer;font-family:inherit">
+              <div style="font-weight:800;font-size:13px">🍀 럭키 슬롯 부적 (💎 300 코인)</div>
+              <div style="font-size:11px;color:#d6d3ee;margin-top:3px">가위바위보 슬롯 승리 시 보너스 코인 +50 영구 추가</div>
+              <div style="font-size:11px;color:#8df0d4;margin-top:3px">${chm ? '✓ 보유 중' : '▶ 코인으로 구매하기'}</div>
+            </button>
+          </div>
+          <button id="arc-rps-close">닫기</button>
+        </div>`;
+      document.body.appendChild(modal);
+      document.getElementById('shop-sup').addEventListener('click', () => {
+        if (!this.isSupporter()) {
+          set(K.supporter, true); this.addCoins(1000); this.unlockAch('supporter');
+          toast('👑', '개발자 후원 감사해요!', '별빛 코인 +1,000 & 매 판 ✌️슬롯 +1 적용!');
+        }
+        modal.remove(); if (onClose) onClose();
+      });
+      document.getElementById('shop-charm').addEventListener('click', () => {
+        if (this.hasCharm()) return;
+        if (this.getCoins() < 300) { toast('💎', '코인이 부족해요', '300 코인이 필요합니다! 게임을 플레이해 보세요.'); return; }
+        this.addCoins(-300); set(K.charm, true);
+        toast('🍀', '럭키 부적 장착!', '이제 가위바위보 승리 시 코인 +50 추가!');
+        modal.remove(); if (onClose) onClose();
+      });
+      document.getElementById('arc-rps-close').addEventListener('click', () => { modal.remove(); if (onClose) onClose(); });
     },
     bgm: BGM,
   };

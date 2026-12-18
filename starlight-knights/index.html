@@ -138,7 +138,8 @@ const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math
 
 function reset() {
   const J = curJob();
-  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, rpsCharges: 1, dashT: 0, auraT: 0 };
+  const rpsStart = 1 + (window.Arcade && Arcade.isSupporter() ? 1 : 0);
+  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, rpsCharges: rpsStart, dashT: 0, auraT: 0 };
   up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0]));
   enemies = []; bullets = []; eBullets = []; gems = []; parts = []; rings = []; bubbles = []; healZones = [];
   score = 0; kills = 0; wave = 1; waveT = 0; spawnT = 0.6; xp = 0; xpNeed = 8; level = 1; time = 0; shakeT = 0;
@@ -288,6 +289,10 @@ function update(dt) {
   const J = curJob(), spd = J.spd * (1 + up.speed * 0.15) * (pl.dashT > 0 ? 2.4 : 1);
   let kx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
   let ky = (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0);
+  if (joy && Math.hypot(joy.x - joy.sx, joy.y - joy.sy) > 6) {
+    const jx = joy.x - joy.sx, jy = joy.y - joy.sy, jl = Math.hypot(jx, jy);
+    kx = jx / jl; ky = jy / jl;
+  }
   if (kx || ky) {
     const l = Math.hypot(kx, ky); pl.x += kx / l * spd * dt; pl.y += ky / l * spd * dt; pl.tx = null; pl.mouseMode = false;
     if (kx) pl.dir = kx > 0 ? 1 : -1;
@@ -494,6 +499,12 @@ function draw() {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Segoe UI",sans-serif'; ctx.textAlign = 'right';
     ctx.fillText(`WAVE ${wave} · Lv ${level} · ${score.toLocaleString()}점`, W - 14, 24);
   }
+  if (joy) {
+    const dx = joy.x - joy.sx, dy = joy.y - joy.sy, d = Math.hypot(dx, dy), maxR = 34;
+    const tx = d > maxR ? joy.sx + dx / d * maxR : joy.x, ty = d > maxR ? joy.sy + dy / d * maxR : joy.y;
+    ctx.strokeStyle = 'rgba(255,224,138,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(joy.sx, joy.sy, maxR, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,179,209,.65)'; ctx.beginPath(); ctx.arc(tx, ty, 14, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 function renderJobs() {
@@ -531,13 +542,23 @@ function resize() {
   cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
 }
+let joy = null;
 function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; }
-cv.addEventListener('pointermove', e => { if (state === 'play' && e.pointerType === 'mouse') { const p = pos(e); pl.mouseMode = true; pl.tx = p.x; pl.ty = p.y; } });
+cv.addEventListener('pointermove', e => {
+  if (state !== 'play') return;
+  const p = pos(e);
+  if (joy && joy.id === e.pointerId) { joy.x = p.x; joy.y = p.y; }
+  else if (e.pointerType === 'mouse') { pl.mouseMode = true; pl.tx = p.x; pl.ty = p.y; }
+});
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); if (state !== 'play') return;
   if (e.button === 2) { useSkill(); return; }
-  const p = pos(e); pl.mouseMode = e.pointerType === 'mouse'; pl.tx = p.x; pl.ty = p.y;
+  const p = pos(e);
+  if (e.pointerType === 'mouse') { pl.mouseMode = true; pl.tx = p.x; pl.ty = p.y; }
+  else { joy = { id: e.pointerId, sx: p.x, sy: p.y, x: p.x, y: p.y }; pl.tx = null; cv.setPointerCapture?.(e.pointerId); }
 });
+const endJoy = e => { if (joy && joy.id === e.pointerId) joy = null; };
+cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 $('skill-btn').addEventListener('click', e => { useSkill(); e.currentTarget.blur(); });
 $('rps-btn').addEventListener('click', e => { triggerRpsSlot(); e.currentTarget.blur(); });
