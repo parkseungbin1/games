@@ -21,7 +21,18 @@
     petOn: 'starlight-pet',
     charStyle: 'starlight-char-style',
     stages: 'starlight-stages',
+    village: 'starlight-village',
   };
+  const VILLAGE_BLDGS = [
+    { id: 'tent',       icon: '🏕️', name: '별빛 텐트',       baseCost: 150,   rate: 2,   max: 5, freeLv1: true,  desc: '별빛 친구들이 쉬어가는 포근한 아지트' },
+    { id: 'mochi',      icon: '🍡', name: '너구리 모찌 가게', baseCost: 300,   rate: 5,   max: 5, freeLv1: false, desc: '말랑 모찌 김이 모락모락 피어오르는 가게' },
+    { id: 'sakura',     icon: '🌸', name: '벚꽃 소원 나무',   baseCost: 600,   rate: 10,  max: 5, freeLv1: false, desc: '분홍 벚꽃잎이 흩날리는 소원 나무' },
+    { id: 'fountain',   icon: '⛲', name: '별빛 분수대',     baseCost: 1200,  rate: 18,  max: 5, freeLv1: false, desc: '반짝이는 별빛 물방울이 춤추는 광장' },
+    { id: 'ferris',     icon: '🎡', name: '파스텔 관람차',   baseCost: 2500,  rate: 32,  max: 5, freeLv1: false, desc: '밤하늘을 천천히 도는 꿈의 관람차' },
+    { id: 'cafe',       icon: '🧁', name: '컵케이크 카페',   baseCost: 5000,  rate: 55,  max: 5, freeLv1: false, desc: '달콤한 디저트 향기가 퍼지는 2층 카페' },
+    { id: 'observatory',icon: '🔭', name: '달빛 천문대',     baseCost: 10000, rate: 95,  max: 5, freeLv1: false, desc: '은하수를 관찰하는 돔 천문대' },
+    { id: 'castle',     icon: '🏰', name: '별빛 대왕 궁전',   baseCost: 30000, rate: 200, max: 5, freeLv1: false, desc: '별빛 마을의 최종 랜드마크 황금 궁전' },
+  ];
   const STAGE_GAMES = {
     'block-drop':        { name: '젤리 드롭',       unit: '점', base: 300,  step: 220,  pow: 1.35 },
     'brick-bounce':      { name: '튕겨 깨기',       unit: '점', base: 150,  step: 120,  pow: 1.30 },
@@ -688,6 +699,64 @@
         toast('🗺️', `Stage ${+b.dataset.st} 선택!`, `목표 ${stageTarget(gameId, +b.dataset.st).toLocaleString()}${g.unit} 달성 시 클리어!`);
       }));
       document.getElementById('arc-rps-close').addEventListener('click', () => modal.remove());
+    },
+    VILLAGE_BLDGS,
+    getVillage() {
+      const def = { bldgs: { tent: 1 }, lastAt: Date.now() };
+      const v = get(K.village, def);
+      if (!v || typeof v !== 'object') return def;
+      v.bldgs = v.bldgs || { tent: 1 };
+      if (!v.bldgs.tent) v.bldgs.tent = 1;
+      if (!v.lastAt || !Number.isFinite(v.lastAt)) v.lastAt = Date.now();
+      return v;
+    },
+    getVillageRate() {
+      const v = this.getVillage();
+      let perMin = 0;
+      for (const b of VILLAGE_BLDGS) {
+        const lv = v.bldgs[b.id] || 0;
+        if (lv > 0) perMin += b.rate * lv;
+      }
+      return perMin;
+    },
+    getVillagePending() {
+      const v = this.getVillage();
+      const mins = Math.min(24 * 60, Math.max(0, (Date.now() - v.lastAt) / 60000));
+      return Math.floor(mins * this.getVillageRate());
+    },
+    harvestVillage() {
+      const amt = this.getVillagePending();
+      if (amt <= 0) return 0;
+      const v = this.getVillage();
+      v.lastAt = Date.now();
+      set(K.village, v);
+      this.addCoins(amt);
+      this.cuteSfx('cheer');
+      toast('🏡', '별빛 마을 수확 완료!', `방치 수익 +${amt.toLocaleString()} 별빛 코인 획득!`);
+      return amt;
+    },
+    upgradeVillage(id) {
+      const b = VILLAGE_BLDGS.find(x => x.id === id);
+      if (!b) return false;
+      const v = this.getVillage();
+      const lv = v.bldgs[id] || 0;
+      if (lv >= b.max) return false;
+      const cost = Math.round(b.baseCost * Math.pow(1.85, lv) / 10) * 10;
+      if (this.getCoins() < cost) {
+        toast('💎', '코인이 부족해요', `${cost.toLocaleString()} 코인이 필요합니다!`);
+        return false;
+      }
+      // 업그레이드 전 누적분 먼저 지급
+      const pend = this.getVillagePending();
+      v.lastAt = Date.now();
+      if (pend > 0) this.addCoins(pend);
+      this.addCoins(-cost);
+      v.bldgs[id] = lv + 1;
+      set(K.village, v);
+      this.cuteSfx('cheer');
+      toast(b.icon, `${b.name} ${lv === 0 ? '건설 완료!' : 'Lv.' + (lv + 1) + ' 업그레이드!'}`, `마을 생산량: 분당 +${this.getVillageRate()} 코인`);
+      window.dispatchEvent(new CustomEvent('arcade:update'));
+      return true;
     },
     bgm: BGM,
   };
