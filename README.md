@@ -14,6 +14,9 @@
 | 친구 번지기 (젤리 친구 모으기 퍼즐) | [color-flood/](color-flood/) |
 | 별똥 사냥 (세로 슈팅) | [star-hunt/](star-hunt/) |
 | 별빛 모험단 (2.5D SD 액션 RPG) | [starlight-knights/](starlight-knights/) |
+| 성소 머지 디펜스 (머지 타워 디펜스) | [sanctuary-merge/](sanctuary-merge/) |
+| 별빛 친구 진화 2048 (슬라이드 합치기) | [starlight-2048/](starlight-2048/) |
+| 별빛 카페 디저트 머지 (힐링 디저트 합치기) | [cafe-merge/](cafe-merge/) |
 
 젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>성소 머지 디펜스 · 별빛 아케이드</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script src="../assets/arcade.js?v=3"></script>
+<style>
+:root{--bg:#151630;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffe08a;--pink:#ffb3d1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:19px;letter-spacing:2px;font-weight:800}
+h1 span{color:#8df0d4}
+a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
+a.home:hover,button.small:hover{color:var(--text)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 11px;min-width:68px;text-align:center}
+.label{font-size:10px;color:var(--muted)}
+.val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+button.summon{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#151630;border:0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+button.summon:disabled{opacity:.4;cursor:default}
+#wrap{position:relative}
+canvas{display:block;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 36px rgba(0,0,0,.45)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(11,13,30,.86);border-radius:12px;text-align:center;padding:16px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:22px;color:#fff}
+.overlay p{font-size:13px;color:var(--muted);line-height:1.65}
+button.main{background:linear-gradient(90deg,#8df0d4,#8cd3ff);color:#14152c;border:0;border-radius:9px;padding:9px 24px;font-size:15px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html">← 게임 목록</a>
+  <h1>SANCTUARY <span>MERGE</span></h1>
+  <button class="small" id="sound-btn">🔊 소리</button>
+</header>
+<div class="bar">
+  <div class="box"><div class="label">성소 체력</div><div class="val" id="hp">10</div></div>
+  <div class="box"><div class="label">웨이브</div><div class="val" id="wave">1</div></div>
+  <div class="box"><div class="label">마나</div><div class="val" id="mana">50</div></div>
+  <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
+  <button class="summon" id="summon-btn">🐣 수호자 소환 (20)</button>
+</div>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="overlay" id="overlay">
+    <h2 id="ov-title">성소 머지 디펜스</h2>
+    <p id="ov-text">
+      <b>수호자 소환</b>으로 오리·토끼·고양이 수호자를 부르세요!<br>
+      <b>같은 등급 수호자 2마리</b>를 드래그해 합치면 더 강한 수호자로 진화합니다.<br>
+      성소로 다가오는 해골·뱀파이어·말랑 괴물을 막아내세요!
+    </p>
+    <button class="main" id="ov-btn">성소 지키기 (Enter)</button>
+  </div>
+</div>
+<script>
+const W = 420, H = 560, COLS = 4, ROWS = 3, CELL = 76;
+const GX = (W - COLS * CELL) / 2, GY = H - ROWS * CELL - 42;
+const UNITS = [
+  { name: '아기 오리',   img: '../assets/char-duck.png',    col: '#ffe066', dmg: 1, rate: 0.9,  range: 260 },
+  { name: '달빛 토끼',   img: '../assets/char-bunny.png',   col: '#ffb3d1', dmg: 2, rate: 0.72, range: 290 },
+  { name: '별빛 강아지', img: '../assets/char-puppy.png',   col: '#ffd2a1', dmg: 4, rate: 0.62, range: 320 },
+  { name: '늑냥이',      img: '../assets/char-wolfcat.png', col: '#c5b3ff', dmg: 8, rate: 0.52, range: 360 },
+  { name: '우주 고양이', img: '../assets/star-kitty.png',   col: '#8df0d4', dmg: 16, rate: 0.42, range: 420 },
+];
+const IMGS = {};
+for (const u of UNITS) { const i = new Image(); i.src = u.img; IMGS[u.img] = i; }
+const E_IMGS = {};
+for (const [k, s] of [['skull','../assets/enemy-skull.png'],['vamp','../assets/enemy-vampire.png'],['mon','../assets/enemy-monster.png']]) {
+  const i = new Image(); i.src = s; E_IMGS[k] = i;
+}
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+let scale = 1, state = 'title', best = +(localStorage.getItem('sm-best') || 0);
+let grid = [], enemies = [], bullets = [], parts = [], rings = [];
+let hp = 10, mana = 50, cost = 20, wave = 1, waveT = 0, spawnT = 0, score = 0, drag = null;
+
+const Sound = {
+  on: localStorage.getItem('sm-sound') !== 'off', ctx: null,
+  tone(f, d, v = 0.05) {
+    if (!this.on) return;
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+};
+$('sound-btn').addEventListener('click', () => { Sound.on = !Sound.on; localStorage.setItem('sm-sound', Sound.on ? 'on' : 'off'); $('sound-btn').textContent = Sound.on ? '🔊 소리' : '🔇 소리'; });
+
+function reset() {
+  grid = Array(COLS * ROWS).fill(null);
+  enemies = []; bullets = []; parts = []; rings = [];
+  hp = 10; mana = 50; cost = 20; wave = 1; waveT = 0; spawnT = 0.8; score = 0; drag = null;
+  summonUnit(true); summonUnit(true);
+  updateHud();
+}
+function start() { reset(); state = 'play'; $('overlay').classList.add('hidden'); Sound.tone(523, 0.12); }
+
+function summonUnit(free = false) {
+  if (!free && mana < cost) return;
+  const empty = [];
+  for (let i = 0; i < grid.length; i++) if (!grid[i]) empty.push(i);
+  if (!empty.length) return;
+  if (!free) { mana -= cost; cost += 5; }
+  const idx = empty[Math.floor(Math.random() * empty.length)];
+  grid[idx] = { lv: 0, cd: 0, pop: 0.3 };
+  Sound.tone(660, 0.08); updateHud();
+}
+$('summon-btn').addEventListener('click', () => summonUnit(false));
+
+function updateHud() {
+  $('hp').textContent = hp;
+  $('wave').textContent = wave;
+  $('mana').textContent = mana;
+  $('score').textContent = score.toLocaleString();
+  $('summon-btn').textContent = `🐣 수호자 소환 (${cost})`;
+  $('summon-btn').disabled = state !== 'play' || mana < cost || grid.every(Boolean);
+}
+
+function update(dt) {
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  for (const r of rings) r.t -= dt; rings = rings.filter(r => r.t > 0);
+  if (state !== 'play') return;
+  waveT += dt;
+  if (waveT >= 18) { waveT = 0; wave++; mana += 25; updateHud(); }
+  spawnT -= dt;
+  if (spawnT <= 0) {
+    spawnT = Math.max(0.55, 1.8 - wave * 0.1);
+    const kind = Math.random() < 0.25 ? 'mon' : Math.random() < 0.45 ? 'vamp' : 'skull';
+    const ehp = (kind === 'mon' ? 5 : kind === 'vamp' ? 3 : 2) + Math.floor(wave * 1.4);
+    enemies.push({ kind, x: 40 + Math.random() * (W - 80), y: -20, hp: ehp, maxHp: ehp, spd: kind === 'vamp' ? 42 : 30 + wave * 1.5, flash: 0 });
+  }
+  for (let i = 0; i < grid.length; i++) {
+    const u = grid[i]; if (!u) continue;
+    u.pop = Math.max(0, u.pop - dt); u.cd -= dt;
+    if (u.cd <= 0 && enemies.length) {
+      const ux = GX + (i % COLS + 0.5) * CELL, uy = GY + (Math.floor(i / COLS) + 0.5) * CELL;
+      const U = UNITS[u.lv];
+      let target = null, bestY = -999;
+      for (const e of enemies) if (Math.hypot(e.x - ux, e.y - uy) <= U.range && e.y > bestY) { bestY = e.y; target = e; }
+      if (target) {
+        u.cd = U.rate;
+        const a = Math.atan2(target.y - uy, target.x - ux);
+        bullets.push({ x: ux, y: uy - 10, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, dmg: U.dmg, col: U.col });
+      }
+    }
+  }
+  for (const b of bullets) {
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < 0 || b.x > W || b.y < -20 || b.y > H) { b.dead = true; continue; }
+    for (const e of enemies) {
+      if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < 18) {
+        e.hp -= b.dmg; e.flash = 0.12; b.dead = true; Sound.tone(420, 0.03, 0.02);
+        if (e.hp <= 0) {
+          e.dead = true; score += 15 * wave; mana += 4;
+          for (let k = 0; k < 7; k++) { const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 90; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35, col: '#ffe08a' }); }
+          updateHud();
+        }
+        break;
+      }
+    }
+  }
+  bullets = bullets.filter(b => !b.dead);
+  for (const e of enemies) {
+    e.flash = Math.max(0, e.flash - dt); e.y += e.spd * dt;
+    if (e.y >= GY - 12) {
+      e.dead = true; hp--; Sound.tone(180, 0.2, 0.07); updateHud();
+      if (hp <= 0) { gameOver(); return; }
+    }
+  }
+  enemies = enemies.filter(e => !e.dead);
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#181a3c'); g.addColorStop(1, '#12132b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 성소 방어선
+  ctx.strokeStyle = 'rgba(141,240,212,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(16, GY - 12); ctx.lineTo(W - 16, GY - 12); ctx.stroke();
+  ctx.font = 'bold 11px "Malgun Gothic",sans-serif'; ctx.fillStyle = '#8df0d4'; ctx.textAlign = 'center';
+  ctx.fillText('✨ 성소 방어선 ✨', W / 2, GY - 18);
+
+  // 격자
+  for (let i = 0; i < grid.length; i++) {
+    const x = GX + (i % COLS) * CELL, y = GY + Math.floor(i / COLS) * CELL;
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    ctx.strokeStyle = 'rgba(255,179,209,.25)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x + 4, y + 4, CELL - 8, CELL - 8, 12); else ctx.rect(x + 4, y + 4, CELL - 8, CELL - 8);
+    ctx.fill(); ctx.stroke();
+    const u = grid[i];
+    if (u && (!drag || drag.from !== i)) drawUnit(u, x + CELL / 2, y + CELL / 2);
+  }
+  for (const e of enemies) {
+    const im = E_IMGS[e.kind];
+    ctx.save(); ctx.translate(e.x, e.y);
+    if (e.flash > 0) ctx.scale(1.18, 0.85);
+    if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, -18, -18, 36, 36);
+    else { ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(e.x - 14, e.y - 24, 28, 4);
+    ctx.fillStyle = '#8df0d4'; ctx.fillRect(e.x - 14, e.y - 24, 28 * Math.max(0, e.hp / e.maxHp), 4);
+  }
+  for (const b of bullets) { ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life * 2.5); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+  ctx.globalAlpha = 1;
+  for (const r of rings) { const k = 1 - r.t / 0.35; ctx.strokeStyle = r.col; ctx.globalAlpha = Math.max(0, 0.8 * (1 - k)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, 12 + k * 34, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if (drag && grid[drag.from]) drawUnit(grid[drag.from], drag.x, drag.y, 1.15);
+}
+
+function drawUnit(u, x, y, sc = 1) {
+  const U = UNITS[u.lv], im = IMGS[U.img], pop = u.pop > 0 ? 1 + Math.sin(u.pop * Math.PI / 0.3) * 0.2 : 1;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc * pop, sc * pop);
+  ctx.fillStyle = U.col; ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  if (im && im.complete && im.naturalWidth > 0) ctx.drawImage(im, -22, -22, 44, 44);
+  ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('★'.repeat(u.lv + 1), 0, 28);
+  ctx.restore();
+}
+
+function gameOver() {
+  state = 'over'; if (score > best) { best = score; localStorage.setItem('sm-best', best); }
+  if (window.Arcade) Arcade.recordGame('sanctuary-merge', '성소 머지 디펜스', score, '웨이브 ' + wave, Math.max(8, Math.floor(score / 40)));
+  $('ov-title').textContent = '성소가 무너졌어요!';
+  $('ov-text').innerHTML = `점수 <b>${score.toLocaleString()}</b> · 웨이브 <b>${wave}</b><br>최고 점수 ${best.toLocaleString()}`;
+  $('ov-btn').textContent = '다시 지키기 (Enter)';
+  $('overlay').classList.remove('hidden'); updateHud();
+}
+
+function resize() {
+  scale = Math.max(0.4, Math.min((innerWidth - 16) / W, (innerHeight - 135) / H, 1.2));
+  cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+  cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; }
+function cellAt(p) {
+  const c = Math.floor((p.x - GX) / CELL), r = Math.floor((p.y - GY) / CELL);
+  return (c >= 0 && c < COLS && r >= 0 && r < ROWS) ? r * COLS + c : -1;
+}
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  const p = pos(e), idx = cellAt(p);
+  if (idx >= 0 && grid[idx]) drag = { from: idx, x: p.x, y: p.y, id: e.pointerId };
+});
+cv.addEventListener('pointermove', e => { if (drag && drag.id === e.pointerId) { const p = pos(e); drag.x = p.x; drag.y = p.y; } });
+cv.addEventListener('pointerup', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const to = cellAt(pos(e)), from = drag.from; drag = null;
+  if (to < 0 || to === from) return;
+  if (!grid[to]) { grid[to] = grid[from]; grid[from] = null; }
+  else if (grid[to].lv === grid[from].lv && grid[to].lv < UNITS.length - 1) {
+    grid[to] = { lv: grid[to].lv + 1, cd: 0, pop: 0.35 }; grid[from] = null;
+    Sound.tone(880, 0.12);
+    rings.push({ x: GX + (to % COLS + 0.5) * CELL, y: GY + (Math.floor(to / COLS) + 0.5) * CELL, t: 0.35, col: UNITS[grid[to].lv].col });
+  }
+});
+$('ov-btn').addEventListener('click', start);
+addEventListener('keydown', e => { if (e.code === 'Enter' && state !== 'play') start(); });
+addEventListener('resize', resize);
+resize(); reset();
+let last = performance.now();
+(function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frame); })(last);
+</script>
+</body>
+</html>

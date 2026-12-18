@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>별빛 카페 디저트 머지 · 별빛 아케이드</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script src="../assets/arcade.js?v=3"></script>
+<style>
+:root{--bg:#151630;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffb3d1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.22) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:19px;letter-spacing:2px;font-weight:800}
+h1 span{color:#ffb3d1}
+a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
+.hud{display:flex;gap:8px;align-items:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 12px;min-width:74px;text-align:center}
+.label{font-size:10px;color:var(--muted)}
+.val{font-size:16px;font-weight:800}
+.orders{display:flex;gap:8px;width:min(380px,94vw)}
+.order{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;align-items:center;gap:8px}
+.order img{width:34px;height:34px;object-fit:contain}
+.order .want{font-size:24px;margin-left:auto}
+.order button{background:linear-gradient(90deg,#8df0d4,#ffe08a);color:#14152c;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.order button:disabled{opacity:.3;cursor:default}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:rgba(16,18,40,.9);border:2px solid var(--line);border-radius:14px;padding:10px;width:min(380px,94vw)}
+.slot{aspect-ratio:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,179,209,.2);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;cursor:pointer;position:relative;transition:transform .1s,border-color .1s}
+.slot.sel{border-color:#ffe08a;background:rgba(255,224,138,.18);transform:scale(1.06)}
+.slot span{font-size:9.5px;color:var(--muted);font-weight:700}
+button.bake{background:linear-gradient(90deg,#ffb3d1,#ffe08a);color:#14152c;border:0;border-radius:999px;padding:8px 22px;font-size:14px;font-weight:800;cursor:pointer}
+button.bake:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html">← 게임 목록</a>
+  <h1>CAFE <span>MERGE</span></h1>
+  <button class="small" id="new-btn">새로 열기</button>
+</header>
+<div class="hud">
+  <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
+  <div class="box"><div class="label">에너지</div><div class="val" id="energy">30</div></div>
+  <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
+</div>
+<div class="orders" id="orders"></div>
+<div id="tray"></div>
+<button class="bake" id="bake-btn">🌾 재료 꺼내기 (에너지 -1)</button>
+<div style="font-size:11.5px;color:var(--muted)">같은 디저트 2개를 차례로 눌러 합치세요! 손님 주문이 완성되면 서빙!</div>
+
+<script>
+const ITEMS = [
+  { icon: '🌾', name: '밀가루' },
+  { icon: '🧁', name: '컵케이크' },
+  { icon: '🍩', name: '도넛' },
+  { icon: '🍰', name: '딸기케이크' },
+  { icon: '🍨', name: '별빛파르페' },
+  { icon: '🎂', name: '마카롱타워' },
+];
+const GUESTS = [
+  '../assets/star-kitty.png', '../assets/char-bunny.png', '../assets/char-duck.png', '../assets/char-puppy.png'
+];
+const $ = id => document.getElementById(id);
+let tray = [], orders = [], score = 0, energy = 30, best = +(localStorage.getItem('cm-best') || 0), sel = -1;
+
+function newOrder() {
+  return {
+    guest: GUESTS[Math.floor(Math.random() * GUESTS.length)],
+    lv: 1 + Math.floor(Math.random() * 4), // 컵케이크~별빛파르페
+  };
+}
+function init() {
+  tray = Array(16).fill(-1);
+  orders = [newOrder(), newOrder()];
+  score = 0; energy = 30; sel = -1;
+  bake(true); bake(true); bake(true); bake(true);
+  render();
+}
+function bake(free = false) {
+  if (!free && energy <= 0) return;
+  const empty = [];
+  for (let i = 0; i < tray.length; i++) if (tray[i] < 0) empty.push(i);
+  if (!empty.length) return;
+  if (!free) energy--;
+  const idx = empty[Math.floor(Math.random() * empty.length)];
+  tray[idx] = Math.random() < 0.8 ? 0 : 1;
+  if (energy <= 0 && !canMergeOrServe()) finish();
+  render();
+}
+function canMergeOrServe() {
+  for (const o of orders) if (tray.includes(o.lv)) return true;
+  for (let i = 0; i < tray.length; i++) for (let j = i + 1; j < tray.length; j++) if (tray[i] >= 0 && tray[i] === tray[j] && tray[i] < ITEMS.length - 1) return true;
+  return false;
+}
+function clickSlot(i) {
+  if (tray[i] < 0) {
+    if (sel >= 0) { tray[i] = tray[sel]; tray[sel] = -1; sel = -1; render(); }
+    return;
+  }
+  if (sel < 0) { sel = i; render(); return; }
+  if (sel === i) { sel = -1; render(); return; }
+  if (tray[sel] === tray[i] && tray[i] < ITEMS.length - 1) {
+    tray[i]++; tray[sel] = -1; sel = -1;
+    score += (tray[i] + 1) * 15;
+    if (score > best) { best = score; localStorage.setItem('cm-best', best); }
+  } else {
+    sel = i;
+  }
+  render();
+}
+function serve(oi) {
+  const o = orders[oi], idx = tray.indexOf(o.lv);
+  if (idx < 0) return;
+  tray[idx] = -1; sel = -1;
+  const pts = (o.lv + 1) * 40;
+  score += pts; energy += 3 + o.lv;
+  if (score > best) { best = score; localStorage.setItem('cm-best', best); }
+  orders[oi] = newOrder();
+  render();
+}
+function finish() {
+  if (window.Arcade) Arcade.recordGame('cafe-merge', '별빛 카페 디저트 머지', score, '', Math.max(8, Math.floor(score / 40)));
+  setTimeout(() => { if (confirm(`오늘의 카페 영업 종료! 점수: ${score.toLocaleString()}\n다시 열까요?`)) init(); }, 200);
+}
+function render() {
+  $('score').textContent = score.toLocaleString();
+  $('energy').textContent = energy;
+  $('best').textContent = best.toLocaleString();
+  $('bake-btn').disabled = energy <= 0 || tray.every(x => x >= 0);
+
+  const ob = $('orders'); ob.innerHTML = '';
+  orders.forEach((o, i) => {
+    const has = tray.includes(o.lv), d = document.createElement('div');
+    d.className = 'order';
+    d.innerHTML = `<img src="${o.guest}" alt="손님"><span class="want">${ITEMS[o.lv].icon}</span><button ${has ? '' : 'disabled'}>서빙!</button>`;
+    d.querySelector('button').addEventListener('click', () => serve(i));
+    ob.appendChild(d);
+  });
+
+  const tb = $('tray'); tb.innerHTML = '';
+  tray.forEach((v, i) => {
+    const d = document.createElement('div');
+    d.className = 'slot' + (i === sel ? ' sel' : '');
+    if (v >= 0) d.innerHTML = `${ITEMS[v].icon}<span>${ITEMS[v].name}</span>`;
+    d.addEventListener('click', () => clickSlot(i));
+    tb.appendChild(d);
+  });
+}
+$('bake-btn').addEventListener('click', () => bake(false));
+$('new-btn').addEventListener('click', init);
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>별빛 친구 진화 2048 · 별빛 아케이드</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script src="../assets/arcade.js?v=3"></script>
+<style>
+:root{--bg:#151630;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffb3d1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:19px;letter-spacing:2px;font-weight:800}
+h1 span{color:#ffe08a}
+a.home,button.small{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:none;cursor:pointer;font-family:inherit}
+.hud{display:flex;gap:8px;align-items:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 14px;min-width:80px;text-align:center}
+.label{font-size:10px;color:var(--muted)}
+.val{font-size:16px;font-weight:800}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(16,18,40,.9);border:2px solid var(--line);border-radius:14px;padding:10px;width:min(360px,92vw);aspect-ratio:1;position:relative;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.cell{background:rgba(255,255,255,.05);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .12s}
+.cell.pop{animation:popTile .18s ease-out}
+@keyframes popTile{0%{transform:scale(.75)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.cell img{width:56%;height:56%;object-fit:contain}
+.cell .nm{font-size:10px;font-weight:800;margin-top:2px;color:#14152c}
+.cell .num{position:absolute;top:4px;right:6px;font-size:9px;font-weight:800;color:rgba(20,21,44,.65)}
+.chain{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:360px}
+.chain span{font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../index.html">← 게임 목록</a>
+  <h1>STARLIGHT <span>2048</span></h1>
+  <button class="small" id="new-btn">새 판 (R)</button>
+</header>
+<div class="hud">
+  <div class="box"><div class="label">점수</div><div class="val" id="score">0</div></div>
+  <div class="box"><div class="label">최고</div><div class="val" id="best">0</div></div>
+</div>
+<div id="board"></div>
+<div class="chain" id="chain"></div>
+<div style="font-size:12px;color:var(--muted)">방향키 · WASD · 스와이프로 같은 친구를 합쳐 진화시키세요!</div>
+
+<script>
+const TIERS = [
+  { v: 2,    name: '공룡',   bg: '#b8f2d8', img: '../assets/tail-dino.png' },
+  { v: 4,    name: '오리',   bg: '#ffe999', img: '../assets/char-duck.png' },
+  { v: 8,    name: '토끼',   bg: '#ffc9de', img: '../assets/char-bunny.png' },
+  { v: 16,   name: '강아지', bg: '#ffd9b3', img: '../assets/char-puppy.png' },
+  { v: 32,   name: '늑냥이', bg: '#d6c8ff', img: '../assets/char-wolfcat.png' },
+  { v: 64,   name: '우주냥', bg: '#a8f0ea', img: '../assets/star-kitty.png' },
+  { v: 128,  name: '요정',   bg: '#bae0ff', img: '../assets/cloud-fairy.png' },
+  { v: 256,  name: '젤리킹', bg: '#ff9ec4', img: '../assets/block-slime.png' },
+  { v: 512,  name: '기체',   bg: '#9be7ff', img: '../assets/star-fighter.png' },
+  { v: 1024, name: '초신성', bg: '#ffe08a', img: '../assets/star-kitty.png' },
+  { v: 2048, name: '별빛왕', bg: '#fff3b0', img: '../assets/cloud-fairy.png' },
+];
+const $ = id => document.getElementById(id);
+let g = [], score = 0, best = +(localStorage.getItem('s2048-best') || 0), over = false;
+$('chain').innerHTML = TIERS.slice(0, 8).map(t => `<span>${t.name}</span>`).join('→');
+
+function init() {
+  g = Array.from({ length: 4 }, () => Array(4).fill(0));
+  score = 0; over = false; spawn(); spawn(); render();
+}
+function spawn() {
+  const empty = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
+  if (!empty.length) return false;
+  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+  g[r][c] = Math.random() < 0.85 ? 0 : 1;
+  return true;
+}
+function slideRow(row) {
+  const nz = row.filter(x => x !== 0).map(x => x - 1);
+  let moved = false, merged = [];
+  for (let i = 0; i < nz.length; i++) {
+    if (i + 1 < nz.length && nz[i] === nz[i + 1] && nz[i] < TIERS.length - 1) {
+      const nl = nz[i] + 1;
+      merged.push(nl + 1); score += TIERS[nl].v * 2; i++;
+    } else merged.push(nz[i] + 1);
+  }
+  while (merged.length < 4) merged.push(0);
+  for (let i = 0; i < 4; i++) if (merged[i] !== row[i]) moved = true;
+  return { row: merged, moved };
+}
+function move(dir) {
+  if (over) return;
+  // g stores 0 = empty, 1..N = tierIndex+1
+  let changed = false;
+  const rot = m => m[0].map((_, c) => m.map(r => r[c]).reverse());
+  let m = g.map(r => r.slice());
+  const turns = dir === 'left' ? 0 : dir === 'down' ? 1 : dir === 'right' ? 2 : 3;
+  for (let t = 0; t < turns; t++) m = rot(m);
+  for (let r = 0; r < 4; r++) {
+    const res = slideRow(m[r]);
+    if (res.moved) changed = true;
+    m[r] = res.row;
+  }
+  for (let t = 0; t < (4 - turns) % 4; t++) m = rot(m);
+  if (!changed) return;
+  g = m;
+  // spawn using 1-based tier
+  const empty = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
+  if (empty.length) { const [r, c] = empty[Math.floor(Math.random() * empty.length)]; g[r][c] = Math.random() < 0.85 ? 1 : 2; }
+  if (score > best) { best = score; localStorage.setItem('s2048-best', best); }
+  render();
+  if (!canMove()) {
+    over = true;
+    if (window.Arcade) Arcade.recordGame('starlight-2048', '별빛 친구 진화 2048', score, '', Math.max(8, Math.floor(score / 60)));
+    setTimeout(() => { if (confirm(`더 이상 움직일 수 없어요! 점수: ${score.toLocaleString()}\n다시 하시겠습니까?`)) init(); }, 250);
+  }
+}
+function canMove() {
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    if (!g[r][c]) return true;
+    if (r < 3 && g[r][c] === g[r + 1][c]) return true;
+    if (c < 3 && g[r][c] === g[r][c + 1]) return true;
+  }
+  return false;
+}
+function render() {
+  $('score').textContent = score.toLocaleString();
+  $('best').textContent = best.toLocaleString();
+  const bd = $('board'); bd.innerHTML = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const v = g[r][c], d = document.createElement('div');
+    d.className = 'cell' + (v ? ' pop' : '');
+    if (v) {
+      const T = TIERS[v - 1];
+      d.style.background = T.bg;
+      d.innerHTML = `<span class="num">${T.v}</span><img src="${T.img}" alt="${T.name}"><span class="nm">${T.name}</span>`;
+    }
+    bd.appendChild(d);
+  }
+}
+// Fix initial spawn to 1-based
+function initFix() {
+  g = Array.from({ length: 4 }, () => Array(4).fill(0));
+  score = 0; over = false;
+  for (let k = 0; k < 2; k++) {
+    const empty = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g[r][c]) empty.push([r, c]);
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)]; g[r][c] = Math.random() < 0.85 ? 1 : 2;
+  }
+  render();
+}
+init = initFix;
+
+$('new-btn').addEventListener('click', init);
+const KM = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
+addEventListener('keydown', e => { if (KM[e.code]) { e.preventDefault(); move(KM[e.code]); } else if (e.code === 'KeyR') init(); });
+let t0 = null;
+$('board').addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY }; });
+$('board').addEventListener('pointerup', e => {
+  if (!t0) return;
+  const dx = e.clientX - t0.x, dy = e.clientY - t0.y; t0 = null;
+  if (Math.hypot(dx, dy) < 22) return;
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+});
+init();
+</script>
+</body>
+</html>
