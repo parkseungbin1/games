@@ -91,7 +91,7 @@ let scale = 1;
 let state = 'title'; // title | play | pause | clear | over
 let score = 0, best = +localStorage.getItem(BEST_KEY) || 0, stage = 1, lives = 3;
 let bricks = [], balls = [], drops = [], parts = [];
-let paddle = { x: W / 2, w: PW_BASE }, targetX = null;
+let paddle = { x: W / 2, w: PW_BASE }, targetX = null, mouseMode = false;
 let wideT = 0, slowT = 0, combo = 0, clearT = 0, keyDir = 0;
 
 /* ---------- 효과음 (Web Audio로 직접 합성) ---------- */
@@ -259,8 +259,11 @@ function update(dt) {
   // 막대
   const goalW = wideT > 0 ? PW_WIDE : PW_BASE;
   paddle.w += (goalW - paddle.w) * Math.min(1, dt * 10);
-  if (keyDir) { paddle.x += keyDir * 560 * dt; targetX = null; }
-  else if (targetX !== null) paddle.x += (targetX - paddle.x) * Math.min(1, dt * 25);
+  if (keyDir) { paddle.x += keyDir * 560 * dt; targetX = null; mouseMode = false; }
+  else if (targetX !== null) {
+    if (mouseMode) paddle.x = targetX;
+    else paddle.x += (targetX - paddle.x) * Math.min(1, dt * 38);
+  }
   paddle.x = Math.max(paddle.w / 2, Math.min(W - paddle.w / 2, paddle.x));
   // 공
   for (const b of balls) {
@@ -328,12 +331,23 @@ function draw() {
     ctx.fillStyle = '#0b0f18'; ctx.font = 'bold 11px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(P.text, d.x, d.y + 1);
   }
-  // 막대
+  // 막대 (에너지 범퍼)
   if (state !== 'title') {
-    const px = paddle.x - paddle.w / 2;
+    const px = paddle.x - paddle.w / 2, col = wideT > 0 ? '#5fd4a8' : '#7cc4ff', glow = wideT > 0 ? '#a8ffdb' : '#bfe3ff';
+    ctx.save();
+    ctx.shadowColor = col; ctx.shadowBlur = 10;
     rr(px, PADDLE_Y, paddle.w, PADDLE_H, 6);
-    ctx.fillStyle = wideT > 0 ? '#5fd4a8' : '#7cc4ff'; ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(px + 8, PADDLE_Y + 2, paddle.w - 16, 2);
+    ctx.fillStyle = '#1f2b44'; ctx.fill();
+    ctx.shadowBlur = 0;
+    rr(px + 2, PADDLE_Y + 2, paddle.w - 4, PADDLE_H - 4, 4);
+    ctx.fillStyle = col; ctx.fill();
+    // 양쪽 캡 & 중앙 코어
+    ctx.fillStyle = '#ff8fab';
+    rr(px, PADDLE_Y, 8, PADDLE_H, 4); ctx.fill();
+    rr(px + paddle.w - 8, PADDLE_Y, 8, PADDLE_H, 4); ctx.fill();
+    ctx.fillStyle = glow;
+    ctx.fillRect(px + 12, PADDLE_Y + 2.5, paddle.w - 24, 2.5);
+    ctx.restore();
   }
   // 공
   for (const b of balls) {
@@ -418,10 +432,11 @@ addEventListener('keyup', e => { held.delete(e.code); syncKeyDir(); });
 addEventListener('blur', () => { held.clear(); keyDir = 0; if (state === 'play') togglePause(); });
 
 function pointerX(e) { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / scale; }
-cv.addEventListener('pointermove', e => { if (state === 'play') targetX = pointerX(e); });
+cv.addEventListener('pointermove', e => { if (state === 'play') { mouseMode = e.pointerType === 'mouse'; targetX = pointerX(e); } });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (state !== 'play') return;
+  mouseMode = e.pointerType === 'mouse';
   targetX = pointerX(e);
   if (e.pointerType === 'mouse' || balls.some(b => b.stuck)) launch();
 });
