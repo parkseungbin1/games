@@ -44,6 +44,7 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
 @media (hover:hover){.help .mo{display:none}}
 @media (max-width:420px){.box{min-width:66px;padding:4px 6px}.seg button{padding:5px 9px}header{gap:6px}h1{font-size:17px;letter-spacing:1px}}
 </style>
+<script src="../assets/arcade.js"></script>
 </head>
 <body>
 <header>
@@ -165,7 +166,8 @@ const Sound = {
   deny() { this.tone(180, 0.06, { type: 'square', vol: 0.03 }); },
   squeak(i) { this.tone(1300 + (i % 4) * 140, 0.09, { type: 'sine', vol: 0.05, delay: i * CONFIG.anim.loseStepMs / 1000, slide: 500 }); }, // 삐익!
   bonk() { this.tone(220, 0.25, { type: 'triangle', vol: 0.09, slide: -120 }); },
-  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
+  win() {
+    if (window.Arcade) Arcade.recordGame("safe-zone", "햄찌 정원", Math.max(10, Math.round(300 - this.elapsed)), this.level, 15); [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
   bark() { this.tone(700, 0.08, { type: 'square', vol: 0.03, slide: -250 }); this.tone(760, 0.08, { type: 'square', vol: 0.03, delay: 0.16, slide: -250 }); },
 };
 function setSound(on, quiet) {

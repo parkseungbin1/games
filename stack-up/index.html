@@ -26,6 +26,7 @@ canvas.shake{animation:shake .35s}
 .overlay p b{color:var(--text)}
 button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:700;cursor:pointer}
 </style>
+<script src="../assets/arcade.js"></script>
 </head>
 <body>
 <header>
@@ -300,6 +301,7 @@ function togglePause() {
   else if (state === 'pause') { state = 'play'; hideOverlay(); Sound.pause(); }
 }
 function gameOver() {
+  if (window.Arcade) Arcade.recordGame("stack-up", "탑 쌓기", height(), height() + "층", Math.max(6, height()));
   state = 'over';
   const h = height(), isBest = h > best;
   if (isBest) { best = h; Store.set(CONFIG.keys.best, best); }

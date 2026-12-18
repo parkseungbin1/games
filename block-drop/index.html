@@ -78,6 +78,7 @@ button.pill:hover{border-color:var(--accent)}
   .overlay p{font-size:12px}.overlay h2{font-size:20px}.overlay img.mascot{width:56px;height:56px}
 }
 </style>
+<script src="../assets/arcade.js"></script>
 </head>
 <body>
 <header>
@@ -656,6 +657,7 @@ function togglePause() {
 }
 let lastResult = null;
 function gameOver() {
+  if (window.Arcade) Arcade.recordGame("block-drop", "드롭 블록", score, lines + "줄", Math.max(6, Math.floor(score / 60)));
   state = 'over'; cur = null;
   const isBest = score > Save.data.best[mode];
   if (isBest) Save.data.best[mode] = score;

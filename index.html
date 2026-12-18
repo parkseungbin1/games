@@ -49,7 +49,18 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
 .card h2{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .card p{font-size:13px;color:var(--muted);line-height:1.6}
 .tag{display:inline-block;font-size:11px;color:var(--sky);background:rgba(140,211,255,.08);border:1px solid rgba(140,211,255,.25);border-radius:999px;padding:3px 9px;margin-top:10px}
+.arcade-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.arcade-pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:border-color .12s}
+.arcade-pill:hover{border-color:var(--accent)}
+.arcade-pill.gold{background:linear-gradient(90deg,rgba(255,224,138,.2),rgba(255,179,209,.2));border-color:#ffe08a;color:#ffe08a}
+#dash-modal{position:fixed;inset:0;z-index:9990;background:rgba(10,12,28,.82);display:none;align-items:center;justify-content:center;padding:16px}
+#dash-modal.open{display:flex}
+#dash-box{background:#181b3b;border:1px solid #484f91;border-radius:18px;padding:20px;max-width:460px;width:100%;max-height:82vh;overflow-y:auto;color:var(--text)}
+#dash-box h3{font-size:18px;margin-bottom:10px;color:#ffe08a}
+.ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:12px}
+.ach-item.off{opacity:.42}
 </style>
+<script src="assets/arcade.js"></script>
 </head>
 <body>
 <main>
@@ -65,6 +76,13 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
       <img src="assets/char-duck.png" alt="아기 오리">
       <img src="assets/char-puppy.png" alt="별빛 강아지">
     </div>
+  </div>
+
+  <div class="arcade-bar">
+    <div class="arcade-pill gold" id="coin-pill">💎 별빛 코인 0</div>
+    <button class="arcade-pill" id="ach-btn">🏆 도전과제 &amp; 랭킹</button>
+    <button class="arcade-pill" id="rps-btn">✌️ 가위바위보 슬롯</button>
+    <button class="arcade-pill" id="bgm-btn">🎵 BGM 꺼짐</button>
   </div>
 
   <div class="grid">
@@ -158,5 +176,44 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
     </a>
   </div>
 </main>
+<div id="dash-modal">
+  <div id="dash-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">🏆 도전과제 &amp; TOP 5 랭킹</h3>
+      <button class="arcade-pill" onclick="document.getElementById('dash-modal').classList.remove('open')">닫기</button>
+    </div>
+    <div id="dash-body"></div>
+  </div>
+</div>
+<script>
+function syncArcadeUI() {
+  if (!window.Arcade) return;
+  document.getElementById('coin-pill').textContent = '💎 별빛 코인 ' + Arcade.getCoins().toLocaleString();
+  const achs = Arcade.getAchievements();
+  document.getElementById('ach-btn').textContent = `🏆 도전과제 (${Object.keys(achs).length}/${Object.keys(Arcade.ACHS).length}) & 랭킹`;
+  document.getElementById('bgm-btn').textContent = Arcade.bgm.on ? '🎵 BGM 켜짐' : '🔇 BGM 꺼짐';
+}
+document.getElementById('bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
+document.getElementById('rps-btn').addEventListener('click', () => Arcade.openRpsSlot({ onClose: syncArcadeUI }));
+document.getElementById('ach-btn').addEventListener('click', () => {
+  const owned = Arcade.getAchievements(), ranks = Arcade.getRankings();
+  let html = '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#ffb3d1">도전과제 (스팀 연동 대비)</div>';
+  for (const [id, A] of Object.entries(Arcade.ACHS)) {
+    const ok = !!owned[id];
+    html += `<div class="ach-item ${ok ? '' : 'off'}"><span style="font-size:20px">${A.icon}</span><div><div><b>${A.name}</b> ${ok ? '✓' : ''}</div><div style="color:#b2badb">${A.desc} (+${A.reward} 코인)</div></div></div>`;
+  }
+  html += '<div style="font-size:13px;font-weight:700;margin:12px 0 6px;color:#8cd3ff">게임별 최고 점수 TOP 5</div>';
+  const names = { 'starlight-knights': '별빛 기사단', 'star-hunt': '별똥 사냥', 'planet-merge': '행성 합치기', 'stack-up': '탑 쌓기', 'tail-run': '꼬리 잇기', 'brick-bounce': '튕겨 깨기', 'cloud-run': '구름 달리기', 'block-drop': '드롭 블록', 'color-flood': '우주친구 모으기', 'safe-zone': '햄찌 정원' };
+  const entries = Object.entries(ranks);
+  if (!entries.length) html += '<div style="font-size:12px;color:#b2badb">아직 기록이 없어요. 게임을 한 판 플레이해 보세요!</div>';
+  for (const [gid, list] of entries) {
+    html += `<div style="margin-bottom:8px;font-size:12px"><b>${names[gid] || gid}</b>: ` + list.map((r, i) => `${i + 1}위 ${r.score.toLocaleString()}점${r.meta ? '(' + r.meta + ')' : ''}`).join(' · ') + '</div>';
+  }
+  document.getElementById('dash-body').innerHTML = html;
+  document.getElementById('dash-modal').classList.add('open');
+});
+window.addEventListener('arcade:update', syncArcadeUI);
+syncArcadeUI();
+</script>
 </body>
 </html>

@@ -51,6 +51,7 @@ button.skill{background:linear-gradient(90deg,#ffb3d1,#ffe08a);color:#151630;bor
 button.skill:disabled{opacity:.38;cursor:default;background:var(--panel);color:var(--muted);border:1px solid var(--line)}
 button.skill:not(:disabled):active{transform:scale(.95)}
 </style>
+<script src="../assets/arcade.js"></script>
 </head>
 <body>
 <header>
@@ -128,7 +129,8 @@ const Sound = {
   },
   undo() { this.tone(500, 0.1, { type: 'sine', vol: 0.06, slide: -200 }); },
   deny() { this.tone(180, 0.06, { type: 'square', vol: 0.03 }); },
-  win() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
+  win() {
+    if (window.Arcade) Arcade.recordGame("color-flood", "우주친구 모으기", Math.max(10, (this.limit - this.moves + 1) * 50), TerritoryChar.id, 12); [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.16, { vol: 0.08, delay: i * 0.08 })); },
   fail() { [392, 330, 262].forEach((f, i) => this.tone(f, 0.22, { vol: 0.08, delay: i * 0.15 })); },
 };
 function setSound(on, quiet) {

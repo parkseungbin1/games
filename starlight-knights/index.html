@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>별빛 기사단 · 별빛 아케이드</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
+<script src="../assets/arcade.js"></script>
 <style>
 :root{--bg:#14152c;--panel:rgba(28,30,60,.88);--line:#3a3e70;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffe08a;--pink:#ffb3d1}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -50,6 +51,7 @@ button.main{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;bord
 </header>
 <div class="hud-bar">
   <button class="skill-btn" id="skill-btn" disabled>✨ 스킬 (0)</button>
+  <button class="skill-btn" id="rps-btn" disabled>✌️ 럭키 슬롯 (0)</button>
   <span>이동: <b>WASD / 방향키 / 마우스</b> · 스킬: <b>Space / 우클릭</b> · <b>P</b> 일시정지</span>
 </div>
 <div id="wrap">
@@ -136,7 +138,7 @@ const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math
 
 function reset() {
   const J = curJob();
-  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, dashT: 0, auraT: 0 };
+  pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, rpsCharges: 1, dashT: 0, auraT: 0 };
   up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0]));
   enemies = []; bullets = []; eBullets = []; gems = []; parts = []; rings = []; bubbles = []; healZones = [];
   score = 0; kills = 0; wave = 1; waveT = 0; spawnT = 0.6; xp = 0; xpNeed = 8; level = 1; time = 0; shakeT = 0;
@@ -155,10 +157,32 @@ function burst(x, y, color, n = 10) {
   }
 }
 function updateSkillBtn() {
-  const b = $('skill-btn'), J = curJob();
+  const b = $('skill-btn'), rb = $('rps-btn'), J = curJob();
   if (!b || !pl) return;
   b.textContent = `✨ ${J.skill} (${pl.skillCharges})`;
   b.disabled = state !== 'play' || pl.skillCharges <= 0;
+  if (rb) { rb.textContent = `✌️ 럭키 슬롯 (${pl.rpsCharges})`; rb.disabled = state !== 'play' || pl.rpsCharges <= 0; }
+}
+function triggerRpsSlot() {
+  if (state !== 'play' || pl.rpsCharges <= 0) return;
+  pl.rpsCharges--; updateSkillBtn();
+  state = 'pause';
+  Arcade.openRpsSlot({
+    items: [
+      { id: 'heal',  label: '💗 체력 풀회복!' },
+      { id: 'skill', label: '✨ 스킬 +2 충전!' },
+      { id: 'power', label: '💥 공격력 +1 업!' },
+      { id: 'nova',  label: '🌟 전체 적 대폭발!' },
+    ],
+    onWin(item) {
+      if (item.id === 'heal') pl.hp = pl.maxHp;
+      else if (item.id === 'skill') pl.skillCharges += 2;
+      else if (item.id === 'power') up.power++;
+      else if (item.id === 'nova') { for (const e of enemies) damageEnemy(e, 99); enemies = enemies.filter(e => !e.dead); }
+      updateSkillBtn();
+    },
+    onClose() { if (state === 'pause') state = 'play'; updateSkillBtn(); },
+  });
 }
 
 function spawnEnemy(type, x, y) {
@@ -259,7 +283,7 @@ function update(dt) {
   shakeT = Math.max(0, shakeT - dt);
   if (state !== 'play') return;
   time += dt; waveT += dt;
-  if (waveT >= 22) { waveT = 0; wave++; addBubble(W / 2, 95, `WAVE ${wave}!`, '#ffe08a'); if (wave % 3 === 0) spawnEnemy('boss'); }
+  if (waveT >= 22) { waveT = 0; wave++; pl.rpsCharges++; updateSkillBtn(); addBubble(W / 2, 95, `WAVE ${wave}! ✌️슬롯 +1`, '#ffe08a'); if (wave % 3 === 0) spawnEnemy('boss'); }
 
   const J = curJob(), spd = J.spd * (1 + up.speed * 0.15) * (pl.dashT > 0 ? 2.4 : 1);
   let kx = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
@@ -497,6 +521,7 @@ function togglePause() {
 function gameOver() {
   state = 'over'; keys.clear();
   const isBest = score > best; if (isBest) { best = score; Store.set('sk-best', best); }
+  if (window.Arcade) Arcade.recordGame('starlight-knights', '별빛 기사단', score, curJob().name, Math.max(8, Math.floor(score / 30)));
   showOverlay('모험 종료!', `점수 <b>${score.toLocaleString()}</b> · 웨이브 <b>${wave}</b> · 처치 <b>${kills}</b><br>` + (isBest ? '🎉 최고 기록!' : `최고 기록 ${best.toLocaleString()}`), '다시 출발 (Enter)');
 }
 
@@ -515,6 +540,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 $('skill-btn').addEventListener('click', e => { useSkill(); e.currentTarget.blur(); });
+$('rps-btn').addEventListener('click', e => { triggerRpsSlot(); e.currentTarget.blur(); });
 $('ov-btn').addEventListener('click', e => { e.stopPropagation(); if (state === 'pause') togglePause(); else start(); });
 $('sound-btn').addEventListener('click', e => { setSound(!Sound.on); e.currentTarget.blur(); });
 
