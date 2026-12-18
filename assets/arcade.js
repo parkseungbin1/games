@@ -29,7 +29,7 @@
     rps_win:     { icon: '✌️', name: '가위바위보 고수', desc: '럭키 가위바위보 슬롯에서 승리',     reward: 40 },
     rich_500:    { icon: '💰', name: '별빛 부자',       desc: '누적 별빛 코인 500개 달성',         reward: 50 },
     all_games:   { icon: '🎮', name: '아케이드 탐험가', desc: '5개 이상 서로 다른 게임 플레이',    reward: 120 },
-    sk_boss:     { icon: '⚔️', name: '기사단 영웅',     desc: '별빛 기사단에서 점수 500점 달성',   reward: 80 },
+    sk_boss:     { icon: '⚔️', name: '모험단 영웅',     desc: '별빛 모험단에서 점수 500점 달성',   reward: 80 },
     sh_ace:      { icon: '🚀', name: '우주 에이스',     desc: '별똥 사냥에서 점수 1,000점 달성',   reward: 80 },
     pm_sun:      { icon: '☀️', name: '태양의 주인',     desc: '행성 합치기에서 1,500점 달성',      reward: 80 },
     su_tower:    { icon: '🎂', name: '하늘까지 쌓기',   desc: '탑 쌓기에서 20층 달성',             reward: 60 },

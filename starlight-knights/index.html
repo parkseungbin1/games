@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>별빛 기사단 · 별빛 아케이드</title>
+<title>별빛 모험단 · 별빛 아케이드</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <script src="../assets/arcade.js?v=2"></script>
 <style>
@@ -24,8 +24,8 @@ canvas{display:block;border-radius:12px;border:1px solid var(--line);box-shadow:
 .overlay p{font-size:13px;color:var(--muted);line-height:1.65;max-width:440px}
 .overlay p b{color:var(--text)}
 button.main{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;border:0;border-radius:9px;padding:9px 26px;font-size:15px;font-weight:800;cursor:pointer}
-.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;width:100%;max-width:360px}
-.jobs button{display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;font-family:inherit;transition:border-color .12s,background .12s}
+.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%;max-width:390px}
+.jobs button{display:flex;align-items:center;gap:7px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer;text-align:left;font-family:inherit;transition:border-color .12s,background .12s}
 .jobs button:hover{border-color:var(--accent)}
 .jobs button.on{border-color:var(--accent);background:rgba(255,224,138,.16)}
 .jobs .jic{font-size:20px;line-height:1}
@@ -46,7 +46,7 @@ button.main{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;bord
 <body>
 <header>
   <a class="home" href="../index.html">← 게임 목록</a>
-  <h1>STARLIGHT <span>KNIGHTS</span></h1>
+  <h1>STARLIGHT <span>CREW</span></h1>
   <button class="small" id="sound-btn">🔊 소리</button>
 </header>
 <div class="hud-bar">
@@ -57,7 +57,7 @@ button.main{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;bord
 <div id="wrap">
   <canvas id="cv"></canvas>
   <div class="overlay" id="overlay">
-    <h2 id="ov-title">별빛 기사단</h2>
+    <h2 id="ov-title">별빛 모험단</h2>
     <p id="ov-text">
       2.5D 별빛 광장에서 몰려오는 <b>말랑 슬라임</b>과 <b>눈사람</b>을 물리치세요!<br>
       적과 싸우며 <b>스킬 게이지</b>를 모으면 <b>Space</b>로 직업별 필살기를 씁니다.<br>
@@ -73,10 +73,11 @@ button.main{background:linear-gradient(90deg,#ffe08a,#ffb3d1);color:#14152c;bord
 const W = 640, H = 480;
 const ARENA = { x0: 46, y0: 66, x1: W - 46, y1: H - 36 };
 const JOBS = [
-  { id: 'knight', icon: '⚔️', name: '견습 기사',   desc: '부채꼴 검기 · 회오리 베기', hp: 6, spd: 175, fireMs: 420, hat: '#ffd86b', body: '#6cb8ff', cape: '#ff7096', skill: '회오리 베기' },
-  { id: 'mage',   icon: '🪄', name: '별빛 마법사', desc: '유도 별탄 · 메테오 스톰',   hp: 4, spd: 168, fireMs: 440, hat: '#9b8cff', body: '#c5b3ff', cape: '#ffe08a', skill: '메테오 스톰' },
-  { id: 'bard',   icon: '🎵', name: '음유시인',   desc: '음표 파동 · 노란 힐 마법진', hp: 5, spd: 172, fireMs: 400, hat: '#ff8fab', body: '#fff0f6', cape: '#8df0d4', skill: '치유 마법진' },
-  { id: 'monk',   icon: '🥋', name: '질풍 무도가', desc: '연속 표창 · 분신 대시',     hp: 5, spd: 210, fireMs: 280, hat: '#ff9b6a', body: '#f5f2ff', cape: '#7ee0e8', skill: '분신 대시' },
+  { id: 'knight', icon: '⚔️', name: '견습 기사',   desc: '대검 검기 베기 · 회오리 베기', hp: 6, spd: 175, fireMs: 420, hat: '#ffd86b', body: '#6cb8ff', cape: '#ff7096', skill: '회오리 베기' },
+  { id: 'archer', icon: '🏹', name: '별빛 궁수',   desc: '관통 깃털 화살 · 멀티 애로우', hp: 5, spd: 185, fireMs: 360, hat: '#8df0d4', body: '#5fd4a8', cape: '#ffe08a', skill: '멀티 애로우' },
+  { id: 'mage',   icon: '🪄', name: '별빛 마법사', desc: '유도 별탄 폭발 · 메테오 스톰', hp: 4, spd: 168, fireMs: 440, hat: '#9b8cff', body: '#c5b3ff', cape: '#ffe08a', skill: '메테오 스톰' },
+  { id: 'bard',   icon: '🎵', name: '음유시인',   desc: '광역 음파 + ♪음표 · 힐 마법진', hp: 5, spd: 172, fireMs: 420, hat: '#ff8fab', body: '#fff0f6', cape: '#8df0d4', skill: '치유 마법진' },
+  { id: 'monk',   icon: '🥋', name: '질풍 무도가', desc: '근접 펀치 + 표창 · 분신 대시', hp: 5, spd: 210, fireMs: 280, hat: '#ff9b6a', body: '#f5f2ff', cape: '#7ee0e8', skill: '분신 대시' },
 ];
 const UPGRADES = {
   power: { icon: '💥', name: '공격력 업',   desc: '기본 공격 피해 +1' },
@@ -130,7 +131,7 @@ function setSound(on, quiet) {
 }
 
 let state = 'title'; // title | play | choose | pause | over
-let pl, enemies = [], bullets = [], eBullets = [], gems = [], parts = [], rings = [], bubbles = [], healZones = [];
+let pl, enemies = [], bullets = [], eBullets = [], gems = [], parts = [], rings = [], slashes = [], bubbles = [], healZones = [];
 let up = {}, score = 0, kills = 0, wave = 1, waveT = 0, spawnT = 0, xp = 0, xpNeed = 8, level = 1, time = 0;
 let choices = [], shakeT = 0, nextId = 1;
 const keys = new Set();
@@ -141,11 +142,11 @@ function reset() {
   const rpsStart = 1 + (window.Arcade && Arcade.isSupporter() ? 1 : 0);
   pl = { x: W / 2, y: H / 2 + 20, vx: 0, vy: 0, dir: 1, hp: J.hp, maxHp: J.hp, inv: 0, fireT: 0, atkT: 0, tx: null, ty: null, mouseMode: false, walk: 0, skillPts: 0, skillCharges: 1, rpsCharges: rpsStart, dashT: 0, auraT: 0 };
   up = Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0]));
-  enemies = []; bullets = []; eBullets = []; gems = []; parts = []; rings = []; bubbles = []; healZones = [];
+  enemies = []; bullets = []; eBullets = []; gems = []; parts = []; rings = []; slashes = []; bubbles = []; healZones = [];
   score = 0; kills = 0; wave = 1; waveT = 0; spawnT = 0.6; xp = 0; xpNeed = 8; level = 1; time = 0; shakeT = 0;
   updateSkillBtn();
 }
-function start() { reset(); state = 'play'; hideOverlay(); Sound.start(); addBubble(pl.x, pl.y - 34, '별빛 기사단 출발!', '#ffe08a'); }
+function start() { reset(); state = 'play'; hideOverlay(); Sound.start(); addBubble(pl.x, pl.y - 34, '별빛 모험단 출발!', '#ffe08a'); }
 
 function addBubble(x, y, text, color = '#fff') {
   if (bubbles.length > 18) bubbles.shift();
@@ -210,6 +211,13 @@ function useSkill() {
     for (const e of enemies) {
       const d = Math.hypot(e.x - pl.x, e.y - pl.y);
       if (d < rad + e.r) { damageEnemy(e, dmg * 2); const a = Math.atan2(e.y - pl.y, e.x - pl.x); e.x += Math.cos(a) * 42; e.y += Math.sin(a) * 42; }
+    }
+  } else if (J.id === 'archer') {
+    addBubble(pl.x, pl.y - 36, '멀티 애로우! 🏹', '#8df0d4');
+    const baseA = enemies.length ? Math.atan2(enemies[0].y - pl.y, enemies[0].x - pl.x) : (pl.dir > 0 ? 0 : Math.PI);
+    for (let i = -3; i <= 3; i++) {
+      const a = baseA + i * 0.14;
+      bullets.push({ x: pl.x, y: pl.y - 6, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, dmg: dmg + 1, color: '#ffe08a', kind: 'arrow', pierce: 2, hits: [] });
     }
   } else if (J.id === 'mage') {
     addBubble(pl.x, pl.y - 36, '메테오 스톰! ☄️', '#c5b3ff');
@@ -280,6 +288,7 @@ function update(dt) {
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; }
   parts = parts.filter(p => p.life > 0);
   for (const r of rings) r.t -= dt; rings = rings.filter(r => r.t > 0);
+  for (const s of slashes) s.t -= dt; slashes = slashes.filter(s => s.t > 0);
   for (const b of bubbles) { b.y -= 16 * dt; b.t -= dt; } bubbles = bubbles.filter(b => b.t > 0);
   shakeT = Math.max(0, shakeT - dt);
   if (state !== 'play') return;
@@ -316,20 +325,40 @@ function update(dt) {
   }
   healZones = healZones.filter(z => z.t > 0);
 
-  // 자동 공격 (가장 가까운 적 방향)
+  // 자동 공격 (직업별 무기/투사체/광역 완전 차별화)
   pl.fireT -= dt;
   if (pl.fireT <= 0 && enemies.length) {
     const rate = J.fireMs * Math.pow(0.84, up.rapid) * (pl.auraT > 0 ? 0.72 : 1);
-    pl.fireT = rate / 1000; pl.atkT = 0.16;
+    pl.fireT = rate / 1000; pl.atkT = 0.18;
     let near = enemies[0], bestD = Infinity;
     for (const e of enemies) { const d = (e.x - pl.x) ** 2 + (e.y - pl.y) ** 2; if (d < bestD) { bestD = d; near = e; } }
     const ang = Math.atan2(near.y - pl.y, near.x - pl.x), dmg = 1 + up.power, area = 1 + up.area * 0.22;
+    pl.dir = Math.cos(ang) >= 0 ? 1 : -1;
     if (J.id === 'knight') {
-      rings.push({ x: pl.x + Math.cos(ang) * 26, y: pl.y + Math.sin(ang) * 26, r: 8, maxR: 48 * area, t: 0.22, color: '#ffe08a' });
-      for (const e of enemies) if (Math.hypot(e.x - (pl.x + Math.cos(ang) * 24), e.y - (pl.y + Math.sin(ang) * 24)) < 50 * area + e.r) damageEnemy(e, dmg + 1);
+      slashes.push({ x: pl.x, y: pl.y - 4, ang, r: 54 * area, t: 0.2, maxT: 0.2, color: '#ffe08a' });
+      for (const e of enemies) {
+        if (Math.hypot(e.x - (pl.x + Math.cos(ang) * 24), e.y - (pl.y + Math.sin(ang) * 24)) < 54 * area + e.r) {
+          damageEnemy(e, dmg + 1); e.x += Math.cos(ang) * 14; e.y += Math.sin(ang) * 14;
+        }
+      }
+    } else if (J.id === 'archer') {
+      bullets.push({ x: pl.x, y: pl.y - 6, vx: Math.cos(ang) * 420, vy: Math.sin(ang) * 420, dmg, color: '#8df0d4', kind: 'arrow', pierce: 1, hits: [] });
+    } else if (J.id === 'mage') {
+      bullets.push({ x: pl.x, y: pl.y - 8, vx: Math.cos(ang) * 320, vy: Math.sin(ang) * 320, dmg, color: '#c5b3ff', kind: 'star', homing: true, splash: 42 * area, pierce: 0, hits: [] });
+    } else if (J.id === 'bard') {
+      // 음유시인: 캐릭터 주변 광역 음파 링 + 사방 음표(♪) 발사!
+      const sonR = 88 * area;
+      rings.push({ x: pl.x, y: pl.y, r: 16, maxR: sonR, t: 0.35, color: '#8df0d4' });
+      for (const e of enemies) if (Math.hypot(e.x - pl.x, e.y - pl.y) < sonR + e.r) damageEnemy(e, dmg);
+      for (let k = -1; k <= 1; k++) {
+        const a = ang + k * 0.35;
+        bullets.push({ x: pl.x, y: pl.y - 6, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, dmg, color: '#ffb3d1', kind: 'note', pierce: 0, hits: [] });
+      }
     } else {
-      const col = J.id === 'mage' ? '#c5b3ff' : J.id === 'bard' ? '#8df0d4' : '#7ee0e8';
-      bullets.push({ x: pl.x, y: pl.y - 8, vx: Math.cos(ang) * 340, vy: Math.sin(ang) * 340, dmg, color: col, homing: J.id === 'mage', note: J.id === 'bard' });
+      // 무도가: 근접 펀치 + 회전 표창
+      slashes.push({ x: pl.x, y: pl.y - 4, ang, r: 36 * area, t: 0.14, maxT: 0.14, color: '#ff9b6a' });
+      for (const e of enemies) if (Math.hypot(e.x - (pl.x + Math.cos(ang) * 18), e.y - (pl.y + Math.sin(ang) * 18)) < 36 * area + e.r) damageEnemy(e, dmg);
+      bullets.push({ x: pl.x, y: pl.y - 6, vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, dmg, color: '#7ee0e8', kind: 'shuriken', pierce: 0, hits: [] });
     }
   }
 
@@ -361,7 +390,15 @@ function update(dt) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.x < 0 || b.x > W || b.y < 0 || b.y > H) { b.dead = true; continue; }
     for (const e of enemies) {
-      if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < e.r + 7) { damageEnemy(e, b.dmg); b.dead = true; break; }
+      if (!e.dead && !b.hits.includes(e.id) && Math.hypot(e.x - b.x, e.y - b.y) < e.r + 8) {
+        damageEnemy(e, b.dmg); b.hits.push(e.id);
+        if (b.splash) {
+          rings.push({ x: b.x, y: b.y, r: 6, maxR: b.splash, t: 0.25, color: b.color });
+          for (const oe of enemies) if (oe !== e && !oe.dead && Math.hypot(oe.x - b.x, oe.y - b.y) < b.splash) damageEnemy(oe, Math.max(1, Math.floor(b.dmg * 0.6)));
+        }
+        if ((b.pierce || 0) <= 0) { b.dead = true; break; }
+        b.pierce--;
+      }
     }
   }
   bullets = bullets.filter(b => !b.dead);
@@ -426,7 +463,38 @@ function drawSDHero() {
   // 모자/투구
   ctx.fillStyle = J.hat;
   if (J.id === 'mage') { ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(0, -30); ctx.lineTo(12, -16); ctx.closePath(); ctx.fill(); }
+  else if (J.id === 'archer') { ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(-4, -24); ctx.lineTo(11, -14); ctx.closePath(); ctx.fill(); }
   else { ctx.beginPath(); ctx.arc(0, -14, 11, Math.PI, 0); ctx.fill(); }
+  // 손에 든 직업별 무기! (공격 시 모션)
+  const atk = pl.atkT > 0 ? Math.sin(pl.atkT * Math.PI / 0.18) : 0;
+  ctx.save();
+  ctx.translate(pl.dir * 10, 2);
+  ctx.scale(pl.dir, 1);
+  if (J.id === 'knight') {
+    ctx.rotate(-0.4 + atk * 1.4);
+    ctx.fillStyle = '#dfe8ff'; ctx.fillRect(-2, -18, 4, 18);
+    ctx.fillStyle = '#ffe08a'; ctx.fillRect(-5, -2, 10, 3);
+    ctx.fillStyle = '#7cc4ff'; ctx.beginPath(); ctx.arc(-16, 2, 5.5, 0, Math.PI * 2); ctx.fill();
+  } else if (J.id === 'archer') {
+    ctx.rotate(-atk * 0.25);
+    ctx.strokeStyle = '#d99b52'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 10, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(1, -9); ctx.lineTo(1 - atk * 5, 0); ctx.lineTo(1, 9); ctx.stroke();
+  } else if (J.id === 'mage') {
+    ctx.rotate(0.2 - atk * 0.5);
+    ctx.fillStyle = '#a06cd5'; ctx.fillRect(-1.5, -16, 3, 20);
+    ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(0, -17, 4 + atk * 1.5, 0, Math.PI * 2); ctx.fill();
+  } else if (J.id === 'bard') {
+    ctx.rotate(-0.2 + atk * 0.3);
+    ctx.fillStyle = '#ffb36b'; ctx.beginPath(); ctx.ellipse(2, 2, 6, 4.5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8c5a32'; ctx.fillRect(5, -8, 2.5, 10);
+  } else {
+    ctx.fillStyle = '#ff5c7a';
+    ctx.beginPath(); ctx.arc(2 + atk * 6, 0, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-18, 2, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
   ctx.restore();
   // [별빛] 길드 태그
   ctx.font = 'bold 10px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#8df0d4';
@@ -473,7 +541,35 @@ function draw() {
   for (const g of gems) { ctx.fillStyle = g.big ? '#ffe08a' : '#7ee0e8'; ctx.beginPath(); ctx.arc(g.x, g.y, g.big ? 6 : 3.5, 0, Math.PI * 2); ctx.fill(); }
   for (const e of enemies) drawMonster(e);
   if (state !== 'title') drawSDHero();
-  for (const b of bullets) { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  for (const s of slashes) {
+    const k = s.t / s.maxT;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.ang);
+    ctx.strokeStyle = s.color; ctx.globalAlpha = k; ctx.lineWidth = 6 * k + 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, s.r, -0.95, 0.95); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  for (const b of bullets) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    if (b.kind === 'arrow') {
+      ctx.rotate(Math.atan2(b.vy, b.vx));
+      ctx.fillStyle = '#ffe08a'; ctx.fillRect(-9, -1.2, 16, 2.4);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(4, -3.5); ctx.lineTo(4, 3.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8df0d4'; ctx.fillRect(-10, -2.5, 4, 5);
+    } else if (b.kind === 'note') {
+      ctx.fillStyle = b.color; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('♪', 0, 0);
+    } else if (b.kind === 'shuriken') {
+      ctx.rotate(time * 18); ctx.fillStyle = b.color;
+      ctx.fillRect(-6, -1.5, 12, 3); ctx.fillRect(-1.5, -6, 3, 12);
+    } else {
+      ctx.rotate(time * 8); ctx.fillStyle = b.color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const rr = i % 2 ? 3 : 7, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
   for (const b of eBullets) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
   for (const r of rings) {
     const k = 1 - r.t / 0.45; ctx.strokeStyle = r.color; ctx.globalAlpha = Math.max(0, 0.75 * (1 - k)); ctx.lineWidth = 3;
@@ -532,7 +628,7 @@ function togglePause() {
 function gameOver() {
   state = 'over'; keys.clear();
   const isBest = score > best; if (isBest) { best = score; Store.set('sk-best', best); }
-  if (window.Arcade) Arcade.recordGame('starlight-knights', '별빛 기사단', score, curJob().name, Math.max(8, Math.floor(score / 30)));
+  if (window.Arcade) Arcade.recordGame('starlight-knights', '별빛 모험단', score, curJob().name, Math.max(8, Math.floor(score / 30)));
   showOverlay('모험 종료!', `점수 <b>${score.toLocaleString()}</b> · 웨이브 <b>${wave}</b> · 처치 <b>${kills}</b><br>` + (isBest ? '🎉 최고 기록!' : `최고 기록 ${best.toLocaleString()}`), '다시 출발 (Enter)');
 }
 
