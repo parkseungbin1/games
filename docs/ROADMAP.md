@@ -27,17 +27,18 @@
   - `cafe-merge`: 연속 서빙 해피 콤보 피버(최대 3배) + 마카롱타워 특별 주문
   - `planet-merge`: 통 흔들기(2회) + 합체/위험 3단 표정 변화
 
+- [x] **Batch 3 (퍼즐 5종 고도화)**:
+  - `block-drop`: 2줄 이상 동시 클리어 시 무지개 젤리 대폭발
+  - `stack-up`: 5연속 완벽 무지개 피버 층 + 파스텔 풍선 배경
+  - `color-flood`: 구출한 우주친구 본진 응원 애니메이션
+  - `tail-run`: 별 먹을 시 5초 무적·점수 2배 무지개 피버
+  - `safe-zone`: 1판 1회 🐶 강아지 안전 칸 힌트
+
 ---
 
 ## ⏳ 다음 진행할 작업
-
-### Batch 3 — 퍼즐 5종 고도화 & 글로벌 다국어 마무리
-5. **🧩 드롭 블록** (`block-drop/index.html`): 2줄 이상 젤리 폭발 + 무지개 폭탄 블록
-6. **🎂 탑 쌓기** (`stack-up/index.html`): 5연속 완벽 무지개 피버 층 + 파스텔 풍선 배경
-7. **🌈 우주친구 모으기** (`color-flood/index.html`): 구출한 친구들 본진 주변 응원 애니메이션
-8. **🦖 꼬리 잇기** (`tail-run/index.html`): 5초 무적·2배 **무지개 피버 열매**
-9. **🚩 햄찌 정원** (`safe-zone/index.html`): 1판 1회 **별빛 강아지 안전 칸 힌트**
-10. **전 13개 게임 내부 5개국어 번역 동기화** & **스토어 패키징(Capacitor / Electron)**
+- **스토어 패키징**: Android (`Capacitor` + AdMob + RevenueCat) & Steam (`Electron` + `steamworks.js`)
+- **온라인 랭킹 & 제안함**: Cloudflare Workers + D1 / Web3Forms 연동
 
 ---
 

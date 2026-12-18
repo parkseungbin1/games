@@ -407,6 +407,10 @@ function lock(dropped) {
     jumpers.push({ x: x * CELL, y: y * CELL, vx: (Math.random() - 0.5) * 160, vy: -260 - Math.random() * 220, t: c.t, g: c.g, rot: 0, vr: (Math.random() - 0.5) * 6 });
     for (let k = 0; k < 2; k++) sparks.push({ x: (x + 0.5) * CELL, y: (y + 0.5) * CELL, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.8) * 260, life: 0.6, c: c.g ? CONFIG.golden.color : J[c.t].color });
   }
+  if (n >= 2) {
+    for (let k = 0; k < n * 10; k++) sparks.push({ x: Math.random() * COLS * CELL, y: rows[0] * CELL, vx: (Math.random() - 0.5) * 320, vy: -140 - Math.random() * 220, life: 0.85, c: ['#ff8fab','#ffe08a','#8df0d4','#8cd3ff'][k % 4] });
+    score += n * 30;
+  }
   clearing = { rows, t: 0 };
   const praise = CONFIG.praise[Math.min(4, n + (combo >= 3 ? 1 : 0))];
   showPop(praise, `+${pts}` + (combo > 1 ? ` · 콤보 ×${combo}` : '') + (golden ? ' · 황금 ×2' : ''));

@@ -57,6 +57,7 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
   <div class="seg" id="levels"></div>
   <div class="seg" id="modes"></div>
   <button class="tool" id="flag-btn">🪧 팻말 모드</button>
+  <button class="tool" id="hint-btn">🐶 강아지 힌트 (1)</button>
   <button class="tool" id="new-btn">새 판 (N)</button>
 </div>
 
@@ -828,6 +829,17 @@ const endPress = (e, cancel) => {
 cv.addEventListener('pointerup', e => endPress(e, false));
 cv.addEventListener('pointercancel', e => endPress(e, true));
 
+$('new-btn')?.addEventListener?.('click', () => { hintLeft = 1; if ($('hint-btn')) $('hint-btn').textContent = '🐶 강아지 힌트 (1)'; });
+let hintLeft = 1;
+$('hint-btn').addEventListener('click', () => {
+  if (Game.state !== 'play' || hintLeft <= 0) return;
+  const b = Game.board, safe = [];
+  for (let i = 0; i < b.n; i++) if (b.st[i] === HIDDEN && !b.mine[i]) safe.push(i);
+  if (!safe.length) return;
+  hintLeft--; $('hint-btn').textContent = `🐶 강아지 힌트 (${hintLeft})`;
+  const pick = safe[Math.floor(Math.random() * safe.length)];
+  Game.primary(pick);
+});
 addEventListener('keydown', e => {
   const c = e.code, b = Game.board;
   if (c === 'KeyN') return Game.newGame();

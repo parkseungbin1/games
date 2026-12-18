@@ -399,6 +399,12 @@ const Render = {
       ctx.fillText('🐥', sx, sy + 1);
       ctx.restore();
     }
+    // 구출한 우주친구들이 본진 옆에서 응원!
+    const gotCnt = Game.strays.filter(s => s.got).length;
+    for (let k = 0; k < gotCnt; k++) {
+      ctx.font = `${Math.max(10, C * 0.45)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText('🐥', C * (1.2 + k * 0.55), C * 0.7 + Math.sin(now / 180 + k) * 2.5);
+    }
     // 본진 (0, 0)에 선택한 귀여운 캐릭터 배치! (많이 점령할 때 퐁 뛰어오름)
     const hImg = TerritoryChar.img();
     if (hImg && hImg.complete && hImg.naturalWidth > 0) {

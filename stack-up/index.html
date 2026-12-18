@@ -243,6 +243,13 @@ function draw() {
     for (const s of stars) { ctx.globalAlpha = sk.stars * (0.4 + 0.4 * Math.sin(t * 2 + s.tw)); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.s, s.s); }
     ctx.globalAlpha = 1;
   }
+  // 하늘에 떠다니는 파스텔 풍선
+  const bt = performance.now() / 1000;
+  for (let i = 0; i < 3; i++) {
+    const bx = (i * 115 + bt * (10 + i * 3)) % (W + 40) - 20, by = 110 + i * 65 + Math.sin(bt * 1.5 + i) * 10;
+    ctx.fillStyle = ['rgba(255,179,209,.35)','rgba(141,240,212,.35)','rgba(255,224,138,.35)'][i];
+    ctx.beginPath(); ctx.ellipse(bx, by, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.save(); ctx.translate(0, -camY);
   // 땅 (파스텔 민트 잔디 + 사쿠라 언덕)
   const gy = H - CONFIG.groundH;
@@ -259,7 +266,7 @@ function draw() {
     if (y < topVisible || y > bottomVisible) continue;
     block(L.x, y, L.w, CONFIG.layerH, L.n === 0 ? '#9aa5c7' : layerColor(L.n), L.n > 0 && L.n % 3 === 0 ? (L.perfect ? 2 : 1) : 0);
   }
-  if (cur && state !== 'over') block(cur.x, layerY(cur.n), cur.w, CONFIG.layerH, layerColor(cur.n), streak > 0 ? 2 : 1);
+  if (cur && state !== 'over') block(cur.x, layerY(cur.n), cur.w, CONFIG.layerH, streak >= 5 ? `hsl(${(performance.now() / 10) % 360},85%,75%)` : layerColor(cur.n), streak > 0 ? 2 : 1);
   for (const c of chunks) {
     ctx.save(); ctx.translate(c.x + c.w / 2, c.y + CONFIG.layerH / 2); ctx.rotate(c.rot);
     block(-c.w / 2, -CONFIG.layerH / 2, c.w, CONFIG.layerH, c.color); ctx.restore();
