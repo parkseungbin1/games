@@ -83,6 +83,7 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
     <button class="arcade-pill" id="shop-btn">☕ 개발자 후원 상점</button>
     <button class="arcade-pill" id="ach-btn">🏆 도전과제 &amp; 랭킹</button>
     <button class="arcade-pill" id="rps-btn">✌️ 가위바위보 슬롯</button>
+    <button class="arcade-pill" id="idea-btn">💌 아이디어 제안</button>
     <button class="arcade-pill" id="bgm-btn">🎵 BGM 꺼짐</button>
     <button class="arcade-pill" id="lang-btn">🌐 한국어</button>
   </div>
@@ -187,24 +188,45 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
     <div id="dash-body"></div>
   </div>
 </div>
+<div id="idea-modal" style="position:fixed;inset:0;z-index:9995;background:rgba(10,12,28,.82);display:none;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#181b3b;border:1px solid #ffb3d1;border-radius:18px;padding:20px;max-width:420px;width:100%;color:var(--text)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0;color:#ffe08a;font-size:17px">💌 함께 만드는 별빛 아케이드</h3>
+      <button class="arcade-pill" onclick="document.getElementById('idea-modal').style.display='none'">닫기</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5">원하는 캐릭터, 새 미니게임, 재미있는 규칙 아이디어를 보내주세요!</p>
+    <select id="idea-cat" style="width:100%;background:#111430;color:#fff;border:1px solid #3c4278;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-family:inherit;font-size:13px">
+      <option value="새 캐릭터/몬스터">🐣 새 캐릭터·몬스터 제안</option>
+      <option value="새 미니게임">🎮 새 미니게임 아이디어</option>
+      <option value="스킬/밸런스">✨ 스킬·게임성 개선</option>
+      <option value="응원 메시지">💌 개발자 응원 한마디</option>
+    </select>
+    <textarea id="idea-txt" rows="4" placeholder="예: 우주 강아지가 뼈다귀 부메랑을 던졌으면 좋겠어요!" style="width:100%;background:#111430;color:#fff;border:1px solid #3c4278;border-radius:8px;padding:9px 10px;margin-bottom:10px;font-family:inherit;font-size:13px;resize:vertical"></textarea>
+    <div style="display:flex;gap:8px">
+      <button id="idea-mail" class="arcade-pill gold" style="flex:1;justify-content:center">📧 메일로 보내기</button>
+      <button id="idea-copy" class="arcade-pill" style="flex:1;justify-content:center">📋 내용 복사</button>
+    </div>
+  </div>
+</div>
 <script>
+const IDEA_EMAIL = ''; // 공개 저장소 보안상 비워둠 — 원하시는 개발자 공용 메일 주소를 넣으면 바로 수신됩니다
 const I18N = {
   ko: {
     h1: '별빛 아케이드',
     sub: '우주 고양이와 별빛 친구들이 모여 사는 작은 별빛 마을! 마음에 드는 모험을 골라 바로 떠나보세요.',
-    shop: '☕ 개발자 후원 상점', rps: '✌️ 가위바위보 슬롯', lang: '🌐 한국어',
+    shop: '☕ 개발자 후원 상점', rps: '✌️ 가위바위보 슬롯', idea: '💌 아이디어 제안', lang: '🌐 한국어',
     titles: ['🧩 드롭 블록','🏓 튕겨 깨기','🪐 행성 합치기','🦖 꼬리 잇기','🚩 햄찌 정원','🎂 탑 쌓기','☁️ 구름 달리기','🌈 우주친구 모으기','🚀 별똥 사냥','⚔️ 별빛 기사단']
   },
   en: {
     h1: 'STARLIGHT ARCADE',
     sub: 'Cozy indie mini-games with cute cosmic friends! Pick a card and jump right in.',
-    shop: '☕ Dev Support Shop', rps: '✌️ RPS Lucky Slot', lang: '🌐 English',
+    shop: '☕ Dev Support Shop', rps: '✌️ RPS Lucky Slot', idea: '💌 Suggest Idea', lang: '🌐 English',
     titles: ['🧩 Drop Block','🏓 Bounce Break','🪐 Planet Merge','🦖 Tail Run','🚩 Hamster Garden','🎂 Stack Up','☁️ Cloud Run','🌈 Space Friends','🚀 Star Hunt','⚔️ Starlight Knights']
   },
   ja: {
     h1: 'スターライト・アーケード',
     sub: '宇宙ネコとかわいい仲間たちのミニゲーム広場！好きなカードを選んで遊ぼう。',
-    shop: '☕ 開発者応援ショップ', rps: '✌️ じゃんけんスロット', lang: '🌐 日本語',
+    shop: '☕ 開発者応援ショップ', rps: '✌️ じゃんけんスロット', idea: '💌 アイデア提案', lang: '🌐 日本語',
     titles: ['🧩 ドロップブロック','🏓 バウンスブレイク','🪐 プラネットマージ','🦖 テイルラン','🚩 ハムスターの庭','🎂 スタックアップ','☁️ クラウドラン','🌈 宇宙フレンズ集め','🚀 スターハント','⚔️ スターライト騎士団']
   }
 };
@@ -218,6 +240,7 @@ function syncArcadeUI() {
   document.querySelector('.sub').textContent = T.sub;
   document.getElementById('shop-btn').textContent = T.shop;
   document.getElementById('rps-btn').textContent = `${T.rps} (${Arcade.getRpsLeft()}/${Arcade.getMaxRpsDaily()})`;
+  document.getElementById('idea-btn').textContent = T.idea;
   document.getElementById('lang-btn').textContent = T.lang;
   document.querySelectorAll('.card h2').forEach((el, i) => { if (T.titles[i]) el.textContent = T.titles[i]; });
   document.getElementById('ach-btn').textContent = `🏆 (${Object.keys(achs).length}/${Object.keys(Arcade.ACHS).length})`;
@@ -230,6 +253,19 @@ document.getElementById('lang-btn').addEventListener('click', () => {
   Arcade.setLang(next);
 });
 document.getElementById('rps-btn').addEventListener('click', () => Arcade.openRpsSlot({ onClose: syncArcadeUI }));
+document.getElementById('idea-btn').addEventListener('click', () => { document.getElementById('idea-modal').style.display = 'flex'; });
+document.getElementById('idea-mail').addEventListener('click', () => {
+  const cat = document.getElementById('idea-cat').value, body = document.getElementById('idea-txt').value.trim();
+  if (!body) { alert('아이디어 내용을 입력해 주세요!'); return; }
+  const sub = encodeURIComponent(`[별빛 아케이드 제안] ${cat}`);
+  const txt = encodeURIComponent(`분류: ${cat}\n\n내용:\n${body}`);
+  window.location.href = `mailto:${IDEA_EMAIL}?subject=${sub}&body=${txt}`;
+});
+document.getElementById('idea-copy').addEventListener('click', () => {
+  const cat = document.getElementById('idea-cat').value, body = document.getElementById('idea-txt').value.trim();
+  if (!body) { alert('아이디어 내용을 입력해 주세요!'); return; }
+  navigator.clipboard?.writeText(`[별빛 아케이드 제안 - ${cat}]\n${body}`).then(() => alert('클립보드에 복사되었어요!'));
+});
 document.getElementById('ach-btn').addEventListener('click', () => {
   const owned = Arcade.getAchievements(), ranks = Arcade.getRankings();
   let html = '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#ffb3d1">도전과제 (스팀 연동 대비)</div>';
