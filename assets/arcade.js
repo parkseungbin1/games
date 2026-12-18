@@ -15,11 +15,11 @@
     progAch: 'starlight-prog-ach',
   };
   const PROG_ACHS = [
-    { id: 'plays',   icon: '🎮', name: '꾸준한 플레이어',   unit: '판',   tiers: [1, 10, 50, 100, 500],          rewards: [30, 80, 200, 500, 1500] },
-    { id: 'coins',   icon: '💰', name: '누적 별빛 코인',     unit: '코인', tiers: [500, 2000, 10000, 50000, 100000], rewards: [50, 150, 400, 1000, 3000] },
-    { id: 'rpsWins', icon: '✌️', name: '가위바위보 마스터',  unit: '승',   tiers: [1, 10, 30, 100, 300],          rewards: [40, 120, 300, 800, 2000] },
-    { id: 'highMult',icon: '💎', name: '행운의 잭팟(7배+)',  unit: '회',   tiers: [1, 10, 50, 100, 300],          rewards: [60, 180, 500, 1200, 3000] },
-    { id: 'totalSc', icon: '🏆', name: '누적 아케이드 점수', unit: '점',   tiers: [1000, 10000, 50000, 100000, 500000], rewards: [50, 150, 450, 1000, 3000] },
+    { id: 'plays',   icon: '🎮', name: '꾸준한 플레이어',   unit: '판',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [50, 250, 1200, 6000, 30000] },
+    { id: 'coins',   icon: '💰', name: '누적 별빛 코인',     unit: '코인', tiers: [5000, 50000, 500000, 5000000, 50000000], rewards: [200, 1000, 5000, 25000, 100000] },
+    { id: 'rpsWins', icon: '✌️', name: '가위바위보 마스터',  unit: '승',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [80, 400, 2000, 10000, 50000] },
+    { id: 'highMult',icon: '💎', name: '행운의 잭팟(7배+)',  unit: '회',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [120, 600, 3000, 15000, 75000] },
+    { id: 'totalSc', icon: '🏆', name: '누적 아케이드 점수', unit: '점',   tiers: [10000, 100000, 1000000, 10000000, 100000000], rewards: [150, 750, 3500, 18000, 90000] },
   ];
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const SUPPORTER_TIERS = [
