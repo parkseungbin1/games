@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>색 번지기</title>
 <style>
-:root{--bg:#0f1420;--panel:#171e2e;--line:#253049;--text:#e6ebf5;--muted:#8a95ad;--accent:#7cc4ff}
+:root{--bg:#151630;--panel:rgba(28,30,60,.86);--line:#343a6a;--text:#f4f3ff;--muted:#b2b0d4;--accent:#ffb3d1}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(circle at 50% 0%,#1a2236 0%,var(--bg) 60%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;overflow:hidden}
+body{background:radial-gradient(circle at 20% 15%,rgba(255,179,209,.2) 0%,transparent 45%),radial-gradient(circle at 80% 20%,rgba(140,211,255,.2) 0%,transparent 45%),linear-gradient(180deg,#1a1b3d 0%,#101229 100%);color:var(--text);font-family:"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;user-select:none;-webkit-user-select:none;overflow:hidden}
 header{display:flex;align-items:center;gap:12px}
 h1{font-size:20px;letter-spacing:3px;font-weight:700}
 h1 span{background:linear-gradient(90deg,#ff8fab,#ffc75f,#5fd4a8,#6cb8ff,#9b8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -40,6 +40,10 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
 @media (hover:none){.colors button span{display:none}}
 @media (max-width:420px){.colors{gap:7px}.colors button{width:42px;height:42px}}
 .help{font-size:11px;color:var(--muted);text-align:center}
+.char-bar{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.char-bar button{display:flex;align-items:center;gap:4px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.char-bar button.on{border-color:var(--accent);background:rgba(255,179,209,.18);color:#fff}
+.char-bar img{width:16px;height:16px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -52,6 +56,7 @@ button.main{background:var(--accent);color:#0b0f18;border:0;border-radius:8px;pa
   <div class="seg" id="sizes"></div>
   <div class="seg" id="modes"></div>
 </div>
+<div class="char-bar" id="char-bar"></div>
 <div class="bar">
   <div class="box"><div class="label">남은 횟수</div><div class="val" id="moves">0</div></div>
   <div class="box"><div class="label">차지한 칸</div><div class="val" id="owned">0%</div></div>
@@ -251,11 +256,21 @@ const Render = {
       const x = (i % n) * C, y = ((i / n) | 0) * C, t = now - Game.changeAt[i];
       const col = t >= 0 ? Game.grid[i] : Game.oldColor[i];
       ctx.fillStyle = P[col]; ctx.fillRect(x, y, C, C);
-      if (t >= 0 && t < 160) { ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - t / 160)})`; ctx.fillRect(x, y, C, C); } // 번질 때 반짝
-      if (!Game.owned[i]) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + C - 3, C, 3); }
+      if (Game.owned[i] && t >= 0) {
+        // 점령한 땅: 반짝이는 하이라이트 + 귀여운 작은 별/꽃 점
+        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + 1, y + 1, C - 2, Math.max(2, C * 0.22));
+        if (C >= 16 && i > 0 && ((i * 7 + ((i / n) | 0) * 3) % 5 === 0)) {
+          ctx.fillStyle = 'rgba(255,255,255,.55)';
+          ctx.beginPath(); ctx.arc(x + C * 0.5, y + C * 0.55, Math.max(1.5, C * 0.09), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (!Game.owned[i]) {
+        ctx.fillStyle = 'rgba(12,14,32,.22)'; ctx.fillRect(x, y, C, C);
+        ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x, y + C - 3, C, 3);
+      }
+      if (t >= 0 && t < 160) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - t / 160)})`; ctx.fillRect(x, y, C, C); } // 번질 때 반짝
     }
     // 내 영역 테두리
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = 2.5; ctx.beginPath();
     for (let i = 0; i < n * n; i++) {
       if (!Game.owned[i] || now < Game.changeAt[i]) continue;
       const x = (i % n) * C, y = ((i / n) | 0) * C, cx = i % n, cy = (i / n) | 0;
@@ -266,8 +281,17 @@ const Render = {
       if (!own(cx + 1, cy)) { ctx.moveTo(x + C - 1, y); ctx.lineTo(x + C - 1, y + C); }
     }
     ctx.stroke();
-    // 시작점 표시
-    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(C / 2, C / 2, Math.max(2, C * 0.12), 0, Math.PI * 2); ctx.fill();
+    // 본진 (0, 0)에 선택한 귀여운 캐릭터 배치!
+    const hImg = TerritoryChar.img();
+    if (hImg && hImg.complete && hImg.naturalWidth > 0) {
+      const sz = Math.max(22, C * 1.15);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4;
+      ctx.drawImage(hImg, 2, 2, sz, sz);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(C / 2, C / 2, Math.max(2, C * 0.14), 0, Math.PI * 2); ctx.fill();
+    }
   },
 };
 
@@ -333,7 +357,37 @@ $('ov-btn').addEventListener('click', () => { if (Game.state === 'play') UI.hide
 $('sound-btn').addEventListener('click', e => { setSound(!Sound.on); e.currentTarget.blur(); });
 let resizeT = 0; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => Render.resize(), 100); });
 
+const TerritoryChar = {
+  list: [
+    { id: 'kitty',   name: '우주 고양이', img: '../assets/star-kitty.png' },
+    { id: 'bunny',   name: '달빛 토끼',   img: '../assets/char-bunny.png' },
+    { id: 'duck',    name: '아기 오리',   img: '../assets/char-duck.png' },
+    { id: 'puppy',   name: '별빛 강아지', img: '../assets/char-puppy.png' },
+    { id: 'wolfcat', name: '늑냥이',      img: '../assets/char-wolfcat.png' },
+    { id: 'dino',    name: '아기 공룡',   img: '../assets/tail-dino.png' },
+  ],
+  id: Store.get('colorflood-char', 'bunny'),
+  imgs: {},
+  init() {
+    if (!this.list.some(c => c.id === this.id)) this.id = 'bunny';
+    for (const c of this.list) { const im = new Image(); im.onload = () => { Game.dirty = true; }; im.src = c.img; this.imgs[c.id] = im; }
+    this.build();
+  },
+  img() { return this.imgs[this.id]; },
+  build() {
+    const box = $('char-bar'); if (!box) return; box.innerHTML = '';
+    this.list.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = c.id === this.id ? 'on' : '';
+      b.innerHTML = `<img src="${c.img}" alt="${c.name}"><span>${c.name}</span>`;
+      b.addEventListener('click', () => { this.id = c.id; Store.set('colorflood-char', this.id); this.build(); Game.dirty = true; });
+      box.appendChild(b);
+    });
+  },
+};
+
 setSound(Sound.on, true);
+TerritoryChar.init();
 UI.build(); Game.newGame();
 let needFinal = false;
 function frame() {

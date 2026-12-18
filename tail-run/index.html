@@ -228,7 +228,14 @@ function lerpPos(i, a) {
 }
 function bodyColor(i, n) {
   const t = n > 1 ? i / (n - 1) : 0;
-  const a = [95, 212, 168], b = [108, 184, 255];
+  const pal = {
+    dino:    [[95, 212, 168],  [140, 232, 130]],
+    bunny:   [[255, 179, 209], [255, 224, 238]],
+    duck:    [[255, 218, 92],  [255, 170, 88]],
+    puppy:   [[247, 204, 152], [209, 146, 92]],
+    wolfcat: [[194, 182, 245], [134, 198, 255]],
+  }[charId] || [[95, 212, 168], [108, 184, 255]];
+  const [a, b] = pal;
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
 }
 function draw() {
@@ -256,12 +263,43 @@ function draw() {
     const a = state === 'play' ? Math.min(1, tAcc / tickMs) : 1;
     const pts = snake.map((_, i) => lerpPos(i, a));
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let i = pts.length - 1; i > 0; i--) {
-      const p = pts[i], q = pts[i - 1];
-      if (Math.abs(p.x - q.x) > 1.5 || Math.abs(p.y - q.y) > 1.5) continue;
-      ctx.strokeStyle = state === 'dead' ? '#5a6478' : bodyColor(i, pts.length);
-      ctx.lineWidth = C * (0.72 - 0.22 * (i / pts.length));
-      ctx.beginPath(); ctx.moveTo((p.x + 0.5) * C, (p.y + 0.5) * C); ctx.lineTo((q.x + 0.5) * C, (q.y + 0.5) * C); ctx.stroke();
+    if (charId === 'bunny') {
+      // 달빛 토끼: 몽실몽실 핑크 구슬 마디 + 하얀 솜사탕 꼬리
+      for (let i = pts.length - 1; i >= 1; i--) {
+        const px = (pts[i].x + 0.5) * C, py = (pts[i].y + 0.5) * C;
+        const r = C * (i === pts.length - 1 ? 0.34 : 0.42 - 0.1 * (i / pts.length));
+        ctx.fillStyle = state === 'dead' ? '#5a6478' : (i === pts.length - 1 ? '#ffffff' : bodyColor(i, pts.length));
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        if (state !== 'dead' && i % 2 === 1 && i < pts.length - 1) {
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(px - r * 0.25, py - r * 0.25, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else {
+      for (let i = pts.length - 1; i > 0; i--) {
+        const p = pts[i], q = pts[i - 1];
+        if (Math.abs(p.x - q.x) > 1.5 || Math.abs(p.y - q.y) > 1.5) continue;
+        ctx.strokeStyle = state === 'dead' ? '#5a6478' : bodyColor(i, pts.length);
+        ctx.lineWidth = C * (0.74 - 0.24 * (i / pts.length));
+        ctx.beginPath(); ctx.moveTo((p.x + 0.5) * C, (p.y + 0.5) * C); ctx.lineTo((q.x + 0.5) * C, (q.y + 0.5) * C); ctx.stroke();
+        if (state !== 'dead') {
+          const mx = ((p.x + q.x) * 0.5 + 0.5) * C, my = ((p.y + q.y) * 0.5 + 0.5) * C;
+          if (charId === 'dino' && i % 2 === 1) {
+            ctx.fillStyle = '#ffe082'; ctx.beginPath(); ctx.arc(mx, my, C * 0.12, 0, Math.PI * 2); ctx.fill();
+          } else if (charId === 'puppy' && i % 2 === 1) {
+            ctx.fillStyle = '#8c5a32'; ctx.beginPath(); ctx.arc(mx, my, C * 0.14, 0, Math.PI * 2); ctx.fill();
+          } else if (charId === 'duck' && i % 2 === 1) {
+            ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.ellipse(mx, my, C * 0.15, C * 0.08, 0.4, 0, Math.PI * 2); ctx.fill();
+          } else if (charId === 'wolfcat' && i % 2 === 1) {
+            ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(mx, my, C * 0.11, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      // 늑냥이/오리/공룡 꼬리 끝 포인트
+      const tail = pts[pts.length - 1], tx = (tail.x + 0.5) * C, ty = (tail.y + 0.5) * C;
+      if (state !== 'dead' && charId === 'wolfcat') {
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(tx, ty, C * 0.24, 0, Math.PI * 2); ctx.fill();
+      }
     }
     const h = pts[0], hx = (h.x + 0.5) * C, hy = (h.y + 0.5) * C, [dx, dy] = DIRS[dir];
     const hImg = HEAD_IMGS[charId];
