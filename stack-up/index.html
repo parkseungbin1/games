@@ -69,7 +69,7 @@ const { W, H } = CONFIG;
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1;
 
 const Store = {
@@ -278,7 +278,7 @@ function draw() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const p of pops) {
     ctx.globalAlpha = Math.min(1, p.t * 2.5); ctx.fillStyle = '#fff'; ctx.font = 'bold 17px "Malgun Gothic",sans-serif';
-    ctx.shadowColor = 'rgba(255,199,95,.9)'; ctx.shadowBlur = 10; ctx.fillText(p.text, p.x, p.y - (1 - p.t) * 26); ctx.shadowBlur = 0;
+    ctx.shadowColor = 'rgba(255,199,95,.9)'; ctx.shadowBlur = 0; ctx.fillText(p.text, p.x, p.y - (1 - p.t) * 26); ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1; ctx.restore();
   // 높이 표시

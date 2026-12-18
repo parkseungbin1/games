@@ -38,17 +38,17 @@ body::before{
   background-size:300px 300px;animation:twinkle 4.5s ease-in-out infinite alternate
 }
 .dream-clouds{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.dream-clouds i{position:absolute;border-radius:999px;filter:blur(24px);opacity:.26;animation:cloudDrift 18s ease-in-out infinite alternate}
-.dream-clouds i:nth-child(1){width:240px;height:90px;left:-40px;top:10%;background:#ffb3d9}
-.dream-clouds i:nth-child(2){width:280px;height:100px;right:-60px;top:36%;background:#9ad8ff;animation-delay:-6s}
-.dream-clouds i:nth-child(3){width:220px;height:85px;left:22%;bottom:8%;background:#ffe6a8;animation-delay:-11s}
+.dream-clouds i{position:absolute;border-radius:999px;opacity:.28;animation:cloudDrift 18s ease-in-out infinite alternate}
+.dream-clouds i:nth-child(1){width:280px;height:140px;left:-40px;top:8%;background:radial-gradient(ellipse at center,rgba(255,179,217,.85) 0%,transparent 70%)}
+.dream-clouds i:nth-child(2){width:320px;height:150px;right:-60px;top:34%;background:radial-gradient(ellipse at center,rgba(154,216,255,.8) 0%,transparent 70%);animation-delay:-6s}
+.dream-clouds i:nth-child(3){width:260px;height:130px;left:20%;bottom:6%;background:radial-gradient(ellipse at center,rgba(255,230,168,.8) 0%,transparent 70%);animation-delay:-11s}
 .shooting-star{position:fixed;top:12%;left:-10%;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff,#ffe6a8);border-radius:99px;pointer-events:none;opacity:0;transform:rotate(18deg);animation:shoot 9s ease-in-out infinite;z-index:0}
 .shooting-star:nth-child(2){top:28%;animation-delay:4.5s;width:70px}
 @keyframes cloudDrift{from{transform:translateX(0) translateY(0)}to{transform:translateX(36px) translateY(-14px)}}
 @keyframes shoot{0%,72%{opacity:0;transform:translate(0,0) rotate(18deg)}78%{opacity:.9}92%,100%{opacity:0;transform:translate(115vw,32vh) rotate(18deg)}}
 @keyframes twinkle{from{opacity:.42}to{opacity:.82}}
 main{max-width:880px;margin:0 auto;position:relative;z-index:1}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:22px 26px;margin-bottom:24px;backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(18,12,42,.24);position:relative}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:22px 26px;margin-bottom:24px;box-shadow:0 14px 34px rgba(18,12,42,.24);position:relative}
 .hero-badge{display:inline-block;font-size:11.5px;font-weight:800;color:#321b42;background:linear-gradient(90deg,#ffc2e2,#ffe49e,#a8f5df);border-radius:999px;padding:4px 12px;margin-bottom:8px;box-shadow:0 4px 12px rgba(255,179,217,.3)}
 h1{font-size:28px;letter-spacing:1.2px;margin-bottom:6px}
 .sub{color:var(--muted);font-size:14px;line-height:1.55}
@@ -68,7 +68,7 @@ h1{font-size:28px;letter-spacing:1.2px;margin-bottom:6px}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes mascotSquish{0%{transform:scale(1,1)}28%{transform:scale(1.28,.74)}58%{transform:scale(.88,1.16)}100%{transform:scale(1,1)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-a.card{display:block;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:18px;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .22s;backdrop-filter:blur(8px)}
+a.card{display:block;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:18px;color:inherit;text-decoration:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .22s}
 a.card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--accent);box-shadow:0 14px 28px rgba(255,179,217,.24)}
 a.card:active{transform:scale(.96,.93)}
 .thumb{height:110px;border-radius:16px;background:var(--card-thumb);margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}

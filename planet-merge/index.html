@@ -92,7 +92,7 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const nextCv = $('next'), nctx = nextCv.getContext('2d');
 const chainCv = $('chain'), cctx = chainCv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1;
 
 let state = 'title'; // title | play | pause | over
@@ -399,7 +399,7 @@ function draw() {
   for (const p of pops) {
     ctx.globalAlpha = Math.min(1, p.t * 2.5);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 16px "Malgun Gothic",sans-serif';
-    ctx.shadowColor = 'rgba(124,196,255,.9)'; ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(124,196,255,.9)'; ctx.shadowBlur = 0;
     ctx.fillText(p.text, p.x, p.y - (1.4 - p.t) * 30); ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;

@@ -76,7 +76,7 @@ for (const [k, s] of [['skull','../assets/enemy-skull.png'],['vamp','../assets/e
 }
 
 const $ = id => document.getElementById(id);
-const cv = $('cv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+const cv = $('cv'), ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1, state = 'title', best = +(localStorage.getItem('sm-best') || 0);
 let grid = [], enemies = [], bullets = [], parts = [], rings = [];
 let hp = 10, mana = 50, cost = 20, wave = 1, waveT = 0, spawnT = 0, score = 0, drag = null;
@@ -232,7 +232,7 @@ function draw() {
   for (const b of bullets) {
     ctx.save(); ctx.translate(b.x, b.y); ctx.fillStyle = b.col;
     if (b.lv === 1) { ctx.rotate(Math.atan2(b.vy, b.vx)); ctx.fillRect(-7, -2, 14, 4); }
-    else if (b.lv >= 4) { ctx.shadowColor = b.col; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (b.lv >= 4) { ctx.shadowColor = b.col; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }

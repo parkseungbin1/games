@@ -178,7 +178,7 @@ const $ = id => document.getElementById(id);
 const boardCv = $('board'), bctx = boardCv.getContext('2d');
 const holdCv = $('hold'), hctx = holdCv.getContext('2d');
 const nextCv = $('next'), nctx = nextCv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let CELL = 28;
 const now = () => performance.now();
 function todayKey(d = new Date()) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }

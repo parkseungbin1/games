@@ -106,7 +106,7 @@ const { W, H } = CONFIG, PC = CONFIG.player;
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1;
 const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -426,10 +426,10 @@ function draw() {
   ctx.fillStyle = nb2; ctx.fillRect(-10, -10, W + 20, H + 20);
   for (const s of bgStars) { ctx.globalAlpha = 0.3 + s.z * 0.6; ctx.fillStyle = s.z > 0.7 ? '#ffd6eb' : '#fff'; ctx.fillRect(s.x, s.y, 1 + s.z * 1.5, 1 + s.z * 1.5 + s.z * 2); }
   ctx.globalAlpha = 1;
-  for (const g of gems.items) { ctx.fillStyle = g.big ? '#ffc75f' : '#7ee0e8'; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 6; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
+  for (const g of gems.items) { ctx.fillStyle = g.big ? '#ffc75f' : '#7ee0e8'; ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4); ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 0; ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
   for (const e of enemies.items) drawEnemy(e);
   const S = activeShip();
-  ctx.fillStyle = pl.feverT > 0 ? '#ffe08a' : S.bullet; ctx.shadowColor = pl.feverT > 0 ? '#ff8fab' : S.glow; ctx.shadowBlur = pl.feverT > 0 ? 12 : 6;
+  ctx.fillStyle = pl.feverT > 0 ? '#ffe08a' : S.bullet; ctx.shadowColor = pl.feverT > 0 ? '#ff8fab' : S.glow; ctx.shadowBlur = 0;
   for (const b of bullets.items) { ctx.fillRect(b.x - 2, b.y - 7, 4, 12); }
   ctx.shadowBlur = 0;
   for (const b of eBullets.items) { ctx.fillStyle = '#ff5c7a'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffd0dc'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); ctx.fill(); }
@@ -449,7 +449,7 @@ function drawEnemy(e) {
     ctx.scale(bob, 2 - bob);
     if (eImg && eImg.complete && eImg.naturalWidth > 0) {
       const sz = e.r * 2.35;
-      ctx.shadowColor = '#ff8fab'; ctx.shadowBlur = 14;
+      ctx.shadowColor = '#ff8fab'; ctx.shadowBlur = 0;
       ctx.drawImage(eImg, -sz / 2, -sz / 2, sz, sz);
       ctx.shadowBlur = 0;
       if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(0, 0, e.r * 0.95, 0, Math.PI * 2); ctx.fill(); }

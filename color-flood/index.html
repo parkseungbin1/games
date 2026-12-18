@@ -101,7 +101,7 @@ const NC = CONFIG.palette.length;
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -393,7 +393,7 @@ const Render = {
       if (s.got) continue;
       const sx = (s.idx % n) * C + C / 2, sy = ((s.idx / n) | 0) * C + C / 2;
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 8;
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(5, C * 0.28), 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0; ctx.font = `${Math.max(10, C * 0.48)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('🐥', sx, sy + 1);
@@ -411,7 +411,7 @@ const Render = {
       const pop = now < (Game.popUntil || 0) ? 1 + Math.sin(((Game.popUntil - now) / 400) * Math.PI) * 0.25 : 1;
       const sz = Math.max(22, C * 1.15) * pop;
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4;
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 0;
       ctx.drawImage(hImg, 2, 2, sz, sz);
       ctx.restore();
     } else {

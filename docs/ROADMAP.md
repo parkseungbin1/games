@@ -41,6 +41,7 @@
 - [x] **14번째 게임: 🔨🍡 너구리 모찌 강화하기 (+0~+100강 · 100종 진화)** ([RACCOON_MOCHI_ENHANCE_GDD.md](RACCOON_MOCHI_ENHANCE_GDD.md)): 검 강화하기 스타일, 10등급 × 10종(일반·과일·디저트·동물·요정·보석·영웅·전설10종·신화10종·우주대왕10종) 크기 성장 & 실루엣 변신, 10강 안전 체크포인트, 모찌 팔기, 100종 도감
 - [x] **전 게임 1~100 스테이지 통합 시스템** ([ALL_GAMES_100_STAGES_PLAN.md](ALL_GAMES_100_STAGES_PLAN.md)): 기존 13개 게임 전체 1~100 스테이지 목표·하단 스테이지 뱃지·5챕터 맵 모달·클리어 보너스·대시보드 카드 진행도 표시
 - [x] **🏓 튕겨 깨기 60fps 최적화 + 아이템 8종 + 액티브 필살기** ([BRICK_BOUNCE_UPGRADE_PLAN.md](BRICK_BOUNCE_UPGRADE_PLAN.md)): 벽돌 오프스크린 캐싱 & `shadowBlur` 제거, 파이어볼·레이저·바닥 방어막·폭탄 공 추가, 직접 발동 `⚡ 별빛 유성우` 필살기
+- [x] **⚡ 전 게임 60fps 일괄 성능 최적화** ([PERF_60FPS_PLAN.md](PERF_60FPS_PLAN.md)): 전 11개 캔버스 게임 `dpr <= 1.5` 상한 적용, `shadowBlur` 실시간 블러 전면 제거, 대시보드 `backdrop-filter`·`filter: blur` 제거
 
 ---
 

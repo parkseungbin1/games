@@ -84,7 +84,7 @@ const { W, H } = CONFIG, P = CONFIG.player;
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1;
 const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -324,12 +324,12 @@ function draw() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const p of pops) {
     ctx.globalAlpha = Math.min(1, p.t * 2.5); ctx.fillStyle = '#fff'; ctx.font = `bold ${p.big ? 24 : 14}px "Malgun Gothic",sans-serif`;
-    ctx.shadowColor = 'rgba(40,60,120,.7)'; ctx.shadowBlur = 8; ctx.fillText(p.text, p.x, p.y - (1 - p.t) * 20); ctx.shadowBlur = 0;
+    ctx.shadowColor = 'rgba(40,60,120,.7)'; ctx.shadowBlur = 0; ctx.fillText(p.text, p.x, p.y - (1 - p.t) * 20); ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
   // 점수
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '800 20px "Segoe UI",sans-serif';
-  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4;
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 0;
   ctx.fillText(`${Math.floor(m)}m`, 14, 24);
   ctx.font = '700 14px "Segoe UI","Malgun Gothic",sans-serif'; ctx.fillText(`⭐ ${starCount}   점수 ${score()}`, 14, 46);
   ctx.textAlign = 'right'; ctx.font = '12px "Malgun Gothic",sans-serif'; ctx.fillText(`최고 ${Math.max(best, score())}`, W - 12, 18);
@@ -348,7 +348,7 @@ function drawStar(x, y, r, t) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2 + x) * 0.3);
   ctx.beginPath();
   for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fillStyle = '#ffc75f'; ctx.shadowColor = '#ffc75f'; ctx.shadowBlur = 8; ctx.fill(); ctx.restore();
+  ctx.closePath(); ctx.fillStyle = '#ffc75f'; ctx.shadowColor = '#ffc75f'; ctx.shadowBlur = 0; ctx.fill(); ctx.restore();
 }
 function drawFairy(x, y, night) {
   const s = P.size, sq = pl.squash > 0 ? pl.squash / 0.15 : 0;
@@ -366,7 +366,7 @@ function drawFairy(x, y, night) {
     ctx.fillStyle = 'rgba(180,225,255,.88)';
     for (const side of [-1, 1]) { ctx.save(); ctx.translate(cx - 4, cy - 3); ctx.rotate(side * (0.5 + flap)); ctx.beginPath(); ctx.ellipse(-8, side * 2, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     // 구름 몸통
-    ctx.fillStyle = '#ffffff'; ctx.shadowColor = night > 0.5 ? 'rgba(180,220,255,.9)' : 'rgba(0,0,0,.15)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffffff'; ctx.shadowColor = night > 0.5 ? 'rgba(180,220,255,.9)' : 'rgba(0,0,0,.15)'; ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, hh / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.arc(cx - w * 0.25, cy - hh * 0.36, w * 0.2, 0, Math.PI * 2); ctx.arc(cx + w * 0.1, cy - hh * 0.44, w * 0.24, 0, Math.PI * 2); ctx.fill();
     // 작은 별 왕관
@@ -391,7 +391,7 @@ function drawFairy(x, y, night) {
     ctx.beginPath(); ctx.moveTo(cx - 7, cy - hh * 0.36); ctx.lineTo(cx - 8.5, cy - hh * 0.7); ctx.lineTo(cx - 3, cy - hh * 0.45); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(cx + 3.5, cy - hh * 0.45); ctx.lineTo(cx + 8, cy - hh * 0.7); ctx.lineTo(cx + 9.5, cy - hh * 0.36); ctx.closePath(); ctx.fill();
     // 몸통
-    ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, hh / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     // 방울 목걸이
     ctx.fillStyle = '#7cc4ff'; ctx.fillRect(cx - 7, cy + hh * 0.25, 16, 2.5);
@@ -417,7 +417,7 @@ function drawFairy(x, y, night) {
     // 둥근 꼬리
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx - w * 0.48, cy + 3, 4, 0, Math.PI * 2); ctx.fill();
     // 몸통
-    ctx.fillStyle = '#fff5f8'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#fff5f8'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, hh / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     // 눈 & 볼터치
     ctx.fillStyle = '#3b2c4a';
@@ -432,7 +432,7 @@ function drawFairy(x, y, night) {
     ctx.fillStyle = '#ffd859';
     ctx.beginPath(); ctx.ellipse(cx - 1, cy - hh * 0.56, 3, 5, -0.3, 0, Math.PI * 2); ctx.fill();
     // 몸통
-    ctx.fillStyle = '#ffe066'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffe066'; ctx.shadowColor = 'rgba(0,0,0,.15)'; ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.ellipse(cx, cy, w / 2, hh / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     // 작은 날개
     ctx.save(); ctx.translate(cx - 3, cy + 1); ctx.rotate(flap * 0.7);

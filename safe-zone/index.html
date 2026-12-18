@@ -113,7 +113,7 @@ const HIDDEN = 0, OPEN = 1, FLAG = 2;
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const gcv = $('garden'), gctx = gcv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 const now = () => performance.now();
 
 /* ========== 저장 (깨진 값 방어) ========== */

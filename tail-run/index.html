@@ -82,7 +82,7 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-const dpr = window.devicePixelRatio || 1;
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 let scale = 1;
 
 let mode = 'wall', state = 'title';
@@ -361,7 +361,7 @@ function draw() {
   for (const p of pops) {
     ctx.globalAlpha = Math.min(1, p.t * 2.5); ctx.fillStyle = '#fff';
     ctx.font = `bold ${p.big ? 24 : 15}px "Malgun Gothic",sans-serif`;
-    ctx.shadowColor = 'rgba(95,212,168,.9)'; ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(95,212,168,.9)'; ctx.shadowBlur = 0;
     ctx.fillText(p.text, (p.x + 0.5) * C, (p.y + 0.5) * C - (1 - p.t) * 24); ctx.shadowBlur = 0;
   }
   ctx.globalAlpha = 1;
@@ -371,7 +371,7 @@ function drawStar(x, y, r, t) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.5);
   ctx.beginPath();
   for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fillStyle = '#ffc75f'; ctx.shadowColor = '#ffc75f'; ctx.shadowBlur = 12; ctx.fill();
+  ctx.closePath(); ctx.fillStyle = '#ffc75f'; ctx.shadowColor = '#ffc75f'; ctx.shadowBlur = 0; ctx.fill();
   ctx.restore();
 }
 
