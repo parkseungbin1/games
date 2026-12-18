@@ -9,7 +9,10 @@
     supporter: 'starlight-supporter',
     charm: 'starlight-charm',
     lang: 'starlight-lang',
+    rpsDaily: 'starlight-rps-daily',
   };
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const MAX_RPS_DAILY = 5;
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -91,6 +94,16 @@
     setLang(l) { set(K.lang, l); window.dispatchEvent(new CustomEvent('arcade:update')); },
     isSupporter: () => !!get(K.supporter, false),
     hasCharm: () => !!get(K.charm, false),
+    getRpsLeft() {
+      const d = get(K.rpsDaily, { date: todayStr(), count: 0 });
+      return d.date === todayStr() ? Math.max(0, MAX_RPS_DAILY - (d.count || 0)) : MAX_RPS_DAILY;
+    },
+    useRpsDaily() {
+      const t = todayStr(), d = get(K.rpsDaily, { date: t, count: 0 });
+      const cur = d.date === t ? (d.count || 0) : 0;
+      set(K.rpsDaily, { date: t, count: cur + 1 });
+      window.dispatchEvent(new CustomEvent('arcade:update'));
+    },
     getCoins: () => get(K.coins, 0),
     addCoins(n) {
       const next = Math.max(0, get(K.coins, 0) + n);
@@ -147,9 +160,15 @@
       if (gameId === 'color-flood' && score > 0) this.unlockAch('cf_win');
       return { mult, gained };
     },
-    // 가위바위보 버튼 슬롯 미니게임
+    // 가위바위보 버튼 슬롯 미니게임 (하루 5회 제한)
     openRpsSlot({ items = [], onWin, onLose, onClose } = {}) {
       if (document.getElementById('arc-rps-modal')) return;
+      const left = this.getRpsLeft();
+      if (left <= 0) {
+        toast('✌️', '오늘의 럭키 슬롯 완료! (0/5)', '하루 5회까지만 가능해요. 내일 다시 도전해 보세요!');
+        if (onClose) onClose();
+        return;
+      }
       const defaultItems = items.length ? items : [
         { id: 'jackpot', label: '💎 코인 ×10배 대박!' },
         { id: 'coins',   label: '🪙 별빛 코인 +50!' },
@@ -160,7 +179,7 @@
       modal.innerHTML = `
         <div id="arc-rps-box">
           <h3>✌️✊✋ 럭키 가위바위보 슬롯!</h3>
-          <p>이기면 <b>2~10배 보석</b>과 <b>랜덤 아이템</b>을 드려요!<br>(비기면 한 번 더! 져도 위로 코인 +10)</p>
+          <p>오늘 남은 횟수: <b style="color:#ffe08a">${left} / ${MAX_RPS_DAILY}회</b><br>이기면 <b>2~10배 보석</b>과 <b>랜덤 아이템</b> 지급! (비기면 재도전)</p>
           <div class="arc-rps-btns">
             <button data-c="0">✌️<span>가위</span></button>
             <button data-c="1">✊<span>바위</span></button>
@@ -184,6 +203,7 @@
             return;
           }
           done = true;
+          this.useRpsDaily();
           document.getElementById('arc-rps-close').style.display = '';
           if (diff === 1) {
             this.unlockAch('rps_win');
