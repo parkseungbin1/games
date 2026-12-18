@@ -9,5 +9,6 @@
 | 행성 합치기 (물리 합치기 퍼즐) | [planet-merge/](planet-merge/) |
 | 꼬리 잇기 (뱀 아케이드) | [tail-run/](tail-run/) |
 | 안전지대 (폭탄 추리 퍼즐) | [safe-zone/](safe-zone/) |
+| 탑 쌓기 (타이밍 쌓기) | [stack-up/](stack-up/) |
 
 새 게임은 하위 폴더 하나에 `index.html`로 만들고, 루트 `index.html`에 카드를 추가합니다.
