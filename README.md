@@ -12,5 +12,6 @@
 | 탑 쌓기 (타이밍 쌓기) | [stack-up/](stack-up/) |
 | 구름 달리기 (한 버튼 러너) | [cloud-run/](cloud-run/) |
 | 색 번지기 (색 채우기 퍼즐) | [color-flood/](color-flood/) |
+| 별똥 사냥 (세로 슈팅) | [star-hunt/](star-hunt/) |
 
 새 게임은 하위 폴더 하나에 `index.html`로 만들고, 루트 `index.html`에 카드를 추가합니다.
