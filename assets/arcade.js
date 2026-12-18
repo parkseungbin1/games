@@ -14,13 +14,16 @@
     stats: 'starlight-stats',
     progAch: 'starlight-prog-ach',
   };
+  const MAX_PROG_LV = 100;
   const PROG_ACHS = [
-    { id: 'plays',   icon: '🎮', name: '꾸준한 플레이어',   unit: '판',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [50, 250, 1200, 6000, 30000] },
-    { id: 'coins',   icon: '💰', name: '누적 별빛 코인',     unit: '코인', tiers: [5000, 50000, 500000, 5000000, 50000000], rewards: [200, 1000, 5000, 25000, 100000] },
-    { id: 'rpsWins', icon: '✌️', name: '가위바위보 마스터',  unit: '승',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [80, 400, 2000, 10000, 50000] },
-    { id: 'highMult',icon: '💎', name: '행운의 잭팟(7배+)',  unit: '회',   tiers: [10, 100, 1000, 10000, 100000],          rewards: [120, 600, 3000, 15000, 75000] },
-    { id: 'totalSc', icon: '🏆', name: '누적 아케이드 점수', unit: '점',   tiers: [10000, 100000, 1000000, 10000000, 100000000], rewards: [150, 750, 3500, 18000, 90000] },
+    { id: 'plays',    icon: '🎮', name: '꾸준한 플레이어',   unit: '판',   base: 10,    rwd: 50 },
+    { id: 'coins',    icon: '💰', name: '누적 별빛 코인',     unit: '코인', base: 5000,  rwd: 200 },
+    { id: 'rpsWins',  icon: '✌️', name: '가위바위보 마스터',  unit: '승',   base: 10,    rwd: 80 },
+    { id: 'highMult', icon: '💎', name: '행운의 잭팟(7배+)',  unit: '회',   base: 10,    rwd: 120 },
+    { id: 'totalSc',  icon: '🏆', name: '누적 아케이드 점수', unit: '점',   base: 10000, rwd: 150 },
   ];
+  const progGoal = (p, lv) => lv === 0 ? p.base : lv === 1 ? p.base * 10 : Math.round(p.base * 10 * Math.pow(1.16, lv - 1));
+  const progReward = (p, lv) => Math.round(p.rwd * Math.pow(1.12, lv));
   const todayStr = () => new Date().toISOString().slice(0, 10);
   const SUPPORTER_TIERS = [
     { lv: 1, price: "₩5,000",   icon: "☕", name: "광고 제거 & 커피 한 잔",   coins: 3000,   rpsBonus: 1, perk: "광고 영구 제거(예정) · 매 판 ✌️슬롯 +1 · 하루 슬롯 +1회" },
@@ -107,6 +110,9 @@
   const Arcade = {
     ACHS,
     PROG_ACHS,
+    MAX_PROG_LV,
+    progGoal,
+    progReward,
     getStats: () => get(K.stats, { plays: 0, coins: 0, rpsWins: 0, highMult: 0, totalSc: 0 }),
     getProgAch: () => get(K.progAch, {}),
     addStat(key, delta) {
@@ -118,13 +124,13 @@
       const def = PROG_ACHS.find(p => p.id === key);
       if (def) {
         let lv = prog[key] || 0;
-        while (lv < def.tiers.length && st[key] >= def.tiers[lv]) {
-          const rwd = def.rewards[lv];
+        while (lv < MAX_PROG_LV && st[key] >= progGoal(def, lv)) {
+          const g = progGoal(def, lv), rwd = progReward(def, lv);
           lv++;
           prog[key] = lv;
           set(K.progAch, prog);
           this.addCoins(rwd, true);
-          toast(def.icon, `${def.name} Lv.${lv} 달성!`, `${def.tiers[lv - 1].toLocaleString()}${def.unit} 돌파 (+${rwd.toLocaleString()} 코인)`);
+          toast(def.icon, `${def.name} Lv.${lv} 달성!`, `${g.toLocaleString()}${def.unit} 돌파 (+${rwd.toLocaleString()} 코인)`);
         }
       }
       window.dispatchEvent(new CustomEvent('arcade:update'));

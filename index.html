@@ -60,7 +60,7 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
 .ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:12px}
 .ach-item.off{opacity:.42}
 </style>
-<script src="assets/arcade.js?v=5"></script>
+<script src="assets/arcade.js?v=6"></script>
 </head>
 <body>
 <main>
@@ -327,10 +327,10 @@ document.getElementById('idea-copy').addEventListener('click', () => {
 document.getElementById('ach-btn').addEventListener('click', () => {
   const owned = Arcade.getAchievements(), ranks = Arcade.getRankings();
   const st = Arcade.getStats(), prog = Arcade.getProgAch();
-  let html = '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#8df0d4">단계별 누적 도전과제 (10배씩 증가!)</div>';
+  let html = '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#8df0d4">단계별 누적 도전과제 (최대 Lv.100!)</div>';
   for (const P of Arcade.PROG_ACHS) {
-    const lv = prog[P.id] || 0, maxLv = P.tiers.length, cur = st[P.id] || 0;
-    const doneAll = lv >= maxLv, goal = doneAll ? P.tiers[maxLv - 1] : P.tiers[lv], rwd = doneAll ? 0 : P.rewards[lv];
+    const lv = prog[P.id] || 0, maxLv = Arcade.MAX_PROG_LV, cur = st[P.id] || 0;
+    const doneAll = lv >= maxLv, goal = Arcade.progGoal(P, doneAll ? maxLv - 1 : lv), rwd = doneAll ? 0 : Arcade.progReward(P, lv);
     const pct = Math.min(100, Math.round(cur / goal * 100));
     html += `<div class="ach-item" style="flex-direction:column;align-items:stretch;gap:4px">
       <div style="display:flex;justify-content:space-between;align-items:center">
