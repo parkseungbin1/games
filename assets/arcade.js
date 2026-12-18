@@ -469,4 +469,23 @@
     bgm: BGM,
   };
   window.Arcade = Arcade;
+
+  // 전 13개 게임 공통 UI 5개국어 자동 동기화
+  const UI_I18N = {
+    en: { home: '← Games', soundOn: '🔊 Sound', soundOff: '🔇 Sound', newG: 'New Game' },
+    ja: { home: '← ゲーム一覧', soundOn: '🔊 音あり', soundOff: '🔇 音なし', newG: '新しく遊ぶ' },
+    zh: { home: '← 遊戲列表', soundOn: '🔊 音效', soundOff: '🔇 靜音', newG: '新遊戲' },
+    es: { home: '← Juegos', soundOn: '🔊 Sonido', soundOff: '🔇 Silencio', newG: 'Nuevo' },
+  };
+  function syncCommonGameUI() {
+    const lang = Arcade.getLang(), T = UI_I18N[lang];
+    if (!T) return;
+    const hm = document.querySelector('a.home'); if (hm) hm.textContent = T.home;
+    const sb = document.getElementById('sound-btn');
+    if (sb) sb.textContent = sb.textContent.includes('🔇') ? T.soundOff : T.soundOn;
+    const nb = document.getElementById('new-btn'); if (nb && !nb.dataset.keep) nb.textContent = T.newG;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncCommonGameUI);
+  else syncCommonGameUI();
+  window.addEventListener('arcade:update', syncCommonGameUI);
 })();

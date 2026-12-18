@@ -222,9 +222,13 @@ a.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--accent);b
       <button class="arcade-pill" data-lang="es">🇪🇸 Español</button>
       <button class="arcade-pill" data-lang="">🌐 자동 감지</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px">
       <span style="font-size:13px;font-weight:700">🎵 배경음악 (BGM)</span>
       <button class="arcade-pill" id="set-bgm-btn">OFF</button>
+    </div>
+    <div style="display:flex;gap:7px;padding-top:8px;border-top:1px solid var(--line)">
+      <button class="arcade-pill" id="save-exp" style="flex:1;justify-content:center">💾 저장 백업</button>
+      <button class="arcade-pill" id="save-imp" style="flex:1;justify-content:center">📂 백업 복원</button>
     </div>
   </div>
 </div>
@@ -307,6 +311,20 @@ function syncArcadeUI() {
 }
 document.getElementById('bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
 document.getElementById('set-bgm-btn').addEventListener('click', () => { Arcade.bgm.toggle(); syncArcadeUI(); });
+document.getElementById('save-exp').addEventListener('click', () => {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('starlight-')) data[k] = localStorage.getItem(k); }
+  navigator.clipboard?.writeText(JSON.stringify(data)).then(() => alert('저장 데이터가 클립보드에 복사되었습니다! 다른 기기에서 복원해 보세요.'));
+});
+document.getElementById('save-imp').addEventListener('click', () => {
+  const raw = prompt('백업한 저장 JSON 데이터를 붙여넣어 주세요:');
+  if (!raw) return;
+  try {
+    const obj = JSON.parse(raw);
+    for (const [k, v] of Object.entries(obj)) if (k.startsWith('starlight-')) localStorage.setItem(k, v);
+    syncArcadeUI(); alert('복원 완료!');
+  } catch { alert('올바른 백업 데이터가 아닙니다.'); }
+});
 document.getElementById('daily-btn').addEventListener('click', () => Arcade.openDailyModal(syncArcadeUI));
 document.getElementById('shop-btn').addEventListener('click', () => Arcade.openShop(syncArcadeUI));
 document.getElementById('set-btn').addEventListener('click', () => { syncArcadeUI(); document.getElementById('set-modal').style.display = 'flex'; });

@@ -34,11 +34,13 @@
   - `tail-run`: 별 먹을 시 5초 무적·점수 2배 무지개 피버
   - `safe-zone`: 1판 1회 🐶 강아지 안전 칸 힌트
 
+- [x] **공통 게임 UI 5개국어 자동 동기화 + 저장 데이터 백업/복원** (커밋 예정)
+
 ---
 
-## ⏳ 다음 진행할 작업
+## ⏳ 추후 선택 진행 (외부 계정/키 필요)
+- **온라인 랭킹 & 제안 메일**: Cloudflare Workers + D1 / Web3Forms `Access Key` 연동
 - **스토어 패키징**: Android (`Capacitor` + AdMob + RevenueCat) & Steam (`Electron` + `steamworks.js`)
-- **온라인 랭킹 & 제안함**: Cloudflare Workers + D1 / Web3Forms 연동
 
 ---
 
