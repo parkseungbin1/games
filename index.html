@@ -76,6 +76,8 @@ a.card:active{transform:scale(.96,.93)}
 .card h2{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .card p{font-size:13px;color:var(--muted);line-height:1.6}
 .tag{display:inline-block;font-size:11px;color:var(--sky);background:rgba(154,216,255,.12);border:1px solid rgba(154,216,255,.32);border-radius:999px;padding:3px 10px;margin-top:10px}
+.st-tag{display:inline-block;font-size:11px;font-weight:800;color:#ffe08a;background:rgba(255,224,138,.14);border:1px solid rgba(255,224,138,.38);border-radius:999px;padding:3px 9px;margin-top:10px;margin-left:5px}
+body.theme-strawberry .st-tag{color:#8c4a00;background:rgba(255,214,130,.32);border-color:#f0a848}
 .arcade-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
 .arcade-pill{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:transform .22s cubic-bezier(.34,1.56,.64,1),border-color .14s,box-shadow .18s}
 .arcade-pill:hover{border-color:var(--accent);transform:translateY(-2px) scale(1.03);box-shadow:0 6px 14px rgba(255,179,217,.2)}
@@ -90,7 +92,7 @@ body.theme-strawberry #dash-box h3{color:#c94d88}
 .ach-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:6px;font-size:12px}
 .ach-item.off{opacity:.42}
 </style>
-<script src="assets/arcade.js?v=11"></script>
+<script src="assets/arcade.js?v=12"></script>
 </head>
 <body>
 <div class="dream-clouds"><i></i><i></i><i></i></div>
@@ -372,6 +374,14 @@ function syncArcadeUI() {
   const curStyle = Arcade.getCharStyle();
   document.querySelectorAll('#style-opts button').forEach(b => b.classList.toggle('gold', b.dataset.style === curStyle));
   document.querySelectorAll('img[data-base]').forEach(im => { im.src = Arcade.charImg(im.dataset.base); });
+  document.querySelectorAll('a.card').forEach(card => {
+    const m = (card.getAttribute('href') || '').match(/^([^/]+)\//);
+    if (!m || !Arcade.getStageState) return;
+    const st = Arcade.getStageState(m[1]);
+    let b = card.querySelector('.st-tag');
+    if (!b) { b = document.createElement('span'); b.className = 'st-tag'; card.appendChild(b); }
+    b.textContent = `🗺️ St.${st.max}/100`;
+  });
   document.querySelectorAll('#lang-opts button').forEach(b => {
     const active = b.dataset.lang ? b.dataset.lang === lang : !localStorage.getItem('starlight-lang');
     b.classList.toggle('gold', active);

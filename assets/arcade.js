@@ -20,7 +20,36 @@
     theme: 'starlight-theme',
     petOn: 'starlight-pet',
     charStyle: 'starlight-char-style',
+    stages: 'starlight-stages',
   };
+  const STAGE_GAMES = {
+    'block-drop':        { name: '젤리 드롭',       unit: '점', base: 300,  step: 220,  pow: 1.35 },
+    'brick-bounce':      { name: '튕겨 깨기',       unit: '점', base: 150,  step: 120,  pow: 1.30 },
+    'planet-merge':      { name: '행성 합치기',     unit: '점', base: 180,  step: 140,  pow: 1.32 },
+    'tail-run':          { name: '꼬리 잇기',       unit: '점', base: 60,   step: 45,   pow: 1.25 },
+    'safe-zone':         { name: '햄찌 정원',       unit: '점', base: 100,  step: 80,   pow: 1.28 },
+    'stack-up':          { name: '탑 쌓기',         unit: '층', base: 5,    step: 1.05, pow: 1.02 },
+    'cloud-run':         { name: '구름 달리기',     unit: '점', base: 120,  step: 95,   pow: 1.30 },
+    'color-flood':       { name: '우주친구 모으기', unit: '점', base: 100,  step: 75,   pow: 1.25 },
+    'star-hunt':         { name: '별똥 사냥',       unit: '점', base: 180,  step: 140,  pow: 1.32 },
+    'starlight-knights': { name: '별빛 모험단',     unit: '점', base: 120,  step: 95,   pow: 1.30 },
+    'sanctuary-merge':   { name: '성소 머지 디펜스',unit: '점', base: 150,  step: 110,  pow: 1.30 },
+    'starlight-2048':    { name: '별빛 친구 2048',  unit: '점', base: 200,  step: 160,  pow: 1.35 },
+    'cafe-merge':        { name: '카페 디저트 머지',unit: '점', base: 120,  step: 90,   pow: 1.28 },
+  };
+  function detectGameId() {
+    const p = (location.pathname || '').replace(/\\/g, '/').toLowerCase();
+    for (const id of Object.keys(STAGE_GAMES)) if (p.includes('/' + id + '/')) return id;
+    return null;
+  }
+  function stageTarget(gameId, st) {
+    const g = STAGE_GAMES[gameId];
+    if (!g) return 100;
+    const raw = g.base + Math.pow(st - 1, g.pow) * g.step;
+    const boss = (st % 10 === 0) ? 1.18 : 1;
+    const val = Math.round(raw * boss);
+    return g.unit === '층' ? Math.max(5, val) : Math.round(val / 10) * 10;
+  }
   const MOCHI_MAP = {
     'star-kitty.png': 'mochi-kitty.png',
     'char-bunny.png': 'mochi-bunny.png',
@@ -113,6 +142,14 @@
     @keyframes arcPetSquish{0%{transform:scale(1,1)}28%{transform:scale(1.26,.76)}58%{transform:scale(.9,1.14)}100%{transform:scale(1,1)}}
     @keyframes arcPetJump{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-18px) scale(1.12) rotate(-8deg)}60%{transform:translateY(-4px) scale(.94) rotate(6deg)}100%{transform:translateY(0) scale(1)}}
     @keyframes arcZzz{0%,100%{transform:translateY(0) scale(.9);opacity:.75}50%{transform:translateY(-5px) scale(1.1);opacity:1}}
+    #arc-stage-pill{position:fixed;left:12px;bottom:12px;z-index:9975;background:rgba(28,24,58,.92);border:1.5px solid #ffe08a;border-radius:999px;padding:6px 12px;color:#fff7fc;font-family:"Segoe UI","Malgun Gothic",sans-serif;font-size:11.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .16s}
+    #arc-stage-pill:hover{transform:translateY(-2px);border-color:#ffb3d9}
+    #arc-stage-pill b{color:#ffe08a}
+    .arc-st-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 12px}
+    .arc-st-btn{background:#232754;border:1.5px solid #484f91;border-radius:10px;padding:6px 2px;color:#fff;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px}
+    .arc-st-btn.boss{border-color:#ffe08a;background:rgba(255,224,138,.14)}
+    .arc-st-btn.cur{border-color:#ffb3d9;box-shadow:0 0 10px rgba(255,179,217,.45)}
+    .arc-st-btn.locked{opacity:.35;pointer-events:none}
   `;
   document.head.appendChild(style);
 
@@ -308,10 +345,12 @@
       if (gameId === 'planet-merge' && score >= 1500) this.unlockAch('pm_sun');
       if (gameId === 'stack-up' && score >= 20) this.unlockAch('su_tower');
       if (gameId === 'color-flood' && score > 0) this.unlockAch('cf_win');
-      if (mult >= 7) this.cheerPet(`💎 ${mult}배 대박!! 완전 최고야! ✨`);
+      const stClear = this.checkStageClear(gameId, score);
+      if (stClear) this.cheerPet(`🗺️ Stage ${stClear.st} 클리어!! ${'⭐'.repeat(stClear.stars)}`);
+      else if (mult >= 7) this.cheerPet(`💎 ${mult}배 대박!! 완전 최고야! ✨`);
       else if (isNightHour()) this.cheerPet('🌙 잘했어! 오늘도 수고했어 💤');
       else this.cheerPet('💖 우와 멋져! 한 판 더 놀자~!');
-      return { mult, gained };
+      return { mult, gained, stClear };
     },
     // 가위바위보 버튼 슬롯 미니게임 (하루 5회 제한)
     openRpsSlot({ items = [], onWin, onLose, onClose } = {}) {
@@ -571,9 +610,103 @@
       this.cuteSfx('cheer');
       showPetBubble(msg);
     },
+    getStageState(gameId) {
+      if (gameId === 'raccoon-mochi') {
+        try {
+          const r = JSON.parse(localStorage.getItem('raccoon-mochi-save-v1') || '{}');
+          return { max: Math.min(100, Math.max(1, +r.maxUnlocked || 1)), cur: Math.min(100, Math.max(1, +r.maxUnlocked || 1)), stars: r.stars || {} };
+        } catch { return { max: 1, cur: 1, stars: {} }; }
+      }
+      const all = get(K.stages, {});
+      const s = all[gameId] || { max: 1, cur: 1, stars: {} };
+      s.max = Math.min(100, Math.max(1, +s.max || 1));
+      s.cur = Math.min(s.max, Math.max(1, +s.cur || 1));
+      s.stars = s.stars || {};
+      return s;
+    },
+    setCurStage(gameId, st) {
+      if (!STAGE_GAMES[gameId]) return;
+      const all = get(K.stages, {});
+      const s = this.getStageState(gameId);
+      s.cur = Math.min(s.max, Math.max(1, st));
+      all[gameId] = s;
+      set(K.stages, all);
+      syncStagePill();
+      window.dispatchEvent(new CustomEvent('arcade:update'));
+    },
+    checkStageClear(gameId, score) {
+      const g = STAGE_GAMES[gameId];
+      if (!g || !(score > 0)) return null;
+      const all = get(K.stages, {});
+      const s = this.getStageState(gameId);
+      const target = stageTarget(gameId, s.cur);
+      if (score < target) return null;
+      const clearedSt = s.cur;
+      const ratio = score / target;
+      const stars = ratio >= 1.5 ? 3 : ratio >= 1.2 ? 2 : 1;
+      s.stars[clearedSt] = Math.max(s.stars[clearedSt] || 0, stars);
+      if (clearedSt < 100 && s.max <= clearedSt) s.max = clearedSt + 1;
+      if (clearedSt < 100) s.cur = clearedSt + 1;
+      all[gameId] = s;
+      set(K.stages, all);
+      const bonus = 30 + clearedSt * 5 + (clearedSt % 10 === 0 ? 150 : 0);
+      this.addCoins(bonus);
+      toast('🗺️', `${g.name} Stage ${clearedSt} 클리어! ${'⭐'.repeat(stars)}`, `목표 ${target.toLocaleString()}${g.unit} 돌파! 보너스 +${bonus} 코인 (다음: St.${s.cur})`);
+      syncStagePill();
+      return { st: clearedSt, stars, bonus };
+    },
+    openStageMap(gameId, ch = null) {
+      const g = STAGE_GAMES[gameId];
+      if (!g) return;
+      const prev = document.getElementById('arc-rps-modal'); if (prev) prev.remove();
+      const s = this.getStageState(gameId);
+      const curCh = ch || (Math.floor((s.cur - 1) / 20) + 1);
+      const start = (curCh - 1) * 20 + 1, end = curCh * 20;
+      const chTabs = [1, 2, 3, 4, 5].map(i => `<button class="arc-ch-tab" data-ch="${i}" style="flex:1;background:${i === curCh ? 'rgba(255,224,138,.25)' : '#232754'};border:1px solid ${i === curCh ? '#ffe08a' : '#484f91'};border-radius:8px;padding:5px 2px;color:${i === curCh ? '#ffe08a' : '#d6d3ee'};font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">Ch.${i}</button>`).join('');
+      let grid = '';
+      for (let st = start; st <= end; st++) {
+        const locked = st > s.max, stars = s.stars[st] || 0, boss = st % 10 === 0, cur = st === s.cur;
+        const sub = stars ? '⭐'.repeat(stars) : (boss ? '👑' : stageTarget(gameId, st).toLocaleString());
+        grid += `<button class="arc-st-btn ${boss ? 'boss' : ''} ${cur ? 'cur' : ''} ${locked ? 'locked' : ''}" data-st="${st}"><span>${st}</span><span style="font-size:9px;color:${stars ? '#ffe08a' : '#b2badb'}">${sub}</span></button>`;
+      }
+      const modal = document.createElement('div');
+      modal.id = 'arc-rps-modal';
+      modal.innerHTML = `
+        <div id="arc-rps-box" style="max-width:400px">
+          <h3>🗺️ ${g.name} · 100 스테이지</h3>
+          <p style="margin-bottom:8px">현재 도전: <b style="color:#ffe08a">Stage ${s.cur}</b> (목표 <b>${stageTarget(gameId, s.cur).toLocaleString()}${g.unit}</b>)<br>해금: ${s.max}/100 · 스테이지를 골라 바로 도전하세요!</p>
+          <div style="display:flex;gap:5px;margin-bottom:6px">${chTabs}</div>
+          <div class="arc-st-grid">${grid}</div>
+          <button id="arc-rps-close">닫기</button>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.querySelectorAll('.arc-ch-tab').forEach(b => b.addEventListener('click', () => this.openStageMap(gameId, +b.dataset.ch)));
+      modal.querySelectorAll('.arc-st-btn').forEach(b => b.addEventListener('click', () => {
+        this.setCurStage(gameId, +b.dataset.st);
+        this.cuteSfx('boop');
+        modal.remove();
+        toast('🗺️', `Stage ${+b.dataset.st} 선택!`, `목표 ${stageTarget(gameId, +b.dataset.st).toLocaleString()}${g.unit} 달성 시 클리어!`);
+      }));
+      document.getElementById('arc-rps-close').addEventListener('click', () => modal.remove());
+    },
     bgm: BGM,
   };
   window.Arcade = Arcade;
+
+  function syncStagePill() {
+    const gid = detectGameId();
+    if (!gid) return;
+    let pill = document.getElementById('arc-stage-pill');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'arc-stage-pill';
+      pill.type = 'button';
+      pill.addEventListener('click', () => Arcade.openStageMap(gid));
+      document.body.appendChild(pill);
+    }
+    const s = Arcade.getStageState(gid), g = STAGE_GAMES[gid], tgt = stageTarget(gid, s.cur);
+    pill.innerHTML = `🗺️ <b>St.${s.cur}/100</b> · 목표 ${tgt.toLocaleString()}${g.unit}`;
+  }
 
   function isNightHour() {
     const h = new Date().getHours();
@@ -634,6 +767,7 @@
   function syncCommonGameUI() {
     mountCheerPet();
     syncPetVisibility();
+    syncStagePill();
     const pw = document.getElementById('arc-pet-wrap'), pi = document.getElementById('arc-pet-img');
     if (pw && pi && pw.dataset.baseImg) pi.src = Arcade.charImg(pw.dataset.baseImg);
     const lang = Arcade.getLang(), T = UI_I18N[lang];
