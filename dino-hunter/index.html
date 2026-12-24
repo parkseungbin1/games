@@ -511,17 +511,11 @@ async function loadAllGLBs() {
   await Promise.all(keys.map(k => new Promise(res => {
     gltfLoader.parse(b64ToBuf(src[k]), '', gltf => {
       gltf.scene.updateMatrixWorld(true);
-      const isDino = ['Trex','Triceratops','Velociraptor','Spino','Tank','Stegosaurus','Parasaurolophus','Apatosaurus'].includes(k);
+      const isDino = ['Trex','Triceratops','Velociraptor','Spino','Tank'].includes(k);
       const box = new THREE.Box3().setFromObject(gltf.scene);
       let minY = box.min.y, maxY = box.max.y;
-      if (isDino && (maxY - minY) < 0.25) {
-        // Armature scale 300인 Quaternius GLB만 뼈대(Bone) 월드 좌표로 키 측정!
-        minY = Infinity; maxY = -Infinity;
-        const v = new THREE.Vector3();
-        gltf.scene.traverse(ch => { if (ch.isBone) { ch.getWorldPosition(v); if (v.y < minY) minY = v.y; if (v.y > maxY) maxY = v.y; } });
-      }
       const rawH = Math.max(0.1, maxY - minY);
-      const targetH = isDino ? 2.35 : (k.startsWith('Tree') ? 5.8 : (k.startsWith('Bush') ? 1.5 : (k.startsWith('Rock') ? 1.3 : 0.7)));
+      const targetH = isDino ? 2.35 : (k === 'ClayTree' ? 5.6 : (k === 'ClayFlower' ? 1.15 : (k === 'ClayPumpkin' ? 1.25 : 2.0)));
       const sc = targetH / rawH;
       GLB_LIB[k] = { scene: gltf.scene, animations: gltf.animations || [], scale: sc, minY: minY * sc };
       res();
@@ -651,58 +645,32 @@ function buildHunter(dinoIdx, forceStage) {
   rig.scale.setScalar(evo.scale);
   g.userData.anim.baseScale = evo.scale;
 
-  let aura = null, orbs = null, wings = null;
-  // 2단계+: 황금 크리스탈 등가시 + 민트/황금 바닥 오라 링
+  let aura = null, orbs = null;
+  // 클레이 감성을 해치지 않는 은은한 5단계 진화 연출 (크기 성장 + 부드러운 방사형 빛 오라 + 파스텔 별빛 구체)
   if (evo.stage >= 2) {
-    const spMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xffb3d1 : 0xffd859, emissive: 0x664400, shininess: 130 });
-    for (let s = 0; s < 4; s++) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 6), spMat);
-      sp.position.set(0, 1.72 - s * 0.16, -0.25 - s * 0.28); sp.rotation.x = -0.5; rig.add(sp);
-    }
-    aura = new THREE.Mesh(new THREE.RingGeometry(1.12 * evo.scale, 1.48 * evo.scale, 36), new THREE.MeshBasicMaterial({ color: evo.stage >= 4 ? (jelly ? 0xffb3d1 : 0xffd859) : 0x7ef0b8, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
-    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.07; g.add(aura);
+    const aCol = evo.stage >= 5 ? 0xffe47a : (evo.stage >= 4 ? 0xffb3d1 : (evo.stage >= 3 ? 0x8ef0ff : 0x8ef0b8));
+    const aTex = (() => {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const x = c.getContext('2d'), g2 = x.createRadialGradient(64, 64, 18, 64, 64, 62);
+      g2.addColorStop(0, 'rgba(255,255,255,0)');
+      g2.addColorStop(0.62, 'rgba(255,255,255,0.55)');
+      g2.addColorStop(0.82, 'rgba(255,255,255,0.85)');
+      g2.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g2; x.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    })();
+    aura = new THREE.Mesh(new THREE.PlaneGeometry(3.2 * evo.scale, 3.2 * evo.scale), new THREE.MeshBasicMaterial({ map: aTex, color: aCol, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.06; g.add(aura);
   }
-  // 3단계+: 황금 용사 어깨 갑주 + 목걸이 메달 + 2중 오라
-  if (evo.stage >= 3) {
-    const paMat = new THREE.MeshPhongMaterial({ color: jelly ? 0x9ae3ff : 0xffca3a, emissive: 0x553300, shininess: 140 });
-    [-0.78, 0.78].forEach(sx => {
-      const pa = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), paMat);
-      pa.scale.set(1.1, 0.72, 1.25); pa.position.set(sx, 1.38, 0.12); rig.add(pa);
-    });
-    const med = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshPhongMaterial({ color: 0x4cc9f0, emissive: 0x115588, shininess: 150 }));
-    med.position.set(0, 1.18, 0.76); rig.add(med);
-    const r2 = new THREE.Mesh(new THREE.RingGeometry(1.56 * evo.scale, 1.74 * evo.scale, 36), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.48 }));
-    r2.rotation.x = -Math.PI / 2; r2.position.y = 0.06; g.add(r2);
-  }
-  // 4단계+: 보석 박힌 황금 제왕 왕관!
   if (evo.stage >= 4) {
-    const crown = new THREE.Group(); crown.position.set(0, 2.52, 0.32);
-    const crMat = new THREE.MeshPhongMaterial({ color: 0xffd859, emissive: 0x774400, shininess: 160 });
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.065, 8, 18), crMat); band.rotation.x = Math.PI / 2; crown.add(band);
-    for (let c = 0; c < 5; c++) { const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 5), crMat); pt.position.set(Math.cos(ca) * 0.32, 0.17, Math.sin(ca) * 0.32); crown.add(pt); }
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0xff4d6d })); gem.position.set(0, 0.08, 0.36); crown.add(gem);
-    rig.add(crown);
-  }
-  // 5단계: 파스텔 황금 드래곤 날개 한 쌍 + 머리 위 별빛 헤일로 + 3개 회전 수정 위성!
-  if (evo.stage >= 5) {
-    wings = new THREE.Group(); wings.position.set(0, 1.55, -0.35);
-    const wMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xffb3e6 : 0xffe066, emissive: jelly ? 0x551166 : 0x663300, shininess: 140, side: THREE.DoubleSide });
-    [-1, 1].forEach(sd => {
-      const wg = new THREE.Group();
-      const mainW = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.85, 4), wMat);
-      mainW.scale.set(0.28, 1, 1.15); mainW.rotation.z = sd * -1.08; mainW.position.set(sd * 0.85, 0.45, -0.15);
-      const subW = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.25, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 }));
-      subW.scale.set(0.22, 1, 0.9); subW.rotation.z = sd * -1.3; subW.position.set(sd * 0.72, 0.15, -0.22);
-      wg.add(mainW, subW); wings.add(wg);
-    });
-    rig.add(wings);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfff099 }));
-    halo.rotation.x = Math.PI / 2; halo.position.set(0, 3.05, 0.2); rig.add(halo);
-    orbs = new THREE.Group(); orbs.position.y = 1.65 * evo.scale;
-    for (let o = 0; o < 3; o++) {
-      const oa = (o / 3) * 6.28;
-      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color: o === 0 ? 0x7ad7ff : (o === 1 ? 0xffe96b : 0xff85b3) }));
-      orb.position.set(Math.cos(oa) * 2.05, Math.sin(oa * 2) * 0.25, Math.sin(oa) * 2.05); orbs.add(orb);
+    orbs = new THREE.Group(); orbs.position.y = 1.45 * evo.scale;
+    const cnt = evo.stage >= 5 ? 5 : 3;
+    const cols = [0xffe96b, 0xff9ec6, 0x8ef0ff, 0x9df5c8, 0xd4a8ff];
+    for (let o = 0; o < cnt; o++) {
+      const oa = (o / cnt) * 6.28;
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: cols[o % cols.length] }));
+      orb.position.set(Math.cos(oa) * (1.55 * evo.scale), Math.sin(oa * 2) * 0.25, Math.sin(oa) * (1.55 * evo.scale));
+      orbs.add(orb);
     }
     g.add(orbs);
   }
@@ -755,9 +723,9 @@ function buildWeapon3D(w) {
   return { wepPivot, wBase, wTip };
 }
 
-  // 3D 장착 무기 (티라노 기본 무기는 이미 조각된 클레이 고기를 들고 있어 중복 구체 숨김)
+  // 기본 무기는 공룡 클레이 디자인을 가리지 않게 숨기고, 공격 시 부드러운 수채화 무지개 궤적으로 연출!
   const { wepPivot, wBase, wTip } = buildWeapon3D(w);
-  if (glbKeyFor(d[1]) === 'Trex' && w.id === 'w0') {
+  if (w.id === 'w0') {
     wepPivot.children.forEach(ch => { if (ch.isMesh) ch.visible = false; });
   }
   rig.add(wepPivot);
@@ -799,26 +767,25 @@ sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target);
 const rimLight = new THREE.DirectionalLight(0xc2ecff, 0.45);
 rimLight.position.set(-22, 18, -24); scene.add(rimLight);
 
-// 실시간 무지개 그라데이션 무기 궤적 리본 (무기가 휘두르는 3D 경로를 그대로 따라감!)
+// 부드러운 수채화 파스텔 무지개 궤적 (상하좌우 가장자리 전부 소프트 페더링!)
 const RAINBOW_TEX = (() => {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const x = c.getContext('2d');
-  // 세로: 파스텔 무지개 그라데이션 (분홍→살구→노랑→민트→하늘→연보라)
   const vg = x.createLinearGradient(0, 0, 0, 128);
-  vg.addColorStop(0.0, '#ff85b3');
-  vg.addColorStop(0.2, '#ffb36b');
-  vg.addColorStop(0.4, '#ffe96b');
-  vg.addColorStop(0.6, '#7ef0b8');
-  vg.addColorStop(0.8, '#7ad7ff');
-  vg.addColorStop(1.0, '#c69bff');
+  vg.addColorStop(0.0, 'rgba(255,155,195,0)');
+  vg.addColorStop(0.18, 'rgba(255,155,195,0.85)');
+  vg.addColorStop(0.36, 'rgba(255,222,130,0.92)');
+  vg.addColorStop(0.55, 'rgba(145,245,195,0.92)');
+  vg.addColorStop(0.74, 'rgba(145,220,255,0.85)');
+  vg.addColorStop(0.9, 'rgba(205,170,255,0.6)');
+  vg.addColorStop(1.0, 'rgba(205,170,255,0)');
   x.fillStyle = vg; x.fillRect(0, 0, 128, 128);
-  // 가로: 꼬리(투명) → 머리(선명한 빛)
   x.globalCompositeOperation = 'destination-in';
   const hg = x.createLinearGradient(0, 0, 128, 0);
   hg.addColorStop(0.0, 'rgba(255,255,255,0)');
-  hg.addColorStop(0.45, 'rgba(255,255,255,0.65)');
-  hg.addColorStop(0.92, 'rgba(255,255,255,1)');
-  hg.addColorStop(1.0, 'rgba(255,255,255,0.3)');
+  hg.addColorStop(0.5, 'rgba(255,255,255,0.65)');
+  hg.addColorStop(0.88, 'rgba(255,255,255,0.95)');
+  hg.addColorStop(1.0, 'rgba(255,255,255,0)');
   x.fillStyle = hg; x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 })();
@@ -921,50 +888,62 @@ function makePastelWaterTex(jelly) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
 }
 
-// 깨지지 않는 매끈한 픽사 클레이 나무 (열매·파스텔 잎사귀)
+function cloneClayProp(key, jelly, scaleMul = 1) {
+  const entry = GLB_LIB[key]; if (!entry) return null;
+  const m = entry.scene.clone();
+  m.scale.setScalar(entry.scale * scaleMul);
+  m.position.y = -entry.minY * scaleMul;
+  m.traverse(ch => {
+    if (ch.isMesh) {
+      ch.castShadow = true; ch.receiveShadow = true;
+      if (ch.material) {
+        const mt = ch.material.clone();
+        if (typeof mt.metalness === 'number') mt.metalness = 0.0;
+        if (typeof mt.roughness === 'number') mt.roughness = 0.85;
+        if (mt.map) { mt.map.colorSpace = THREE.SRGBColorSpace; mt.emissiveMap = mt.map; mt.emissive = new THREE.Color(0xffffff); mt.emissiveIntensity = 0.28; }
+        if (jelly && mt.color) mt.color.lerp(new THREE.Color(0xffd6f2), 0.35);
+        ch.material = mt;
+      }
+    }
+  });
+  return m;
+}
+
+// TRELLIS 진짜 조각 클레이 사과나무 · 데이지 꽃밭 · 호박 (폴백 포함!)
 function makeTree(x, z, jelly, kind) {
   const g = new THREE.Group();
-  const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, kind === 'palm' ? 3.8 : 2.2, 8, 12), makeClay(0x9a6b48, 0.84));
-  tr.position.y = kind === 'palm' ? 2.1 : 1.4; tr.castShadow = true; g.add(tr);
-  if (kind === 'palm') {
-    const lm = makeClay(jelly ? 0x9df5dc : 0x76cf72, 0.78);
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * 6.28, lf = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.75, 6, 10), lm);
-      lf.scale.set(1.1, 1, 0.45); lf.position.set(Math.cos(a) * 1.1, 4.15, Math.sin(a) * 1.1);
-      lf.rotation.y = -a + 1.57; lf.rotation.x = 1.25; lf.castShadow = true; g.add(lf);
-    }
+  const clayT = cloneClayProp('ClayTree', jelly, 0.88 + Math.random() * 0.28);
+  if (clayT) {
+    clayT.rotation.y = Math.random() * 6.28; g.add(clayT);
   } else {
-    const cols = jelly ? [0xffc4df, 0x9df5dc, 0xffe0f2] : [0x78d172, 0x8be07c, 0x68c26a];
-    const lm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.78);
-    const hiM = makeClay(jelly ? 0xfff0f8 : 0xb3eb90, 0.75);
-    [[0, 3.55, 0, 1.45, lm], [-0.9, 3.05, 0.4, 1.05, lm], [0.9, 3.1, -0.35, 1.02, lm], [0.1, 4.4, 0.12, 0.9, hiM]].forEach(([ox, oy, oz, r, m]) => {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 14), m); s.position.set(ox, oy, oz); s.castShadow = true; g.add(s);
-    });
-    const frM = makeClay(jelly ? 0xffe680 : 0xff7b7b, 0.65);
-    [[-0.7, 2.75, 1.0], [0.8, 3.25, 0.7]].forEach(([fx, fy, fz]) => { const fr = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), frM); fr.position.set(fx, fy, fz); g.add(fr); });
+    const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 2.2, 8, 12), makeClay(0x9a6b48, 0.84));
+    tr.position.y = 1.4; tr.castShadow = true; g.add(tr);
+    const lm = makeClay(jelly ? 0xffc4df : 0x78d172, 0.78);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(1.45, 16, 14), lm); s.position.y = 3.5; s.castShadow = true; g.add(s);
   }
   g.position.set(x, 0, z); return g;
 }
 
 function makeFlower(x, z, jelly) {
   const g = new THREE.Group();
-  const cols = jelly ? [0xffc4df, 0xa8e6ff, 0xfff099, 0xffffff] : [0xffffff, 0xffb3c6, 0xffe680, 0xa8e0ff];
-  const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.38, 4, 6), makeClay(0x63ba62, 0.8)); st.position.y = 0.22; g.add(st);
-  const pm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.75);
-  for (let p = 0; p < 5; p++) {
-    const a = (p / 5) * 6.28;
-    const pet = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), pm);
-    pet.scale.set(1, 0.52, 1); pet.position.set(Math.cos(a) * 0.18, 0.46, Math.sin(a) * 0.18); g.add(pet);
+  const clayF = cloneClayProp('ClayFlower', jelly, 0.8 + Math.random() * 0.45);
+  if (clayF) {
+    clayF.rotation.y = Math.random() * 6.28; g.add(clayF);
+  } else {
+    const cn = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), makeClay(0xffd859, 0.65)); cn.position.y = 0.2; g.add(cn);
   }
-  const cn = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), makeClay(0xffd859, 0.65)); cn.scale.set(1, 0.65, 1); cn.position.y = 0.49; g.add(cn);
   g.position.set(x, 0, z); return g;
 }
 
 function makePumpkin(x, z) {
   const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), makeClay(0xff9447, 0.74)); b.scale.set(1.16, 0.86, 1.16); b.position.y = 0.5; b.castShadow = true;
-  const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), makeClay(0x63ba62, 0.78)); s.position.y = 1.02;
-  g.add(b, s); g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
+  const clayP = cloneClayProp('ClayPumpkin', false, 0.9 + Math.random() * 0.22);
+  if (clayP) {
+    clayP.rotation.y = Math.random() * 6.28; g.add(clayP);
+  } else {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), makeClay(0xff9447, 0.74)); b.scale.set(1.16, 0.86, 1.16); b.position.y = 0.5; b.castShadow = true; g.add(b);
+  }
+  g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
 }
 
 function makeCritter(type, x, z) {
@@ -1065,15 +1044,15 @@ function buildBiome(z, jelly) {
         const pb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), pebMat); pb.scale.set(1.2, 0.35, 1); pb.position.set(px + (Math.random()-0.5)*3, 0.08, p); envGroup.add(pb);
       }
     }
-    // 380개 풍성한 3D 풀숲 (InstancedMesh로 60fps 렉 0%)
-    const gGeo = new THREE.ConeGeometry(0.16, 0.82, 5); gGeo.translate(0, 0.41, 0);
-    const gMat = makeClay(jelly ? 0x7ae8c8 : 0x5ec462, 0.82);
-    const grassInst = new THREE.InstancedMesh(gGeo, gMat, 380);
+    // 뾰족한 원뿔 풀 제거 → 둥글둥글 귀여운 클레이 풀덤불(240개 InstancedMesh, 렉 0%)!
+    const gGeo = new THREE.SphereGeometry(0.28, 8, 6); gGeo.scale(1.25, 0.62, 1.15); gGeo.translate(0, 0.14, 0);
+    const gMat = makeClay(jelly ? 0x8ef0d4 : 0x74d16c, 0.85);
+    const grassInst = new THREE.InstancedMesh(gGeo, gMat, 240);
     const dummy = new THREE.Object3D();
-    for (let i = 0; i < 380; i++) {
-      const gx = (Math.random() - 0.5) * 105, gz = (Math.random() - 0.5) * 105;
-      if (Math.abs(gx + 22) < 5) { dummy.scale.setScalar(0.001); }
-      else { dummy.position.set(gx, 0, gz); dummy.rotation.set((Math.random()-0.5)*0.35, Math.random()*6.28, (Math.random()-0.5)*0.35); dummy.scale.set(0.8+Math.random()*0.7, 0.7+Math.random()*0.9, 0.8+Math.random()*0.7); }
+    for (let i = 0; i < 240; i++) {
+      const gx = (Math.random() - 0.5) * 100, gz = (Math.random() - 0.5) * 100;
+      if (Math.abs(gx + 22) < 6) { dummy.scale.setScalar(0.001); }
+      else { dummy.position.set(gx, 0, gz); dummy.rotation.set(0, Math.random()*6.28, 0); dummy.scale.setScalar(0.75 + Math.random()*0.9); }
       dummy.updateMatrix(); grassInst.setMatrixAt(i, dummy.matrix);
     }
     envGroup.add(grassInst);
@@ -1092,8 +1071,8 @@ function buildBiome(z, jelly) {
     }
     const rail = new THREE.Mesh(new THREE.BoxGeometry(21, 0.16, 0.12), fMat); rail.position.set(0, 0.92, -14); envGroup.add(rail);
 
-    for (let i = 0; i < 42; i++) { const x = (Math.random()-0.5)*115, zz = (Math.random()-0.5)*115; if (Math.hypot(x,zz)<11 || Math.abs(x+22)<6) continue; envGroup.add(makeTree(x, zz, jelly, i%4===0?'palm':'round')); }
-    for (let i = 0; i < 95; i++) { const x = (Math.random()-0.5)*105, zz = (Math.random()-0.5)*105; if (Math.hypot(x,zz)<4 || Math.abs(x+22)<5) continue; envGroup.add(makeFlower(x, zz, jelly)); }
+    for (let i = 0; i < 32; i++) { const x = (Math.random()-0.5)*110, zz = (Math.random()-0.5)*110; if (Math.hypot(x,zz)<11 || Math.abs(x+22)<7) continue; envGroup.add(makeTree(x, zz, jelly, 'round')); }
+    for (let i = 0; i < 36; i++) { const x = (Math.random()-0.5)*95, zz = (Math.random()-0.5)*95; if (Math.hypot(x,zz)<5 || Math.abs(x+22)<6) continue; envGroup.add(makeFlower(x, zz, jelly)); }
     for (let i = 0; i < 16; i++) { const x = (Math.random()-0.5)*90, zz = (Math.random()-0.5)*90; if (Math.hypot(x,zz)<7) continue; makePumpkin(x, zz); }
     for (let i = 0; i < 8; i++) makeCritter(i % 2 ? 'bunny' : 'chick', (Math.random()-0.5)*48, (Math.random()-0.5)*48);
   } else if (z.id === 'desert') {
