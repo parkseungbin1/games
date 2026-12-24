@@ -462,291 +462,119 @@ const SFX = (() => {
   };
 })();
 
-/* ==================== 3. 픽사 클레이 동화책 3D 공룡 & 강철 탱크 빌더 ==================== */
+/* ==================== 3. 2.5D 픽사 클레이 스프라이트 엔진 (나노바나나 투명 PNG + 탄성 애니메이션) ==================== */
+const TEX_LOADER = new THREE.TextureLoader();
+const CLAY_URLS = {
+  trex: 'assets/sprites/trex.png',
+  tricera: 'assets/sprites/tricera.png',
+  spino: 'assets/sprites/spino.png',
+  raptor: 'assets/sprites/raptor.png',
+  tank: 'assets/sprites/tank.png',
+  tree: 'assets/sprites/tree.png',
+  flower: 'assets/sprites/flower.png',
+  pumpkin: 'assets/sprites/pumpkin.png'
+};
+const CLAY_TEX = {};
+for (const k in CLAY_URLS) {
+  const tx = TEX_LOADER.load(CLAY_URLS[k]);
+  tx.colorSpace = THREE.SRGBColorSpace;
+  CLAY_TEX[k] = tx;
+}
+
+function spriteKeyFor(sp) {
+  if (sp === 'tank') return 'tank';
+  if (sp === 'triceratops' || sp === 'ankylo' || sp === 'stegosaurus') return 'tricera';
+  if (sp === 'spino' || sp === 'brachiosaurus' || sp === 'para') return 'spino';
+  if (sp === 'raptor' || sp === 'dilopho' || sp === 'carno' || sp === 'pachy') return 'raptor';
+  return 'trex';
+}
+// 20종 공룡이 각자 고유한 색감을 갖도록 자연스러운 CSS hue 필터 매핑
+const DINO_HUE = [0, 0, 0, -135, 38, 210, 85, 165, -25, 275, 0, 15, -22, -80, -165, 65, -145, -95, -120, -45];
+
 function makeClay(hex, rough = 0.8) {
   return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.02 });
 }
-function makeMat(hex, jelly) {
-  const c = new THREE.Color(hex);
-  if (jelly) c.lerp(new THREE.Color(0xffd6ec), 0.36);
-  else c.lerp(new THREE.Color(0xfff5e4), 0.24); // 나노바나나 보스 카드 같은 보드라운 파스텔 점토 톤
-  return new THREE.MeshStandardMaterial({ color: c, roughness: 0.78, metalness: 0.02 });
-}
 
-function addCuteFace(parent, y, z, sep, jelly) {
-  const eyeDark = new THREE.MeshPhongMaterial({ color: 0x1a1210, shininess: 200, specular: 0xffffff });
-  [-1, 1].forEach(s => {
-    // 픽사 클레이 인형 같은 초롱초롱 큰 눈 + 이중 하이라이트 + 보드라운 분홍 볼터치
-    const w = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
-    w.scale.set(0.92, 1.08, 0.86); w.position.set(s * sep, y, z);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), eyeDark);
-    p.position.set(s * (sep + 0.015), y - 0.01, z + 0.11);
-    const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    h1.position.set(s * (sep - 0.03), y + 0.065, z + 0.22);
-    const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    h2.position.set(s * (sep + 0.055), y - 0.055, z + 0.22);
-    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), new THREE.MeshBasicMaterial({ color: jelly ? 0xff7eb6 : 0xff9ea8, transparent: true, opacity: 0.62 }));
-    blush.scale.set(1.3, 0.62, 0.4); blush.position.set(s * (sep + 0.12), y - 0.2, z + 0.09);
-    parent.add(w, p, h1, h2, blush);
-  });
-  // 귀여운 작은 미소 곡선
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x5c2d1c }));
-  smile.rotation.z = Math.PI; smile.position.set(0, y - 0.28, z + 0.42); parent.add(smile);
-}
-
-function addCuteLeg(parent, mat, x, y, z, h, r) {
-  const piv = new THREE.Group(); piv.position.set(x, y, z);
-  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.85, h * 0.44, 8, 12), mat);
-  leg.position.y = -h * 0.44; leg.castShadow = true;
-  const foot = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 12, 10), mat);
-  foot.scale.set(1.0, 0.6, 1.32); foot.position.set(0, -h * 0.84, r * 0.28); foot.castShadow = true;
-  const toeMat = makeClay(0xfffaf0, 0.72);
-  for (let t = -1; t <= 1; t++) {
-    const toe = new THREE.Mesh(new THREE.SphereGeometry(r * 0.27, 8, 6), toeMat);
-    toe.position.set(t * r * 0.42, -h * 0.9, r * 1.12); piv.add(toe);
-  }
-  piv.add(leg, foot); parent.add(piv); return piv;
-}
-
-function makeCuteDino(species, hex, jelly) {
+function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
-  const mMain = makeMat(hex, jelly);
-  const mBelly = makeMat('#fff4dc', jelly);
-  const darkCol = new THREE.Color(hex).lerp(new THREE.Color(0xfff5e4), 0.1).multiplyScalar(0.78);
-  const mDark = makeClay(darkCol, 0.8);
-  const mAcc = makeMat(jelly ? '#ffd6ec' : '#ffb469', jelly);
-  const mIvory = makeClay(0xfffaf0, 0.72);
-  const anim = { rig, legs: [], arms: [], tail: null, head: null };
+  const sk = spriteKeyFor(species);
+  const tint = new THREE.Color(0xffffff);
+  if (jelly) tint.set(0xffe6f7);
+  else if (dinoIdx >= 0 && ![0, 1, 2, 10].includes(dinoIdx)) tint.lerp(new THREE.Color(hex), 0.28);
 
-  if (species === 'tank') {
-    const treadMat = makeClay(0x46515e, 0.82);
-    [-0.92, 0.92].forEach(tx => {
-      const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.55, 8, 12), treadMat);
-      tr.rotation.x = Math.PI / 2; tr.position.set(tx, 0.34, 0); tr.castShadow = true; rig.add(tr);
-    });
-    const hull = new THREE.Mesh(new THREE.SphereGeometry(1.06, 18, 14), makeClay(0x637385, 0.75));
-    hull.scale.set(1.05, 0.56, 1.14); hull.position.set(0, 0.65, 0); hull.castShadow = true; rig.add(hull);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 14), makeClay(0xff7b7b, 0.72));
-    dome.scale.set(1, 0.72, 1); dome.position.set(0, 1.2, -0.05); dome.castShadow = true; rig.add(dome);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.35, 12), makeClay(0xffe066, 0.68));
-    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.28, 1.05); rig.add(barrel);
-    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), new THREE.MeshBasicMaterial({ color: 0xff5964 })); flag.position.set(-0.28, 2.0, -0.3); rig.add(flag);
-    addCuteFace(rig, 0.74, 0.96, 0.42, jelly);
-    root.userData.anim = anim; return root;
-  }
+  const h = species === 'tank' ? 2.5 : (species === 'brachiosaurus' ? 3.5 : 2.95);
+  const w = species === 'tank' ? 2.85 : 2.95;
+  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX[sk], color: tint, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  card.position.y = h * 0.48;
+  rig.add(card);
 
-  const isQuad = species === 'triceratops' || species === 'stegosaurus' || species === 'ankylo' || species === 'brachiosaurus';
-  // 둥글고 통통한 인형 몸통 (Sphere + 살짝 앞으로 기울어진 귀여운 자세)
-  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.78, 18, 16), mMain);
-  torso.scale.set(isQuad ? 0.98 : 0.94, isQuad ? 0.88 : 1.02, isQuad ? 1.32 : 1.16);
-  torso.position.set(0, isQuad ? 0.98 : 1.12, 0); torso.rotation.x = isQuad ? 0 : 0.14; torso.castShadow = true; rig.add(torso);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 14), mBelly);
-  belly.scale.set(0.84, 0.85, 1.02); belly.position.set(0, isQuad ? 0.72 : 0.94, 0.26); rig.add(belly);
+  // 바닥 부드러운 원형 그림자
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.24, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; root.add(sh);
 
-  // 등 무늬 반점 (둥글고 부드럽게)
-  for (let s = 0; s < 3; s++) {
-    const spot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mDark);
-    spot.scale.set(1.4, 0.35, 0.8); spot.position.set(0, (isQuad ? 1.62 : 1.72) - s * 0.1, 0.28 - s * 0.36); rig.add(spot);
-  }
-
-  // 통통한 꼬리 (부드럽게 테이퍼)
-  const tailPiv = new THREE.Group(); tailPiv.position.set(0, isQuad ? 0.92 : 0.98, isQuad ? -0.82 : -0.7); rig.add(tailPiv);
-  const t1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), mMain); t1.scale.set(0.88, 0.82, 1.35); t1.position.z = -0.34; t1.castShadow = true;
-  const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 10), mMain); t2.rotation.x = -Math.PI / 2; t2.position.z = -0.95;
-  tailPiv.add(t1, t2); anim.tail = tailPiv;
-  if (species === 'ankylo') {
-    const club = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), mIvory); club.position.z = -1.35; tailPiv.add(club);
-  } else if (species === 'stegosaurus') {
-    [-0.2, 0.2].forEach(sx => { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.44, 6), mIvory); sp.rotation.z = sx * -2.6; sp.position.set(sx, 0.16, -0.98); tailPiv.add(sp); });
-  }
-
-  // 둥글둥글 귀여운 머리 (구체 + 통통한 둥근 주둥이!)
-  const headG = new THREE.Group();
-  headG.position.set(0, species === 'brachiosaurus' ? 2.55 : (isQuad ? 1.32 : 1.96), species === 'brachiosaurus' ? 0.88 : (isQuad ? 0.94 : 0.62));
-  rig.add(headG); anim.head = headG;
-
-  if (species === 'brachiosaurus') {
-    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 1.25, 6, 10), mMain);
-    neck.rotation.x = 0.22; neck.position.set(0, 1.85, 0.7); neck.castShadow = true; rig.add(neck);
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 12), mMain); hd.scale.set(0.95, 0.92, 1.18); hd.castShadow = true; headG.add(hd);
-    addCuteFace(headG, 0.12, 0.34, 0.24, jelly);
-  } else {
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 14), mMain); cr.scale.set(1.02, 0.94, 1.0); cr.castShadow = true; headG.add(cr);
-    const sn = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 12), mMain); sn.scale.set(1.02, 0.72, 1.12); sn.position.set(0, -0.1, 0.44); sn.castShadow = true; headG.add(sn);
-    const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), mBelly); jaw.scale.set(0.96, 0.48, 1.08); jaw.position.set(0, -0.32, 0.34); headG.add(jaw);
-    [-0.14, 0.14].forEach(nx => {
-      const nos = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), new THREE.MeshBasicMaterial({ color: 0x3a2016 }));
-      nos.position.set(nx, 0.0, 0.88); headG.add(nos);
-    });
-    if (!isQuad) {
-      [-0.24, 0.24].forEach(tx => {
-        const th = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.26, 0.66); headG.add(th);
-      });
-    }
-    addCuteFace(headG, 0.2, 0.34, 0.32, jelly);
-  }
-
-  // 종별 귀여운 둥근 파츠 (공룡별 뚜렷한 특색!)
-  if (species === 'spino') {
-    for (let i = 0; i < 6; i++) {
-      const sail = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.56 + Math.sin(i * 0.62) * 0.52, 5, 8), i % 2 ? mAcc : mIvory);
-      sail.position.set(0, 1.82 + Math.sin(i * 0.62) * 0.16, 0.48 - i * 0.22); rig.add(sail);
-    }
-  } else if (species === 'carno') {
-    [-0.28, 0.28].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 8), mIvory); h.position.set(hx, 0.58, 0.08); h.rotation.z = hx * -0.5; headG.add(h); });
-  } else if (species === 'dilopho') {
-    // 딜로포사우루스: 화려한 부채꼴 목 프릴 + 쌍볏!
-    [-1, 1].forEach(sd => {
-      const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.26, 0.08, 14), makeClay(0xffe07d, 0.75));
-      fr.rotation.x = Math.PI / 2; fr.rotation.z = sd * 0.32; fr.position.set(sd * 0.48, -0.05, -0.22); headG.add(fr);
-      const cr = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.28, 4, 8), makeClay(0xb98eff, 0.75));
-      cr.position.set(sd * 0.16, 0.52, 0.12); headG.add(cr);
-    });
-  } else if (species === 'pachy') {
-    // 파키케팔로사우루스: 반짝이는 황금 박치기 돔 + 볼 가시!
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 12), new THREE.MeshPhongMaterial({ color: 0xffd859, shininess: 140 }));
-    dome.scale.set(0.92, 0.68, 0.98); dome.position.set(0, 0.44, 0.04); headG.add(dome);
-    for (let k = -2; k <= 2; k++) { const st = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 5), mIvory); st.position.set(k * 0.2, 0.22, -0.45); st.rotation.x = -1.2; headG.add(st); }
-  } else if (species === 'ankylo') {
-    // 안킬로사우루스: 단단한 갑옷 등껍질 + 옆면 가시!
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.84, 14, 12), mDark); sh.scale.set(1.06, 0.52, 1.38); sh.position.set(0, 1.32, 0); rig.add(sh);
-    for (let k = -1; k <= 1; k++) [-0.88, 0.88].forEach(sx => { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), mIvory); sp.rotation.z = sx > 0 ? -1.4 : 1.4; sp.position.set(sx, 1.18, k * 0.46); rig.add(sp); });
-  } else if (species === 'raptor') {
-    for (let f = 0; f < 3; f++) { const fe = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 4, 6), mAcc); fe.position.set(0, 0.54 - f * 0.06, -0.26 - f * 0.14); fe.rotation.x = -0.65; headG.add(fe); }
-  } else if (species === 'triceratops') {
-    const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.76, 0.16, 16), mAcc); fr.rotation.x = Math.PI / 2 - 0.25; fr.position.set(0, 0.24, -0.28); headG.add(fr);
-    [-0.28, 0.28].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.66, 8), mIvory); h.rotation.x = 1.25; h.position.set(hx, 0.32, 0.54); headG.add(h); });
-    const nh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.36, 8), mIvory); nh.rotation.x = 0.7; nh.position.set(0, 0.12, 0.74); headG.add(nh);
-  } else if (species === 'stegosaurus') {
-    for (let p = 0; p < 5; p++) {
-      [-0.22, 0.22].forEach(px => {
-        const pl = new THREE.Mesh(new THREE.SphereGeometry(0.24 + (p === 2 ? 0.08 : 0), 8, 8), mAcc);
-        pl.scale.set(0.35, 1.35, 0.95); pl.position.set(px, 1.68 - Math.abs(p - 2) * 0.09, 0.48 - p * 0.3); rig.add(pl);
-      });
-    }
-  } else if (species === 'para') {
-    const cr = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.65, 6, 8), mAcc); cr.rotation.x = 0.68; cr.position.set(0, 0.5, -0.34); headG.add(cr);
-  }
-
-  // 통통한 둥근 다리 & 짧은 앞발
-  if (isQuad) {
-    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, 0.5, 0.62, 0.22));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, 0.5, 0.62, 0.22));
-    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, -0.5, 0.62, 0.22));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, -0.5, 0.62, 0.22));
-  } else {
-    anim.legs.push(addCuteLeg(rig, mMain, -0.4, 0.76, -0.02, 0.76, 0.25));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.4, 0.76, -0.02, 0.76, 0.25));
-    [-0.56, 0.56].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.22, 5, 8), mMain);
-      arm.position.set(ax, 1.14, 0.48); arm.rotation.x = -0.6; rig.add(arm); anim.arms.push(arm);
-    });
-  }
-  root.userData.anim = anim;
+  root.userData.anim = { rig, card, baseH: h, facing: 1 };
   return root;
 }
 
 function animateCuteDino(root, t, moving) {
   const a = root.userData.anim; if (!a) return;
-  const spd = moving ? 10 : 2.6, amp = moving ? 0.52 : 0.04;
-  a.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * spd + (i % 2 ? Math.PI : 0)) * amp; });
-  a.rig.position.y = moving ? Math.abs(Math.sin(t * spd)) * 0.14 : Math.sin(t * 2.6) * 0.04;
-  if (a.tail) a.tail.rotation.y = Math.sin(t * (moving ? 7 : 3)) * 0.26;
-  if (a.head) a.head.rotation.x = Math.sin(t * 2.5) * 0.06;
+  const spd = moving ? 13 : 3.2;
+  const bounce = moving ? Math.abs(Math.sin(t * spd)) * 0.26 : Math.sin(t * spd) * 0.04;
+  const sq = moving ? Math.sin(t * spd * 2) * 0.075 : Math.sin(t * spd) * 0.025;
+  a.rig.position.y = bounce;
+  a.card.scale.set((1 - sq) * (a.facing || 1), 1 + sq, 1);
+  a.card.rotation.z = moving ? Math.sin(t * spd) * 0.1 : Math.sin(t * 2.2) * 0.02;
 }
 
 function buildHunter(dinoIdx, forceStage) {
-  const d = DINOS[dinoIdx ?? SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor];
-  const evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
+  const idx = dinoIdx ?? SAVE.dino;
+  const d = DINOS[idx], evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
   const jelly = SAVE.theme === 'jelly';
-  const g = makeCuteDino(d[1], d[3], jelly);
+  const g = makeCuteDino(d[1], d[3], jelly, idx);
   const rig = g.userData.anim.rig;
   rig.scale.setScalar(evo.scale);
 
-  // 투구 & 갑옷
-  if (SAVE.helm > 0 && g.userData.anim.head) {
-    const hm = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.38, 1.18), new THREE.MeshPhongMaterial({ color: h.col, shininess: 90 }));
-    hm.position.set(0, 0.42, 0); g.userData.anim.head.add(hm);
-  }
-  if (SAVE.armor > 0) {
-    const am = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.65, 1.05), new THREE.MeshPhongMaterial({ color: ar.col, shininess: 90 }));
-    am.position.set(0, 1.12, 0.05); rig.add(am);
-  }
-  // 5단계 진화 외형
-  if (evo.stage >= 2) {
-    const spMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, emissive: 0x553300, shininess: 100 });
-    for (let s = 0; s < 4; s++) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.44, 5), spMat);
-      sp.position.set(0, 1.72 - s * 0.1, 0.38 - s * 0.36); sp.rotation.x = -0.3; rig.add(sp);
-    }
-  }
-  if (evo.stage >= 3) {
-    const paMat = new THREE.MeshPhongMaterial({ color: jelly ? 0x8df0d4 : 0xffca3a, shininess: 120 });
-    [-0.78, 0.78].forEach(sx => { const pa = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), paMat); pa.position.set(sx, 1.48, 0.2); rig.add(pa); });
-  }
   let aura = null, orbs = null;
-  if (evo.stage >= 4 && g.userData.anim.head) {
-    const crown = new THREE.Group(); crown.position.set(0, 0.56, 0.05);
-    const crMat = new THREE.MeshPhongMaterial({ color: 0xffd166, emissive: 0x664400, shininess: 140 });
+  if (evo.stage >= 2) {
+    // 2단계+: 발밑 부드러운 빛의 링
+    aura = new THREE.Mesh(new THREE.RingGeometry(1.05 * evo.scale, 1.38 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: evo.stage >= 4 ? (jelly ? 0xffb3d1 : 0xffd859) : 0x7ef0b8, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.07; g.add(aura);
+  }
+  if (evo.stage >= 4) {
+    // 4단계+: 머리 위 반짝이는 3D 황금 왕관!
+    const crown = new THREE.Group(); crown.position.set(0, 2.95, 0.18);
+    const crMat = new THREE.MeshPhongMaterial({ color: 0xffd859, emissive: 0x664400, shininess: 140 });
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), crMat); band.rotation.x = Math.PI / 2; crown.add(band);
     for (let c = 0; c < 5; c++) { const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), crMat); pt.position.set(Math.cos(ca) * 0.32, 0.16, Math.sin(ca) * 0.32); crown.add(pt); }
-    g.userData.anim.head.add(crown);
-    aura = new THREE.Mesh(new THREE.RingGeometry(1.15 * evo.scale, 1.48 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
-    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.09; g.add(aura);
+    rig.add(crown);
   }
   if (evo.stage >= 5) {
-    const wMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xc77dff : 0xff9f1c, emissive: 0x662200, shininess: 130, side: THREE.DoubleSide });
-    [-1, 1].forEach(side => { const wg = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.65, 4), wMat); wg.position.set(side * 0.92, 1.78, -0.15); wg.rotation.z = side * -0.95; rig.add(wg); });
-    orbs = new THREE.Group(); orbs.position.y = 1.6 * evo.scale;
+    // 5단계: 3개 회전 수정 별 위성
+    orbs = new THREE.Group(); orbs.position.y = 1.65 * evo.scale;
     for (let o = 0; o < 3; o++) {
       const oa = (o / 3) * 6.28;
-      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: o === 0 ? 0x4cc9f0 : (o === 1 ? 0xffd166 : 0xff8fa3) }));
-      orb.position.set(Math.cos(oa) * 1.9, Math.sin(oa * 2) * 0.25, Math.sin(oa) * 1.9); orbs.add(orb);
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color: o === 0 ? 0x7ad7ff : (o === 1 ? 0xffe96b : 0xff85b3) }));
+      orb.position.set(Math.cos(oa) * 2.0, Math.sin(oa * 2) * 0.25, Math.sin(oa) * 2.0); orbs.add(orb);
     }
     g.add(orbs);
   }
 
-  // 원작 스타일 뼈다귀 고기 몽둥이 (위쪽으로 귀엽게 치켜든 자세)
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.84, 1.24, 0.36);
+  // 무지개 궤적 추적용 투명 무기 스윙 암
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.35, 0.35);
   wepPivot.rotation.set(-0.92, 0, -0.24);
-  const boneMat = new THREE.MeshLambertMaterial({ color: 0xfff3d6 });
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.2, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.52;
-  [-0.14, 0.14].forEach(bx => { const kn = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), boneMat); kn.position.set(bx, 0, -0.05); wepPivot.add(kn); });
-  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 45 }));
-  meat.scale.set(0.95, 0.95, 1.32); meat.position.z = 1.48; meat.castShadow = true;
-  const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip }));
-  cut.rotation.x = Math.PI / 2; cut.position.z = 2.18;
-  const mar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), boneMat); mar.rotation.x = Math.PI / 2; mar.position.z = 2.2;
-  // 무지개 궤적 추적용 앵커 (손잡이 ~ 무기 끝)
   const wBase = new THREE.Object3D(); wBase.position.set(0, 0, 0.45);
-  const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 2.35);
-  wepPivot.add(handle, meat, cut, mar, wBase, wTip); rig.add(wepPivot);
+  const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 2.55);
+  wepPivot.add(wBase, wTip); rig.add(wepPivot);
   g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
 }
 
-/* ==================== 4. 20종 공룡 & 4보스 실제 3D 썸네일 자동 촬영기 ==================== */
+/* ==================== 4. 20종 공룡 & 4보스 픽사 클레이 썸네일 ==================== */
 const DINO_THUMBS = [], BOSS_THUMBS = [];
 function bake3DThumbs() {
-  const cv = document.createElement('canvas'); cv.width = 160; cv.height = 136;
-  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.setSize(160, 136, false);
-  const sc = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x779988, 1.2));
-  const dl = new THREE.DirectionalLight(0xfff5d6, 1.15); dl.position.set(4, 7, 6); sc.add(dl);
-  const cm = new THREE.PerspectiveCamera(36, 160 / 136, 0.1, 40);
-  cm.position.set(3.2, 2.25, 3.6); cm.lookAt(0, 1.15, 0.1);
-  DINOS.forEach((d, i) => {
-    const m = makeCuteDino(d[1], d[3], false);
-    m.rotation.y = 0.25; sc.add(m); r.render(sc, cm);
-    DINO_THUMBS[i] = cv.toDataURL('image/png'); sc.remove(m);
-  });
-  ZONES.forEach((z, i) => {
-    const m = makeCuteDino(z.bSp, z.bCol, false);
-    m.rotation.y = 0.35; sc.add(m); r.render(sc, cm);
-    BOSS_THUMBS[i] = cv.toDataURL('image/png'); sc.remove(m);
-  });
-  r.dispose();
+  DINOS.forEach((d, i) => { DINO_THUMBS[i] = CLAY_URLS[spriteKeyFor(d[1])]; });
+  ZONES.forEach((z, i) => { BOSS_THUMBS[i] = CLAY_URLS[spriteKeyFor(z.bSp)]; });
 }
 
 function gearSVG(tab, it) {
@@ -871,56 +699,33 @@ stumpGroup.add(stumpBark, stumpTop); scene.add(stumpGroup);
 let envGroup = new THREE.Group(); scene.add(envGroup);
 let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [];
 
-// 몽실몽실 픽사 클레이 나무
+// 2.5D 나노바나나 픽사 클레이 나무·데이지 꽃밭·호박!
 function makeTree(x, z, jelly, kind) {
   const g = new THREE.Group();
-  const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, kind === 'palm' ? 4.0 : 2.3, 8, 12), makeClay(0xa0714f, 0.85));
-  tr.position.y = kind === 'palm' ? 2.2 : 1.45; tr.castShadow = true; g.add(tr);
-  if (kind === 'palm') {
-    const lm = makeClay(jelly ? 0x9df5dc : 0x76cf72, 0.78);
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * 6.28, lf = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.85, 6, 10), lm);
-      lf.scale.set(1.1, 1, 0.45); lf.position.set(Math.cos(a) * 1.15, 4.35, Math.sin(a) * 1.15);
-      lf.rotation.y = -a + 1.57; lf.rotation.x = 1.25; lf.castShadow = true; g.add(lf);
-    }
-    for (let b = 0; b < 3; b++) { const co = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), makeClay(0xffe27a, 0.72)); co.position.set(Math.cos(b * 2.1) * 0.4, 3.95, Math.sin(b * 2.1) * 0.4); g.add(co); }
-  } else if (kind === 'pine') {
-    const lm = makeClay(jelly ? 0xc7b3ff : 0x62b870, 0.8);
-    [0, 1, 2].forEach(k => { const c = new THREE.Mesh(new THREE.ConeGeometry(1.65 - k * 0.35, 1.85, 16), lm); c.position.y = 2.4 + k * 1.05; c.castShadow = true; g.add(c); });
-  } else {
-    const cols = jelly ? [0xffc4df, 0x9df5dc, 0xffe0f2] : [0x7ad474, 0x8de07e, 0x6ac46c];
-    const lm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.8);
-    const hiM = makeClay(jelly ? 0xfff0f8 : 0xb3eb90, 0.78);
-    [[0, 3.65, 0, 1.55, lm], [-0.95, 3.15, 0.45, 1.12, lm], [0.95, 3.2, -0.35, 1.08, lm], [0.1, 4.55, 0.15, 0.96, hiM]].forEach(([ox, oy, oz, r, m]) => {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 14), m); s.position.set(ox, oy, oz); s.castShadow = true; g.add(s);
-    });
-    // 귀여운 파스텔 열매 2개
-    const frM = makeClay(jelly ? 0xffe680 : 0xff8585, 0.65);
-    [[-0.75, 2.8, 1.1], [0.85, 3.3, 0.75]].forEach(([fx, fy, fz]) => { const fr = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), frM); fr.position.set(fx, fy, fz); g.add(fr); });
-  }
+  const sc = kind === 'palm' ? 5.6 : (kind === 'pine' ? 5.1 : 5.4);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.75, 18), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.22, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
+  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX.tree, color: jelly ? 0xffd6f2 : 0xffffff, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(sc, sc), mat);
+  sp.position.y = sc * 0.47; g.add(sp);
   g.position.set(x, 0, z); return g;
 }
 
-// 5장 꽃잎 통통한 동화책 데이지 꽃!
 function makeFlower(x, z, jelly) {
   const g = new THREE.Group();
-  const cols = jelly ? [0xffc4df, 0xa8e6ff, 0xfff099, 0xffffff] : [0xffffff, 0xffb3c6, 0xffe680, 0xa8e0ff];
-  const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.38, 4, 6), makeClay(0x63ba62, 0.8)); st.position.y = 0.22; g.add(st);
-  const pm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.75);
-  for (let p = 0; p < 5; p++) {
-    const a = (p / 5) * 6.28;
-    const pet = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), pm);
-    pet.scale.set(1, 0.52, 1); pet.position.set(Math.cos(a) * 0.18, 0.46, Math.sin(a) * 0.18); g.add(pet);
-  }
-  const cn = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), makeClay(0xffd859, 0.65)); cn.scale.set(1, 0.65, 1); cn.position.y = 0.49; g.add(cn);
+  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX.flower, color: jelly ? 0xffe0f5 : 0xffffff, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.55), mat);
+  sp.position.y = 0.72; g.add(sp);
   g.position.set(x, 0, z); return g;
 }
 
 function makePumpkin(x, z) {
   const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), makeClay(0xff9447, 0.74)); b.scale.set(1.16, 0.86, 1.16); b.position.y = 0.5; b.castShadow = true;
-  const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), makeClay(0x63ba62, 0.78)); s.position.y = 1.02;
-  g.add(b, s); g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.85, 14), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.22, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.65), new THREE.MeshBasicMaterial({ map: CLAY_TEX.pumpkin, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide }));
+  sp.position.y = 0.78; g.add(sp);
+  g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
 }
 
 function makeCritter(type, x, z) {
@@ -1338,11 +1143,12 @@ function loop(now) {
     }
 
     pMesh.position.set(player.x, player.y, player.z);
-    pMesh.rotation.y = player.rot + (player.spinT > 0 ? player.spinT * 22 : 0);
-    // 찰진 3단 콤보 스윙 & 실시간 무지개 무기 궤적 업데이트!
+    if (Math.abs(ix) > 0.1) pMesh.userData.anim.facing = ix > 0 ? 1 : -1;
+    // 2.5D 스탠디는 항상 카메라 정면을 바라보며 회전 공격 시에만 360도 스핀!
+    pMesh.rotation.y = player.spinT > 0 ? player.spinT * 22 : 0;
     const sw = player.swingT > 0 ? Math.sin(player.swingT * 22) : 0;
-    pMesh.userData.wep.rotation.set(-0.92 + Math.abs(sw) * 1.15, sw * 1.75 * player.swingDir, -0.24 - sw * 0.55);
-    pMesh.userData.anim.rig.rotation.y = sw * 0.32 * player.swingDir;
+    pMesh.userData.wep.rotation.set(-0.92 + Math.abs(sw) * 1.15, sw * 1.85 * player.swingDir, -0.24 - sw * 0.55);
+    pMesh.userData.anim.rig.rotation.z = -sw * 0.18 * player.swingDir;
     if (pMesh.userData.aura) pMesh.userData.aura.rotation.z = t * 1.1;
     if (pMesh.userData.orbs) pMesh.userData.orbs.rotation.y = t * 1.6;
     animateCuteDino(pMesh, t, m > 0.1);
@@ -1412,7 +1218,10 @@ function loop(now) {
         const o = foes[fj], ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz), sep = f.r + o.r + 0.9;
         if (od > 0.01 && od < sep) { f.x += (ox / od) * (sep - od) * 3 * dt; f.z += (oz / od) * (sep - od) * 3 * dt; }
       }
-      f.mesh.position.set(f.x, 0, f.z); animateCuteDino(f.mesh, t + f.maxHp, mv);
+      f.mesh.position.set(f.x, 0, f.z);
+      f.mesh.rotation.y = 0; // 2.5D 스탠디가 카메라 정면을 향하도록 유지
+      f.mesh.userData.anim.facing = (dx >= 0 ? 1 : -1);
+      animateCuteDino(f.mesh, t + f.maxHp, mv);
       // 피격 찌그러짐(Squash & Stretch)
       if (f.squashT > 0) {
         f.squashT -= dt;
@@ -1475,7 +1284,7 @@ function loop(now) {
     camera.position.lerp(new THREE.Vector3(camX, 2.75, 7.2), Math.min(1, dt * 6));
     camera.lookAt(camX * 0.45, 1.55, 0);
     if (showcaseMesh) {
-      showcaseMesh.rotation.y = Math.sin(t * 0.7) * 0.45 - 0.35;
+      showcaseMesh.rotation.y = 0;
       if (showcaseMesh.userData.aura) showcaseMesh.userData.aura.rotation.z = t * 1.1;
       if (showcaseMesh.userData.orbs) showcaseMesh.userData.orbs.rotation.y = t * 1.6;
       animateCuteDino(showcaseMesh, t, false);
@@ -1516,11 +1325,11 @@ function refreshAllUI() {
   document.getElementById('d-lv').textContent = `헌터 Lv.${SAVE.lv}`;
   document.getElementById('z-lv').textContent = `헌터 Lv.${SAVE.lv}`;
 
-  // 20종 공룡 카드 (실제 3D 썸네일!)
+  // 20종 공룡 카드 (나노바나나 픽사 클레이 스프라이트!)
   const filtered = DINOS.map((d, i) => ({ d, i })).filter(x => dietFilter === 'all' || x.d[2] === dietFilter);
   document.getElementById('dino-grid').innerHTML = filtered.map(({ d, i }) => `
     <div class="dcard ${i === SAVE.dino ? 'on' : ''}" data-i="${i}">
-      <img src="${DINO_THUMBS[i]}" alt="${d[0]}">
+      <img src="${DINO_THUMBS[i]}" alt="${d[0]}" style="filter:hue-rotate(${DINO_HUE[i] || 0}deg)">
       <div class="dn">${d[0]}</div>
       <span class="diet-tag ${d[2]}">${d[2] === 'meat' ? '육식' : '초식'}</span>
       <div class="ds">공격 ${d[5]} 방어 ${d[6]} 속도 ${d[7].toFixed(1)}</div>
