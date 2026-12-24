@@ -573,11 +573,19 @@ function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
         ch.castShadow = true; ch.receiveShadow = true;
         if (ch.material) {
           const m = ch.material.clone();
+          // TRELLIS GLB는 metalness가 높게 나와 어둡게 보이므로 0으로 내리고 부드러운 발광 보정으로 원색 파스텔 복원!
+          if (typeof m.metalness === 'number') m.metalness = 0.0;
+          if (typeof m.roughness === 'number') m.roughness = 0.86;
+          if (m.map) {
+            m.map.colorSpace = THREE.SRGBColorSpace;
+            m.emissiveMap = m.map;
+            m.emissive = new THREE.Color(0xffffff);
+            m.emissiveIntensity = 0.34;
+          }
           if (m.color) {
             if (jelly) m.color.lerp(new THREE.Color(0xffd6f2), 0.45);
             else if (dinoIdx >= 0 && ![0, 1, 10].includes(dinoIdx)) m.color.lerp(tintCol, 0.35);
           }
-          if (typeof m.roughness === 'number') m.roughness = 0.76;
           ch.material = m;
         }
       }
