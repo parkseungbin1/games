@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>돌아온 원시인 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--bg:#283618;--card:#fefae0;--ink:#283618;--accent:#dda15e;--line:#bc6c25}
+body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f5f0ff;--accent:#ffb3d1;--line:#4d458f}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.scr.on{display:flex}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}
+.btn{border:none;border-radius:14px;padding:11px 18px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-main{background:linear-gradient(180deg,#ffd166,#e76f51);color:#fff}
+.btn-dark{background:rgba(120,120,140,.2);color:var(--ink);border:1.5px solid var(--line)}
+.mounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc{border:2px solid var(--line);border-radius:14px;padding:10px 6px;cursor:pointer;font-size:12px;font-weight:800}
+.mc.on{background:rgba(221,161,94,.28);border-color:#e76f51}
+
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
+#hud.on{display:block}
+.top-bar{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(20,24,18,.82);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:900;border:1.5px solid rgba(255,255,255,.25)}
+.bot-hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="scr-title" class="scr on">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🦴 테마: 원시인</button>
+    </div>
+    <h1 id="t-h1" style="font-size:28px">🦴 돌아온 원시인</h1>
+    <p style="font-size:13.5px;opacity:.85">공룡을 타고 음식을 모아 가족 동굴로 가져오세요! 친구 봇들과 함께 부족 동굴을 키워요.</p>
+    <div class="mounts" id="mounts">
+      <div class="mc on" data-m="0"><div style="font-size:30px">🦎</div><b>랩터</b><div>빠른 속도 · 가방 5</div></div>
+      <div class="mc" data-m="1"><div style="font-size:30px">🦕</div><b>트리케라</b><div>큰 가방 8 · 튼튼함</div></div>
+      <div class="mc" data-m="2"><div style="font-size:30px">🦖</div><b>티라노</b><div>맹수 격퇴 · 가방 6</div></div>
+    </div>
+    <button class="btn btn-main" id="btn-go" style="font-size:16px">▶ 사냥 출발!</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="top-bar">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="pill" id="h-bag">🎒 가방 0/5</span>
+      <span class="pill" id="h-cave">⛺ 동굴 Lv.1 (0/15)</span>
+      <span class="pill" id="h-hp">❤️ 100</span>
+    </div>
+    <button class="btn btn-dark" id="btn-home" style="pointer-events:auto;background:rgba(20,24,18,.85);color:#fff;padding:7px 12px">🏠</button>
+  </div>
+  <div class="bot-hint">WASD / 방향키 이동 · Space 돌진 · 음식을 모아 중앙 ⛺ 가족 동굴로 반납하세요!</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const MOUNTS = [
+  { name:'랩터', em:'🦎', spd:260, cap:5, hp:100 },
+  { name:'트리케라', em:'🦕', spd:210, cap:8, hp:140 },
+  { name:'티라노', em:'🦖', spd:230, cap:6, hp:120, fierce:true }
+];
+const FOODS = [['🍖',3],['🍓',1],['🥚',2],['🍗',4],['🍌',1]];
+const WORLD = 850;
+let theme = 'original', mountIdx = 0, playing = false, keys = {};
+let player, foods = [], beasts = [], bots = [], floats = [];
+let caveLv = 1, caveFood = 0, cam = { x: 0, y: 0 };
+
+function start() {
+  const m = MOUNTS[mountIdx];
+  player = { x: 0, y: 70, bag: 0, bagPts: 0, cap: m.cap, hp: m.hp, maxHp: m.hp, spd: m.spd, em: m.em, fierce: !!m.fierce, dash: 0, cd: 0, inv: 0 };
+  caveLv = 1; caveFood = 0;
+  foods = Array.from({ length: 42 }, () => spawnFood());
+  beasts = Array.from({ length: 6 }, () => ({ x: (Math.random() - 0.5) * 1400, y: (Math.random() - 0.5) * 1400, em: '🐅', vx: 0, vy: 0 }));
+  bots = Array.from({ length: 3 }, (_, i) => ({ x: (i - 1) * 90, y: 90, bag: 0, em: MOUNTS[i].em, name: `친구${i + 1}`, tx: 200, ty: 200 }));
+  floats = [];
+  playing = true;
+  document.getElementById('scr-title').classList.remove('on');
+  document.getElementById('hud').classList.add('on');
+  updateHUD();
+}
+
+function spawnFood() {
+  const f = FOODS[Math.floor(Math.random() * FOODS.length)];
+  let x = (Math.random() - 0.5) * WORLD * 1.7, y = (Math.random() - 0.5) * WORLD * 1.7;
+  if (Math.hypot(x, y) < 140) x += 220;
+  return { x, y, em: f[0], pts: f[1] };
+}
+
+function needCave() { return 15 + (caveLv - 1) * 12; }
+function updateHUD() {
+  document.getElementById('h-bag').textContent = `🎒 가방 ${player.bag}/${player.cap} (${player.bagPts}점)`;
+  document.getElementById('h-cave').textContent = `⛺ 동굴 Lv.${caveLv} (${caveFood}/${needCave()})`;
+  document.getElementById('h-hp').textContent = `❤️ ${Math.ceil(player.hp)}/${player.maxHp}`;
+}
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const jelly = theme === 'jelly';
+  ctx.fillStyle = jelly ? '#1a1b3d' : '#606c38';
+  ctx.fillRect(0, 0, W, H);
+
+  if (playing) {
+    let ix = 0, iy = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    const mag = Math.hypot(ix, iy); if (mag > 1) { ix /= mag; iy /= mag; }
+    if (player.dash > 0) player.dash -= dt;
+    if (player.cd > 0) player.cd -= dt;
+    if (player.inv > 0) player.inv -= dt;
+    const sp = player.spd * (player.dash > 0 ? 1.85 : 1);
+    player.x = Math.max(-WORLD, Math.min(WORLD, player.x + ix * sp * dt));
+    player.y = Math.max(-WORLD, Math.min(WORLD, player.y + iy * sp * dt));
+    cam.x += (player.x - cam.x) * Math.min(1, dt * 6);
+    cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
+
+    // 음식 채집
+    for (let i = foods.length - 1; i >= 0; i--) {
+      if (player.bag < player.cap && Math.hypot(foods[i].x - player.x, foods[i].y - player.y) < 34) {
+        player.bag++; player.bagPts += foods[i].pts;
+        floats.push({ x: foods[i].x, y: foods[i].y, txt: `+${foods[i].em}`, c: '#ffd166', t: 0.7 });
+        foods.splice(i, 1); foods.push(spawnFood());
+        updateHUD();
+      }
+    }
+
+    // 가족 동굴 반납
+    if (player.bag > 0 && Math.hypot(player.x, player.y) < 72) {
+      caveFood += player.bagPts;
+      floats.push({ x: 0, y: -30, txt: `🍖 +${player.bagPts} 반납!`, c: '#8df0d4', t: 1.0 });
+      player.bag = 0; player.bagPts = 0; player.hp = Math.min(player.maxHp, player.hp + 20);
+      while (caveFood >= needCave()) { caveFood -= needCave(); caveLv++; floats.push({ x: 0, y: -60, txt: `⛺ 동굴 Lv.${caveLv}!`, c: '#ffd166', t: 1.4 }); }
+      updateHUD();
+    }
+
+    // 맹수 AI
+    for (const b of beasts) {
+      const dx = player.x - b.x, dy = player.y - b.y, d = Math.hypot(dx, dy);
+      if (d < 260 && Math.hypot(player.x, player.y) > 110) {
+        const dir = player.fierce && player.dash > 0 ? -1 : 1;
+        b.x += dir * (dx / (d + 1)) * 135 * dt; b.y += dir * (dy / (d + 1)) * 135 * dt;
+      }
+      if (d < 34 && player.inv <= 0) {
+        if (player.fierce && player.dash > 0) {
+          b.x = (Math.random() - 0.5) * 1400; b.y = (Math.random() - 0.5) * 1400;
+          floats.push({ x: player.x, y: player.y - 20, txt: '💥 격퇴!', c: '#ffd166', t: 0.8 });
+        } else {
+          player.hp -= 18; player.inv = 1.1;
+          if (player.hp <= 0) { player.hp = player.maxHp; player.bag = 0; player.bagPts = 0; player.x = 0; player.y = 70; }
+          updateHUD();
+        }
+      }
+    }
+
+    // 친구 봇 AI
+    for (const bt of bots) {
+      if (bt.bag >= 3) { bt.tx = 0; bt.ty = 0; }
+      else if (Math.hypot(bt.tx - bt.x, bt.ty - bt.y) < 30) {
+        const f = foods[Math.floor(Math.random() * foods.length)];
+        bt.tx = f.x; bt.ty = f.y;
+      }
+      const dx = bt.tx - bt.x, dy = bt.ty - bt.y, d = Math.hypot(dx, dy);
+      if (d > 5) { bt.x += dx / d * 150 * dt; bt.y += dy / d * 150 * dt; }
+      if (bt.bag < 3 && Math.hypot(bt.tx - bt.x, bt.ty - bt.y) < 28) bt.bag++;
+      if (bt.bag >= 3 && Math.hypot(bt.x, bt.y) < 60) { caveFood += 3; bt.bag = 0; updateHUD(); }
+    }
+
+    // 렌더
+    ctx.save();
+    ctx.translate(W / 2 - cam.x, H / 2 - cam.y);
+    // 가족 동굴 (중앙)
+    ctx.fillStyle = jelly ? 'rgba(255,179,209,.25)' : 'rgba(254,250,224,.22)';
+    ctx.beginPath(); ctx.arc(0, 0, 76, 0, 6.28); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '56px sans-serif'; ctx.fillText(jelly ? '🏰' : '⛺', 0, -6);
+    ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`가족 동굴 Lv.${caveLv}`, 0, 44);
+
+    for (const f of foods) { ctx.font = '26px sans-serif'; ctx.fillText(f.em, f.x, f.y); }
+    for (const b of beasts) { ctx.font = '32px sans-serif'; ctx.fillText(b.em, b.x, b.y); }
+    for (const bt of bots) {
+      ctx.font = '30px sans-serif'; ctx.fillText(bt.em, bt.x, bt.y);
+      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(bt.name, bt.x, bt.y - 24);
+    }
+    ctx.font = '40px sans-serif'; ctx.fillText(jelly ? '🌟' : player.em, player.x, player.y);
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const fl = floats[i]; fl.y -= 35 * dt; fl.t -= dt;
+      ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = fl.c; ctx.fillText(fl.txt, fl.x, fl.y);
+      if (fl.t <= 0) floats.splice(i, 1);
+    }
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.querySelectorAll('.mc').forEach(el => el.onclick = () => {
+  mountIdx = +el.dataset.m;
+  document.querySelectorAll('.mc').forEach(x => x.classList.toggle('on', x === el));
+});
+document.getElementById('btn-theme').onclick = () => {
+  theme = theme === 'original' ? 'jelly' : 'original';
+  document.body.classList.toggle('theme-jelly', theme === 'jelly');
+  document.getElementById('t-h1').textContent = theme === 'jelly' ? '🌟 돌아온 별빛 탐험대' : '🦴 돌아온 원시인';
+  document.getElementById('btn-theme').textContent = theme === 'jelly' ? '✨ 테마: 젤리마을' : '🦴 테마: 원시인';
+};
+document.getElementById('btn-go').onclick = start;
+document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space' && playing && player.cd <= 0) { e.preventDefault(); player.dash = 0.4; player.cd = 1.6; }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

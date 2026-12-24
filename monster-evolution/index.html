@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>몬스터 에볼루션 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--bg:#121926;--card:#1b263b;--ink:#f0f6ff;--accent:#ff9f1c;--line:#324a6d}
+body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f7f1ff;--accent:#ffb3d1;--line:#49408c}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;overflow-y:auto}
+.scr.on{display:flex}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 44px rgba(0,0,0,.45)}
+.btn{border:none;border-radius:14px;padding:11px 18px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-main{background:linear-gradient(180deg,#ffd166,#f4a261);color:#361c00}
+.btn-dark{background:rgba(255,255,255,.1);color:var(--ink);border:1.5px solid var(--line)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:185px;overflow-y:auto}
+.rc{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;cursor:pointer;font-size:11.5px;font-weight:800}
+.rc.on{border-color:var(--accent);background:rgba(255,159,28,.2)}
+.eras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ec{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer;font-size:12.5px;font-weight:900}
+.ec.on{border-color:#4cc9f0;background:rgba(76,201,240,.2)}
+.ec.lock{opacity:.5}
+
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
+#hud.on{display:block}
+.h-tl{position:fixed;top:12px;left:12px;background:rgba(12,18,30,.82);padding:8px 14px;border-radius:16px;font-size:13px;font-weight:900;border:1.5px solid rgba(255,255,255,.2)}
+.h-tr{position:fixed;top:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:auto}
+#mini{width:92px;height:92px;border-radius:50%;border:2.5px solid rgba(255,255,255,.65);background:rgba(10,18,30,.78)}
+.h-bc{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(340px,76vw);display:flex;flex-direction:column;gap:5px}
+.bar{height:16px;border-radius:999px;background:rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.3);overflow:hidden;position:relative}
+.bar>div{height:100%;transition:width .15s}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#fff}
+.h-br{position:fixed;right:16px;bottom:18px;display:flex;gap:10px;pointer-events:auto}
+.act-btn{width:62px;height:62px;border-radius:50%;border:2.5px solid #fff;font-weight:900;font-size:13px;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="scr-title" class="scr on">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🌋 테마: 몬스터</button>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:13px;opacity:.8">들이받고, 부수고, 진화하라!</div>
+      <h1 id="t-h1" style="font-size:30px;font-weight:900">🦖 몬스터 에볼루션</h1>
+    </div>
+    <div style="font-size:12.5px;font-weight:900">1. 몬스터 선택 (20종 · Lv.1→10→20→30→40 5단 진화)</div>
+    <div class="roster" id="roster"></div>
+    <div style="font-size:12.5px;font-weight:900">2. 시대 선택 (어디로 갈까?)</div>
+    <div class="eras" id="eras"></div>
+    <button class="btn btn-main" id="btn-go" style="font-size:16px">▶ 출격하기 (AI 몬스터와 함께)</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="h-tl">
+    <div id="h-name">Lv.1 렉시 (아기)</div>
+    <div id="h-score" style="font-size:11.5px;color:#ffd166">파괴 0 · 최고 Lv.1</div>
+  </div>
+  <div class="h-tr">
+    <canvas id="mini" width="92" height="92"></canvas>
+    <button class="btn btn-dark" id="btn-home" style="padding:8px 12px">🏠</button>
+  </div>
+  <div class="h-bc">
+    <div class="bar"><div id="hp-f" style="width:100%;background:#ff5964"></div><span id="hp-t">HP 110/110</span></div>
+    <div class="bar"><div id="xp-f" style="width:0%;background:#4cc9f0"></div><span id="xp-t">EXP 0 / 36</span></div>
+    <div style="text-align:center;font-size:11px;font-weight:800;text-shadow:0 1px 4px #000">WASD 이동 · Shift 대시 · Space 점프 · Q 파괴 충격파</div>
+  </div>
+  <div class="h-br">
+    <button class="act-btn" id="b-q" style="background:linear-gradient(180deg,#ff595e,#c9184a)">Q<br>충격파</button>
+    <button class="act-btn" id="b-sp" style="background:linear-gradient(180deg,#4cc9f0,#0077b6)">점프</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const SAVE_KEY = 'monster_evo_v1';
+const ROSTER = [
+  ['렉시','🦖','#52b788'],['스윕','🦎','#4ea8de'],['트리톤','🦕','#2ec4b6'],['가시로','🐊','#f4a261'],['롱이','🦒','#90be6d'],
+  ['스파이크','🐉','#e76f51'],['철퇴','🐢','#6d597a'],['윙고','🦅','#48bfe3'],['고르돈','🦖','#e63946'],['쿵가','🐘','#bc6c25'],
+  ['이그니스','🔥','#ff595e'],['맘모','🦣','#8d99ae'],['송곳니','🐅','#ff9f1c'],['루나','🐺','#9b5de5'],['크로코','🐊','#38b000'],
+  ['꼬북대왕','🐢','#0096c7'],['볼카노','🌋','#d90429'],['프로스트','❄️','#4cc9f0'],['썬더','⚡','#ffd166'],['뮤톤','🌟','#f72585']
+];
+const EVOS = ['아기','형','어른','왕','신'];
+const ERAS = [
+  { id:0, name:'🌋 유아 공룡 시대', mult:1.0, req:1, bg:'#84c98b', jBg:'#1e1b48', items:[['🌼',1,8],['🍄',1,10],['🥚',2,14],['🪨',4,22],['🌴',8,35],['🛖',14,55]], enemies:0 },
+  { id:1, name:'🏙️ 초딩 현대 시대', mult:1.3, req:8, bg:'#7d8597', jBg:'#241f54', items:[['🚲',1,12],['🚗',4,24],['🚌',8,38],['🏠',14,58],['🏢',22,95],['🏙️',30,150]], enemies:5 },
+  { id:2, name:'🚀 미래 & 우주 시대', mult:1.8, req:20, bg:'#262344', jBg:'#161436', items:[['🛰️',4,25],['🛸',10,48],['🤖',16,72],['🏟️',24,110],['🚀',32,170],['🌌',40,260]], enemies:8 }
+];
+
+let SAVE = { theme:'original', dino:0, era:0, maxLv:1 };
+try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+
+const WORLD = 1100;
+let playing = false, keys = {}, cam = { x: 0, y: 0, shake: 0 };
+let player, objs = [], foes = [], bots = [], ptcs = [], rings = [];
+
+function evoStage(lv) { return lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
+function needExp(lv) { return 36 + (lv - 1) * 20; }
+
+function startPlay() {
+  const d = ROSTER[SAVE.dino], era = ERAS[SAVE.era];
+  player = { x: 0, y: 0, z: 0, vz: 0, lv: Math.max(1, era.req === 1 ? 1 : era.req), exp: 0, hp: 110, maxHp: 110, qCd: 0, inv: 0, smashed: 0, name: d[0], em: d[1], c: d[2] };
+  player.maxHp = 110 + (player.lv - 1) * 12; player.hp = player.maxHp;
+  objs = []; foes = []; ptcs = []; rings = [];
+  for (let i = 0; i < 90; i++) spawnObj(era);
+  for (let i = 0; i < era.enemies; i++) foes.push({ x: (Math.random() - 0.5) * 1200, y: (Math.random() - 0.5) * 1200, em: era.id === 1 ? '🚓' : '🛸', spd: 110 + era.id * 25 });
+  bots = Array.from({ length: 3 }, (_, i) => {
+    const bd = ROSTER[(SAVE.dino + i * 4 + 1) % ROSTER.length];
+    return { x: (Math.random() - 0.5) * 700, y: (Math.random() - 0.5) * 700, em: bd[1], name: bd[0], tx: 0, ty: 0, cd: 0 };
+  });
+  playing = true;
+  document.getElementById('scr-title').classList.remove('on');
+  document.getElementById('hud').classList.add('on');
+  updateHUD();
+}
+
+function spawnObj(era) {
+  const it = era.items[Math.floor(Math.random() * era.items.length)];
+  objs.push({ x: (Math.random() - 0.5) * WORLD * 1.8, y: (Math.random() - 0.5) * WORLD * 1.8, em: it[0], reqLv: it[1], exp: Math.round(it[2] * era.mult), r: 18 + it[1] * 0.9 });
+}
+
+function burst(x, y, c, n = 10) {
+  for (let i = 0; i < n && ptcs.length < 150; i++) {
+    const a = Math.random() * 6.28, s = 80 + Math.random() * 180;
+    ptcs.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, life: 0.5 });
+  }
+}
+
+function smashObj(idx) {
+  const o = objs[idx];
+  player.exp += o.exp; player.smashed++;
+  burst(o.x, o.y, '#ffd166', 9);
+  cam.shake = Math.max(cam.shake, 0.3);
+  objs.splice(idx, 1);
+  spawnObj(ERAS[SAVE.era]);
+  while (player.exp >= needExp(player.lv)) {
+    player.exp -= needExp(player.lv); player.lv++;
+    player.maxHp = 110 + (player.lv - 1) * 12; player.hp = player.maxHp;
+    if (player.lv > SAVE.maxLv) { SAVE.maxLv = player.lv; persist(); }
+    rings.push({ x: player.x, y: player.y, r: 20, max: 180, c: '#ffd166' });
+  }
+  updateHUD();
+}
+
+function castQ() {
+  if (!playing || player.qCd > 0) return;
+  player.qCd = 3.5;
+  rings.push({ x: player.x, y: player.y, r: 20, max: 230, c: '#ff595e' });
+  cam.shake = 0.6;
+  for (let i = objs.length - 1; i >= 0; i--) {
+    if (objs[i].reqLv <= player.lv + 3 && Math.hypot(objs[i].x - player.x, objs[i].y - player.y) < 230) smashObj(i);
+  }
+}
+
+function updateHUD() {
+  const st = evoStage(player.lv);
+  document.getElementById('h-name').textContent = `Lv.${player.lv} ${player.name} (${EVOS[st]})`;
+  document.getElementById('h-score').textContent = `파괴 ${player.smashed} · 최고 Lv.${SAVE.maxLv}`;
+  document.getElementById('hp-f').style.width = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
+  document.getElementById('hp-t').textContent = `HP ${Math.ceil(player.hp)}/${player.maxHp}`;
+  const ne = needExp(player.lv);
+  document.getElementById('xp-f').style.width = `${Math.min(100, player.exp / ne * 100)}%`;
+  document.getElementById('xp-t').textContent = `EXP ${player.exp} / ${ne}`;
+}
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const mcv = document.getElementById('mini'), mctx = mcv.getContext('2d');
+let W = 0, H = 0;
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const era = ERAS[SAVE.era], jelly = SAVE.theme === 'jelly';
+  ctx.fillStyle = jelly ? era.jBg : era.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if (playing) {
+    let ix = 0, iy = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
+    const spd = (keys['ShiftLeft'] || keys['ShiftRight'] ? 350 : 225);
+    player.x = Math.max(-WORLD, Math.min(WORLD, player.x + ix * spd * dt));
+    player.y = Math.max(-WORLD, Math.min(WORLD, player.y + iy * spd * dt));
+    if (player.z > 0 || player.vz > 0) { player.z += player.vz * dt; player.vz -= 780 * dt; if (player.z < 0) { player.z = 0; player.vz = 0; } }
+    if (player.qCd > 0) player.qCd -= dt;
+    if (player.inv > 0) player.inv -= dt;
+    if (cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 2.5);
+    cam.x += (player.x - cam.x) * Math.min(1, dt * 6);
+    cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
+
+    const pRad = 22 + evoStage(player.lv) * 10 + Math.min(18, player.lv * 0.4);
+    for (let i = objs.length - 1; i >= 0; i--) {
+      const o = objs[i];
+      if (Math.hypot(o.x - player.x, o.y - player.y) < pRad + o.r) {
+        if (player.lv >= o.reqLv) smashObj(i);
+      }
+    }
+    for (const f of foes) {
+      const dx = player.x - f.x, dy = player.y - f.y, d = Math.hypot(dx, dy);
+      if (d < 420 && d > 5) { f.x += dx / d * f.spd * dt; f.y += dy / d * f.spd * dt; }
+      if (d < pRad + 18 && player.inv <= 0) {
+        player.hp -= 14; player.inv = 0.9; cam.shake = 0.5;
+        if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.y = 0; }
+        updateHUD();
+      }
+    }
+    for (const b of bots) {
+      b.cd -= dt; if (b.cd <= 0) { b.cd = 2.5; b.tx = (Math.random() - 0.5) * 1400; b.ty = (Math.random() - 0.5) * 1400; }
+      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy);
+      if (d > 10) { b.x += dx / d * 130 * dt; b.y += dy / d * 130 * dt; }
+    }
+
+    ctx.save();
+    const sx = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake * 14 : 0;
+    const sy = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake * 14 : 0;
+    ctx.translate(W / 2 - cam.x + sx, H / 2 - cam.y + sy);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    for (const o of objs) {
+      const can = player.lv >= o.reqLv;
+      ctx.globalAlpha = can ? 1 : 0.6;
+      ctx.font = `${Math.round(o.r * 1.5)}px sans-serif`;
+      ctx.fillText(o.em, o.x, o.y);
+      if (!can) { ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#ff6b6b'; ctx.fillText(`Lv.${o.reqLv}`, o.x, o.y - o.r); }
+    }
+    ctx.globalAlpha = 1;
+    for (const f of foes) { ctx.font = '32px sans-serif'; ctx.fillText(f.em, f.x, f.y); }
+    for (const b of bots) { ctx.font = '34px sans-serif'; ctx.fillText(b.em, b.x, b.y); }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i]; rg.r += 380 * dt;
+      ctx.strokeStyle = rg.c; ctx.lineWidth = 6; ctx.globalAlpha = Math.max(0, 1 - rg.r / rg.max);
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1;
+      if (rg.r >= rg.max) rings.splice(i, 1);
+    }
+    for (let i = ptcs.length - 1; i >= 0; i--) {
+      const p = ptcs[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 6.28); ctx.fill();
+      if (p.life <= 0) ptcs.splice(i, 1);
+    }
+    ctx.font = `${Math.round(pRad * 1.8)}px sans-serif`;
+    ctx.fillText(jelly ? '🌟' : player.em, player.x, player.y - player.z);
+    ctx.restore();
+
+    mctx.clearRect(0, 0, 92, 92);
+    for (const o of objs) {
+      const mx = 46 + (o.x - player.x) / 20, my = 46 + (o.y - player.y) / 20;
+      if (Math.hypot(mx - 46, my - 46) < 42) { mctx.fillStyle = player.lv >= o.reqLv ? '#8df0d4' : '#ff6b6b'; mctx.fillRect(mx - 1.5, my - 1.5, 3, 3); }
+    }
+    mctx.fillStyle = '#ffd166'; mctx.beginPath(); mctx.arc(46, 46, 4, 0, 6.28); mctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+
+function renderTitle() {
+  const jelly = SAVE.theme === 'jelly';
+  document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('t-h1').textContent = jelly ? '🌟 별빛 몬스터 에볼루션' : '🦖 몬스터 에볼루션';
+  document.getElementById('btn-theme').textContent = jelly ? '✨ 테마: 젤리마을' : '🌋 테마: 몬스터';
+  document.getElementById('roster').innerHTML = ROSTER.map((r, i) =>
+    `<div class="rc ${i === SAVE.dino ? 'on' : ''}" data-i="${i}"><div style="font-size:24px">${r[1]}</div><div>${r[0]}</div></div>`
+  ).join('');
+  document.querySelectorAll('.rc').forEach(el => el.onclick = () => { SAVE.dino = +el.dataset.i; persist(); renderTitle(); });
+  document.getElementById('eras').innerHTML = ERAS.map(e => {
+    const locked = SAVE.maxLv < e.req;
+    return `<div class="ec ${e.id === SAVE.era ? 'on' : ''} ${locked ? 'lock' : ''}" data-e="${e.id}">
+      <div>${locked ? '🔒 ' : ''}${e.name}</div><div style="font-size:11px;opacity:.8">EXP ×${e.mult}${locked ? ` (Lv.${e.req} 해금)` : ''}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.ec').forEach(el => el.onclick = () => { SAVE.era = +el.dataset.e; persist(); renderTitle(); });
+}
+
+document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); renderTitle(); };
+document.getElementById('btn-go').onclick = startPlay;
+document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); renderTitle(); };
+document.getElementById('b-q').onclick = castQ;
+document.getElementById('b-sp').onclick = () => { if (playing && player.z === 0) player.vz = 340; };
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!playing) return;
+  if (e.code === 'Space' && player.z === 0) { e.preventDefault(); player.vz = 340; }
+  if (e.code === 'KeyQ') castQ();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+renderTitle();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -24,6 +24,10 @@
 | 다이노 머지 디펜스 (50웨이브 머지 타워 디펜스 · 테마 스위칭) | [dino-merge-defense/](dino-merge-defense/) |
 | 공룡 상하이 마작 (3난이도 상하이 짝 맞추기 · 테마 스위칭) | [dino-shanghai-mahjong/](dino-shanghai-mahjong/) |
 | 공룡 머지 배틀 (실시간 AI 머지 배틀 · 테마 스위칭) | [dino-merge-battle/](dino-merge-battle/) |
+| 공룡한글 (한글·숫자·ABC 마을 · 20종 5단 진화 · 테마 스위칭) | [dino-hangul/](dino-hangul/) |
+| 몬스터 에볼루션 (3시대 파괴 오픈필드 액션 · 테마 스위칭) | [monster-evolution/](monster-evolution/) |
+| 돌아온 원시인 (공룡 탑승 채집 · 가족 동굴 육성 · 테마 스위칭) | [caveman-return/](caveman-return/) |
+| 공룡 부대 (아기 공룡 구출 2000m 액션 러너 · 테마 스위칭) | [dino-squad/](dino-squad/) |
 
 젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 
