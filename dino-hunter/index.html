@@ -130,6 +130,14 @@ body.theme-jelly .t-logo .l3{color:#9ae3ff}
   font-size:10.5px;font-weight:900;cursor:pointer;
 }
 .epill.on{background:var(--gold);box-shadow:0 2px 0 var(--line)}
+.path-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.pcard{
+  background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 8px;
+  text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;
+  box-shadow:0 4px 0 var(--line);transition:transform .1s;
+}
+.pcard:hover{transform:translateY(-3px)}
+.pcard.on{background:#ffe580}
 
 @media(max-width:860px){
   .dino-left{width:calc(100vw - 32px);bottom:250px}
@@ -321,12 +329,13 @@ body.theme-jelly .t-logo .l3{color:#9ae3ff}
   </div>
 </div>
 
-<!-- 5. 진화 달성 모달 -->
+<!-- 5. 진화 달성 & 3속성 분기 선택 모달 -->
 <div id="mod-evo" class="modal-bg">
-  <div class="modal-card" style="max-width:410px;text-align:center;align-items:center">
-    <div style="background:#ffd859;border:2.5px solid #3a2414;padding:4px 14px;border-radius:999px;font-weight:900">✨ 공룡 진화 달성! ✨</div>
-    <h2 id="evo-m-title" style="font-size:25px">2단계 성장 공룡!</h2>
-    <div id="evo-m-desc" style="font-size:14px;font-weight:800;line-height:1.55"></div>
+  <div class="modal-card" style="max-width:560px;text-align:center;align-items:center">
+    <div style="background:#ffd859;border:2.5px solid #3a2414;padding:4px 14px;border-radius:999px;font-weight:900">✨ 공룡 진화 각성! ✨</div>
+    <h2 id="evo-m-title" style="font-size:24px">진화 방향을 선택하세요!</h2>
+    <div id="evo-m-desc" style="font-size:13.5px;font-weight:800;line-height:1.5"></div>
+    <div class="path-grid" id="evo-path-grid"></div>
     <button class="cbtn cbtn-gold" id="evo-m-ok" style="width:100%;font-size:16px">진화한 모습으로 계속 사냥!</button>
   </div>
 </div>
@@ -405,12 +414,17 @@ const DINOS = [
   ['프로토케라톱스','triceratops','herb','#d9b675',160,12,10,6.8,'작은 뿔 돌진','작지만 재빠른 프릴 돌진으로 들이받아요','dash']
 ];
 
+const EVO_PATHS = {
+  fire: { id:'fire', ico:'🔥', name:'불꽃 진화', tint:0xffa87a, col:0xff7b47, atkMul:1.35, spdMul:1.0, hpMul:1.05, rngMul:1.05, desc:'공격력 +35% · 화염 검기 파동 & 운석 비 필살기!' },
+  volt: { id:'volt', ico:'⚡', name:'번개 진화', tint:0x8cf0ff, col:0x4cc9f0, atkMul:1.12, spdMul:1.25, hpMul:1.05, rngMul:1.05, desc:'이동·공속 +25% · 번개 검기 파동 & 벼락 기둥 필살기!' },
+  star: { id:'star', ico:'✨', name:'별빛 진화', tint:0xe2b8ff, col:0xd49bff, atkMul:1.15, spdMul:1.05, hpMul:1.4, rngMul:1.25, desc:'체력 +40% · 범위 +25% · 별똥별 샤워 & 회복 필살기!' }
+};
 const EVO_STAGES = [
-  { stage:1, minLv:1, name:'아기 공룡', scale:0.88, hpMul:1.0, atkMul:1.0, ultMul:1.0, desc:'통통하고 귀여운 아기 헌터! 사냥과 호박 깨기로 경험치를 모아요.' },
-  { stage:2, minLv:3, name:'성장 공룡', scale:1.04, hpMul:1.2, atkMul:1.2, ultMul:1.12, desc:'몸집이 자라고 등에 황금 진화 가시가 돋았어요! (HP·ATK +20%)' },
-  { stage:3, minLv:5, name:'성체 헌터', scale:1.2, hpMul:1.45, atkMul:1.45, ultMul:1.25, desc:'황금 어깨 갑주 각성! (HP·ATK +45%, 공격 범위 ↑)' },
-  { stage:4, minLv:7, name:'제왕 공룡', scale:1.34, hpMul:1.75, atkMul:1.75, ultMul:1.4, desc:'황금 제왕 왕관과 발밑 빛의 오라 링이 생겼어요! (HP·ATK +75%)' },
-  { stage:5, minLv:10, name:'전설 고대룡', scale:1.48, hpMul:2.2, atkMul:2.1, ultMul:1.6, desc:'황금 날개 볏과 3개의 반짝이는 수호 수정 위성이 도는 최종 진화!' }
+  { stage:1, minLv:1, name:'아기 공룡', scale:0.88, hpMul:1.0, atkMul:1.0, ultMul:1.0, desc:'1단계: 기본 근접 공격. Lv.3에서 3가지 속성 진화가 열립니다!' },
+  { stage:2, minLv:3, name:'속성 각성', scale:1.04, hpMul:1.2, atkMul:1.2, ultMul:1.12, desc:'2단계 해금: 3단 콤보 + 3타 원거리 속성 검기 파동 발사!' },
+  { stage:3, minLv:5, name:'필살 성체', scale:1.16, hpMul:1.45, atkMul:1.45, ultMul:1.25, desc:'3단계 해금: 하늘에서 쏟아지는 초대형 속성 필살기(운석/벼락/별똥별)!' },
+  { stage:4, minLv:7, name:'제왕 공룡', scale:1.28, hpMul:1.75, atkMul:1.75, ultMul:1.4, desc:'4단계 해금: 강화된 속성 검기 2연발 + 초대형 오라!' },
+  { stage:5, minLv:10, name:'전설 고대룡', scale:1.38, hpMul:2.2, atkMul:2.1, ultMul:1.6, desc:'5단계 최종 진화: 모든 속성 스킬 최대 위력 각성!' }
 ];
 function getEvoStage(lv) { let r = EVO_STAGES[0]; for (const e of EVO_STAGES) if (lv >= e.minLv) r = e; return r; }
 function expNeed(lv) { return 70 + (lv - 1) * 45; }
@@ -446,9 +460,10 @@ const ZONES = [
   { id:'city', name:'도시 공원', stars:'★★★★ 난이도', desc:'63빌딩과 자유의 여신상이 보이는 도시! 트램펄린, 달리는 자동차, 보급 상자가 있어요!', hdr:'#8fd2f4', sky:0x8fd6f7, fog:0xc9eeff, g1:'#82cf67', g2:'#72be58', jSky:0x1b1840, jFog:0x262157, jg1:'#322d6e', jg2:'#272359', boss:'강철 대왕 전차', mlv:7, bSp:'tank', bCol:'#45505c', bHp:980, fSp:'triceratops', fCol:'#4a7fa8', fHp:168, foePool:[['tank','#7d93a8'],['tank','#64dfdf'],['spino','#72b8eb'],['trex','#ff85b3']] }
 ];
 
-let SAVE = { theme:'original', lv:1, exp:0, meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, h0:true, a0:true } };
+let SAVE = { theme:'original', lv:1, exp:0, evoPath:'fire', meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, h0:true, a0:true } };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 if (typeof SAVE.exp !== 'number') SAVE.exp = 0;
+if (!EVO_PATHS[SAVE.evoPath]) SAVE.evoPath = 'fire';
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
 /* ==================== 2. Web Audio 사운드 ==================== */
@@ -639,16 +654,25 @@ function animateCuteDino(root, dt, stateName) {
 function buildHunter(dinoIdx, forceStage) {
   const idx = dinoIdx ?? SAVE.dino;
   const d = DINOS[idx], w = WEAPONS[SAVE.wep], evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
+  const ep = EVO_PATHS[SAVE.evoPath] || EVO_PATHS.fire;
   const jelly = SAVE.theme === 'jelly';
   const g = makeCuteDino(d[1], d[3], jelly, idx);
   const rig = g.userData.anim.rig;
   rig.scale.setScalar(evo.scale);
   g.userData.anim.baseScale = evo.scale;
+  // 2단계 이상: 선택한 속성 진화(불꽃/번개/별빛)에 맞춰 클레이 색감 & 은은한 발광 변이!
+  if (evo.stage >= 2) {
+    const pCol = new THREE.Color(ep.tint);
+    rig.traverse(ch => {
+      if (ch.isMesh && ch.material && ch.material.color) {
+        ch.material.color.lerp(pCol, evo.stage >= 4 ? 0.34 : 0.2);
+      }
+    });
+  }
 
   let aura = null;
-  // 클레이 감성을 해치지 않는 깔끔한 바닥 빛 오라 (얼굴 앞을 가리는 빙글빙글 구체 제거!)
   if (evo.stage >= 2) {
-    const aCol = evo.stage >= 5 ? 0xffe47a : (evo.stage >= 4 ? 0xffb3d1 : (evo.stage >= 3 ? 0x8ef0ff : 0x8ef0b8));
+    const aCol = ep.col;
     const aTex = (() => {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const x = c.getContext('2d'), g2 = x.createRadialGradient(64, 64, 18, 64, 64, 62);
@@ -1119,7 +1143,7 @@ function refreshShowcase() {
 }
 
 /* ==================== 7. 전투(3단 콤보·4계열 궁극기·히트스톱) & 분수 아이템 자석 ==================== */
-let keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], ptcs = [];
+let keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], ptcs = [], projs = [], skyDrops = [];
 let kills = 0, bossSpawned = false, score = 0, shake = 0, hitstop = 0, fbCd = 3, supCd = 14, lootChain = 0, lootChainT = 0;
 let camYaw = 0, camPitch = 0.62, camZoom = 16.5, autoCam = false, draggingCam = false, lastDragX = 0, lastDragY = 0, dragDist = 0;
 
@@ -1132,19 +1156,56 @@ function clearBattle() {
   if (showcaseMesh) { scene.remove(showcaseMesh); showcaseMesh = null; }
   foes.forEach(f => { scene.remove(f.mesh); if (f.tel) scene.remove(f.tel); }); foes.length = 0;
   loots.forEach(l => { scene.remove(l.mesh); if (l.ring) scene.remove(l.ring); }); loots.length = 0;
-  [swings, ptcs, fireballs, supplies].forEach(arr => { arr.forEach(x => scene.remove(x.mesh)); arr.length = 0; });
+  [swings, ptcs, projs, skyDrops, fireballs, supplies].forEach(arr => { arr.forEach(x => scene.remove(x.mesh)); arr.length = 0; });
   floats = [];
 }
 function calcStats() {
   const d = DINOS[SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor], evo = getEvoStage(SAVE.lv);
+  const ep = evo.stage >= 2 ? (EVO_PATHS[SAVE.evoPath] || EVO_PATHS.fire) : { atkMul:1, spdMul:1, hpMul:1, rngMul:1 };
   return {
-    maxHp: Math.round((d[4] + h.hp + ar.hp + (SAVE.lv - 1) * 10) * evo.hpMul),
-    atk: Math.round((w.atk + d[5] + (SAVE.lv - 1) * 3) * evo.atkMul),
+    maxHp: Math.round((d[4] + h.hp + ar.hp + (SAVE.lv - 1) * 10) * evo.hpMul * ep.hpMul),
+    atk: Math.round((w.atk + d[5] + (SAVE.lv - 1) * 3) * evo.atkMul * ep.atkMul),
     def: d[6] + h.def + ar.def + (evo.stage - 1) * 3,
-    spd: 9.5 + d[7] * 0.9,
-    rng: w.rng * evo.ultMul,
+    spd: (9.5 + d[7] * 0.9) * ep.spdMul,
+    rng: w.rng * evo.ultMul * ep.rngMul,
     evo
   };
+}
+
+// 2단계+ 원거리 속성 검기 파동 발사체
+function spawnWaveProj(x, z, rotY, col, dmg) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.45, 1.25, 20, 1, -1.1, 2.2), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+  m.rotation.set(-Math.PI / 2, rotY - Math.PI / 2, 0); m.position.set(x, 1.15, z); scene.add(m);
+  projs.push({ mesh: m, x, z, vx: Math.sin(rotY) * 26, vz: Math.cos(rotY) * 26, col, dmg, life: 0.72, hitSet: new Set() });
+}
+
+// 3단계+ 하늘에서 떨어지는 초대형 속성 필살기 (불꽃 운석 / 번개 기둥 / 별똥별 샤워!)
+function spawnSkyBarrage(pathId, dmg) {
+  const ep = EVO_PATHS[pathId] || EVO_PATHS.fire;
+  const cnt = pathId === 'star' ? 8 : 6;
+  for (let i = 0; i < cnt; i++) {
+    setTimeout(() => {
+      if (mode !== 'play' || !player) return;
+      const target = foes[i % Math.max(1, foes.length)];
+      const tx = target ? target.x + (Math.random()-0.5)*2 : player.x + (Math.random()-0.5)*14;
+      const tz = target ? target.z + (Math.random()-0.5)*2 : player.z + (Math.random()-0.5)*14;
+      let m;
+      if (pathId === 'volt') {
+        m = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 18, 8), new THREE.MeshBasicMaterial({ color: 0x8ef0ff, transparent: true, opacity: 0.92 }));
+        m.position.set(tx, 9, tz);
+      } else {
+        m = new THREE.Mesh(new THREE.OctahedronGeometry(pathId === 'star' ? 0.85 : 1.05, 1), new THREE.MeshBasicMaterial({ color: ep.col }));
+        m.position.set(tx, 18, tz);
+      }
+      scene.add(m);
+      skyDrops.push({ mesh: m, tx, tz, kind: pathId, dmg, col: ep.col, t: pathId === 'volt' ? 0.14 : 0.42 });
+    }, i * 110);
+  }
+  if (pathId === 'star' && player) {
+    player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.25));
+    floats.push({ x: player.x, y: 2.8, z: player.z, txt: '✨ 별빛 회복!', col: '#e2b8ff', t: 0.9 });
+    updateHUD();
+  }
 }
 function burst3D(x, y, z, col, n = 8, star = false) {
   for (let i = 0; i < n && ptcs.length < 130; i++) {
@@ -1230,6 +1291,29 @@ function spawnFoe(z, isBoss) {
   if (isBoss) { SFX.boss(); showBanner(`BOSS 출현! ${z.boss}`); }
 }
 
+function openEvoModal(newEvo) {
+  document.getElementById('evo-m-title').textContent = `${newEvo.stage}단계 ${newEvo.name} 각성!`;
+  document.getElementById('evo-m-desc').textContent = `${player ? player.name : DINOS[SAVE.dino][0]}가 Lv.${SAVE.lv}에 도달했어요! ${newEvo.desc}`;
+  const pg = document.getElementById('evo-path-grid');
+  pg.innerHTML = Object.values(EVO_PATHS).map(p => `
+    <div class="pcard ${SAVE.evoPath === p.id ? 'on' : ''}" data-p="${p.id}">
+      <div style="font-size:28px">${p.ico}</div>
+      <b>${p.name}</b>
+      <div style="font-size:11px;line-height:1.35;opacity:.85">${p.desc}</div>
+    </div>`).join('');
+  pg.querySelectorAll('.pcard').forEach(el => el.onclick = () => {
+    SAVE.evoPath = el.dataset.p; persist(); SFX.evo();
+    if (player) {
+      const st = calcStats();
+      player.maxHp = st.maxHp; player.hp = st.maxHp; player.atk = st.atk; player.def = st.def; player.spd = st.spd; player.rng = st.rng;
+      scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); pMesh.position.set(player.x, player.y, player.z); scene.add(pMesh);
+      updateHUD();
+    } else { refreshShowcase(); refreshAllUI(); }
+    openEvoModal(newEvo);
+  });
+  document.getElementById('mod-evo').classList.add('on');
+}
+
 function gainExp(amt) {
   const prev = getEvoStage(SAVE.lv).stage;
   SAVE.exp += amt; let leveled = false;
@@ -1237,14 +1321,12 @@ function gainExp(amt) {
   persist();
   if (leveled && player) {
     const st = calcStats();
-    player.maxHp = st.maxHp; player.hp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng;
+    player.maxHp = st.maxHp; player.hp = st.maxHp; player.atk = st.atk; player.def = st.def; player.spd = st.spd; player.rng = st.rng;
     if (st.evo.stage > prev) {
       SFX.evo(); previewStage = st.evo.stage;
       scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); pMesh.position.set(player.x, player.y, player.z); scene.add(pMesh);
-      burst3D(player.x, 2, player.z, 0xffd166, 22);
-      document.getElementById('evo-m-title').textContent = `${st.evo.stage}단계 ${st.evo.name} 진화!`;
-      document.getElementById('evo-m-desc').textContent = `${player.name}가 Lv.${SAVE.lv}에 도달해 진화했어요! ${st.evo.desc}`;
-      document.getElementById('mod-evo').classList.add('on');
+      burst3D(player.x, 2, player.z, EVO_PATHS[SAVE.evoPath].col, 24, true);
+      openEvoModal(st.evo);
     } else { SFX.loot(); showBanner(`⬆ LEVEL UP! 헌터 Lv.${SAVE.lv}`); }
   }
   updateHUD();
@@ -1278,54 +1360,64 @@ function doPickup() {
 
 function doAttack(mult, radius, col, modeKind = 'light') {
   if (mode !== 'play' || player.cd > 0) return;
+  const evoSt = getEvoStage(SAVE.lv).stage;
+  const ep = EVO_PATHS[SAVE.evoPath] || EVO_PATHS.fire;
+  const effCol = evoSt >= 2 ? ep.col : col;
   const isUlt = modeKind === 'ult';
   const isSpin = modeKind === 'spin';
   let dmgMult = mult, hitR = radius;
 
   if (modeKind === 'light') {
-    // 3단 콤보 (1타 우베기 → 2타 좌베기 → 3타 점프 내려찍기 피니시!)
-    const c = player.comboT > 0 ? (player.combo + 1) % 3 : 0;
-    player.combo = c; player.comboT = 0.85; player.swingDir = c === 1 ? -1 : 1;
-    player.cd = c === 2 ? 0.36 : 0.2; player.swingT = 0.28;
+    // 1단계: 기본 1타 / 2단계+: 3단 콤보 + 3타 원거리 속성 검기 파동 해금!
+    const c = (evoSt >= 2 && player.comboT > 0) ? (player.combo + 1) % 3 : 0;
+    player.combo = c; player.comboT = 0.9; player.swingDir = c === 1 ? -1 : 1;
+    player.cd = (c === 2 ? 0.34 : 0.2) / (SAVE.evoPath === 'volt' && evoSt >= 2 ? 1.25 : 1);
+    player.swingT = 0.28;
     SFX.swing(c);
-    // 앞으로 살짝 스텝 + 3타 점프 찍기
     player.x += Math.sin(player.rot) * 0.55; player.z += Math.cos(player.rot) * 0.55;
     if (c === 2) {
-      dmgMult = 1.48; hitR = radius + 1.1; player.vy = 10; shake = 0.35;
-      spawnSlashVFX(player.x, 0, player.z, player.rot, hitR, 0xffd859, 'ring');
-      burst3D(player.x, 1.2, player.z, 0xffd859, 10, true);
-      floats.push({ x: player.x, y: 2.8, z: player.z, txt: '3단 피니시!', col: '#ffd859', t: 0.65 });
+      dmgMult = 1.5; hitR = radius + 1.1; player.vy = 10; shake = 0.35;
+      spawnSlashVFX(player.x, 0, player.z, player.rot, hitR, effCol, 'ring');
+      spawnWaveProj(player.x, player.z, player.rot, effCol, Math.round(player.atk * 1.15));
+      if (evoSt >= 4) { spawnWaveProj(player.x, player.z, player.rot + 0.25, effCol, Math.round(player.atk * 0.9)); spawnWaveProj(player.x, player.z, player.rot - 0.25, effCol, Math.round(player.atk * 0.9)); }
+      burst3D(player.x, 1.2, player.z, effCol, 12, true);
+      floats.push({ x: player.x, y: 2.8, z: player.z, txt: `${ep.ico} 3단 속성 파동!`, col: '#ffd859', t: 0.7 });
     } else {
-      spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, c === 0 ? 0xffd859 : 0x64dfdf, 'arc', player.swingDir);
+      spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, effCol, 'arc', player.swingDir);
     }
   } else if (modeKind === 'heavy') {
     player.cd = 0.48; player.swingT = 0.36; player.vy = 11.5; SFX.swing(2); shake = 0.45;
-    spawnSlashVFX(player.x, 0, player.z, player.rot, hitR, 0xff9f1c, 'ring');
-    spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, 0xffd859, 'arc', 1);
-    burst3D(player.x, 1.2, player.z, 0xff9f1c, 12, true);
+    spawnSlashVFX(player.x, 0, player.z, player.rot, hitR, effCol, 'ring');
+    spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, effCol, 'arc', 1);
+    if (evoSt >= 2) spawnWaveProj(player.x, player.z, player.rot, effCol, Math.round(player.atk * 1.2));
+    burst3D(player.x, 1.2, player.z, effCol, 12, true);
   } else if (isSpin) {
     player.cd = 0.52; player.spinT = 0.45; player.swingT = 0.45; SFX.swing(1);
-    spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, 0x4cc9f0, 'cyclone');
+    spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR, effCol, 'cyclone');
   } else if (isUlt) {
-    player.cd = 0.62; player.swingT = 0.45; SFX.ult(); showBanner(`⭐ ${player.ultName}!`); shake = 0.72;
+    player.cd = 0.62; player.swingT = 0.45; SFX.ult();
+    showBanner(evoSt >= 3 ? `${ep.ico} 진화 필살기! ${player.ultName}!` : `⭐ ${player.ultName}!`);
+    shake = 0.75;
+    // 3단계+ 진화 시 하늘에서 쏟아지는 초대형 속성 필살기 발동!
+    if (evoSt >= 3) spawnSkyBarrage(SAVE.evoPath, Math.round(player.atk * 1.8));
     const ut = player.ultType;
     if (ut === 'roar') {
-      [0, 120, 240].forEach((ms, k) => setTimeout(() => { if (mode === 'play') spawnSlashVFX(player.x, 0, player.z, 0, hitR * (0.7 + k * 0.25), k === 1 ? 0xff8fab : 0xffd859, 'ring'); }, ms));
-      burst3D(player.x, 1.6, player.z, 0xffd859, 18, true);
+      [0, 120, 240].forEach((ms, k) => setTimeout(() => { if (mode === 'play') spawnSlashVFX(player.x, 0, player.z, 0, hitR * (0.7 + k * 0.25), k === 1 ? effCol : 0xffd859, 'ring'); }, ms));
+      burst3D(player.x, 1.6, player.z, effCol, 18, true);
     } else if (ut === 'dash') {
       player.dashT = 0.26; player.dashVx = Math.sin(player.rot) * 34; player.dashVz = Math.cos(player.rot) * 34;
-      spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR * 0.8, 0xff595e, 'arc', 1);
+      spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR * 0.8, effCol, 'arc', 1);
       spawnSlashVFX(player.x, player.y, player.z, player.rot, hitR * 0.8, 0xffd859, 'arc', -1);
-      burst3D(player.x, 1.4, player.z, 0xff595e, 16, true);
+      burst3D(player.x, 1.4, player.z, effCol, 16, true);
     } else if (ut === 'cyclone') {
       player.spinT = 0.55;
-      spawnSlashVFX(player.x, player.y, player.z, 0, hitR * 0.9, 0x4cc9f0, 'cyclone');
-      burst3D(player.x, 1.5, player.z, 0x64dfdf, 18, true);
+      spawnSlashVFX(player.x, player.y, player.z, 0, hitR * 0.9, effCol, 'cyclone');
+      burst3D(player.x, 1.5, player.z, effCol, 18, true);
     } else {
       player.vy = 16;
-      spawnSlashVFX(player.x, 0, player.z, 0, hitR, 0xff9f1c, 'ring');
+      spawnSlashVFX(player.x, 0, player.z, 0, hitR, effCol, 'ring');
       spawnSlashVFX(player.x, 0, player.z, 0, hitR * 0.7, 0xffd859, 'ring');
-      burst3D(player.x, 1.2, player.z, 0xffd859, 20, true);
+      burst3D(player.x, 1.2, player.z, effCol, 20, true);
     }
   }
 
@@ -1601,6 +1693,51 @@ function loop(now) {
       s.mesh.traverse(ch => { if (ch.material) ch.material.opacity = p * 0.9; });
       if (s.t <= 0) { scene.remove(s.mesh); swings.splice(i, 1); }
     }
+    // 2단계+ 원거리 속성 검기 파동 업데이트
+    for (let i = projs.length - 1; i >= 0; i--) {
+      const pr = projs[i]; pr.x += pr.vx * dt; pr.z += pr.vz * dt; pr.life -= dt;
+      pr.mesh.position.set(pr.x, 1.15, pr.z); pr.mesh.scale.setScalar(1 + (0.72 - pr.life) * 1.4);
+      for (let fi = foes.length - 1; fi >= 0; fi--) {
+        const f = foes[fi];
+        if (!pr.hitSet.has(f) && Math.hypot(f.x - pr.x, f.z - pr.z) < f.r + 1.8) {
+          pr.hitSet.add(f); f.hp -= pr.dmg; f.aggro = true; f.squashT = 0.2;
+          burst3D(f.x, 1.4, f.z, pr.col, 8, true);
+          floats.push({ x: f.x, y: 2.6, z: f.z, txt: `⚡-${pr.dmg}`, col: '#ffe47a', t: 0.65 });
+          if (f.hp <= 0) {
+            spawnLoot(f.x, f.z, f.boss, f.boss ? 4 : 2); score += f.boss ? 500 : 80;
+            const wasB = f.boss; scene.remove(f.mesh); if (f.tel) scene.remove(f.tel); foes.splice(fi, 1);
+            if (wasB) { SAVE.gem += 2; persist(); gainExp(140); kills = 0; bossSpawned = false; for (let k = 0; k < 8; k++) spawnFoe(ZONES[SAVE.zone], false); }
+            else { kills++; gainExp(30); if (kills >= 8 && !bossSpawned) { bossSpawned = true; spawnFoe(ZONES[SAVE.zone], true); } }
+            updateHUD();
+          }
+        }
+      }
+      if (pr.life <= 0) { scene.remove(pr.mesh); projs.splice(i, 1); }
+    }
+    // 3단계+ 하늘 속성 필살기 낙하(운석/벼락/별똥별)
+    for (let i = skyDrops.length - 1; i >= 0; i--) {
+      const sd = skyDrops[i]; sd.t -= dt;
+      if (sd.kind !== 'volt') { sd.mesh.position.y = Math.max(0.8, sd.t / 0.42 * 18); sd.mesh.rotation.x += 6 * dt; }
+      if (sd.t <= 0) {
+        spawnSlashVFX(sd.tx, 0, sd.tz, 0, 4.5, sd.col, 'ring');
+        burst3D(sd.tx, 1.4, sd.tz, sd.col, 14, true); SFX.hit(true); shake = Math.max(shake, 0.35);
+        for (let fi = foes.length - 1; fi >= 0; fi--) {
+          const f = foes[fi];
+          if (Math.hypot(f.x - sd.tx, f.z - sd.tz) < f.r + 4.2) {
+            f.hp -= sd.dmg; f.aggro = true; f.squashT = 0.25;
+            floats.push({ x: f.x, y: 2.8, z: f.z, txt: `💥-${sd.dmg}`, col: '#ffd859', t: 0.7 });
+            if (f.hp <= 0) {
+              spawnLoot(f.x, f.z, f.boss, f.boss ? 4 : 2); score += f.boss ? 500 : 80;
+              const wasB = f.boss; scene.remove(f.mesh); if (f.tel) scene.remove(f.tel); foes.splice(fi, 1);
+              if (wasB) { SAVE.gem += 2; persist(); gainExp(140); kills = 0; bossSpawned = false; for (let k = 0; k < 8; k++) spawnFoe(ZONES[SAVE.zone], false); }
+              else { kills++; gainExp(30); if (kills >= 8 && !bossSpawned) { bossSpawned = true; spawnFoe(ZONES[SAVE.zone], true); } }
+              updateHUD();
+            }
+          }
+        }
+        scene.remove(sd.mesh); skyDrops.splice(i, 1);
+      }
+    }
     for (let i = ptcs.length - 1; i >= 0; i--) { const p = ptcs[i]; p.vy -= 20 * dt; p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.life -= dt; if (p.life <= 0) { scene.remove(p.mesh); ptcs.splice(i, 1); } }
   } else {
     trailPts.length = 0; trailMesh.visible = false;
@@ -1673,8 +1810,11 @@ function refreshAllUI() {
     ['체력', hpV, 420], ['공격력', atkV, 42], ['방어력', d[6] + (pEvo.stage - 1) * 3, 30], ['이동 속도', d[7].toFixed(1), 8]
   ].map(([k, v, mx]) => `<div class="srow"><span>${k}</span><div class="sbar"><div style="width:${Math.min(100, v/mx*100)}%"></div></div><span style="text-align:right">${v}</span></div>`).join('');
   document.getElementById('st-ult').textContent = `★ ${d[8]} · ${d[9]}`;
-  document.getElementById('evo-strip').innerHTML = EVO_STAGES.map(e => `<button class="epill ${e.stage === previewStage ? 'on' : ''}" data-st="${e.stage}">${e.stage}단계 ${e.name.split(' ')[0]}</button>`).join('');
-  document.querySelectorAll('#evo-strip .epill').forEach(b => b.onclick = () => { previewStage = +b.dataset.st; SFX.click(); refreshShowcase(); refreshAllUI(); });
+  document.getElementById('evo-strip').innerHTML =
+    EVO_STAGES.map(e => `<button class="epill ${e.stage === previewStage ? 'on' : ''}" data-st="${e.stage}">${e.stage}단계</button>`).join('') +
+    Object.values(EVO_PATHS).map(p => `<button class="epill ${SAVE.evoPath === p.id ? 'on' : ''}" data-ep="${p.id}">${p.ico}${p.name.slice(0,2)}</button>`).join('');
+  document.querySelectorAll('#evo-strip [data-st]').forEach(b => b.onclick = () => { previewStage = +b.dataset.st; SFX.click(); refreshShowcase(); refreshAllUI(); });
+  document.querySelectorAll('#evo-strip [data-ep]').forEach(b => b.onclick = () => { SAVE.evoPath = b.dataset.ep; persist(); SFX.evo(); refreshShowcase(); refreshAllUI(); });
 
   // 사냥터 4카드 (나노바나나 동화풍 일러스트 + 3D 자동 폴백!)
   document.getElementById('zone-wrap').innerHTML = ZONES.map((z, i) => `
