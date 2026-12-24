@@ -3,28 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>공룡 헌터 월드 · 별빛 아케이드</title>
+<title>공룡 헌터 월드 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#1c2541;--card:#253256;--ink:#f3f7ff;--accent:#ffd166;--line:#435a8a}
 body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f8f1ff;--accent:#ffb3d1;--line:#4e4591}
 html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;overflow-y:auto}
 .scr.on{display:flex}
 .panel{background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;display:flex;flex-direction:column;gap:11px;text-align:center}
 .btn{border:none;border-radius:14px;padding:10px 15px;font-family:inherit;font-weight:900;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-main{background:linear-gradient(180deg,#ffd166,#f4a261);color:#3a1d00}
 .btn-dark{background:rgba(255,255,255,.1);color:var(--ink);border:1.5px solid var(--line)}
-.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.zones,.gear-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .zc,.gc{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:9px;cursor:pointer;font-size:12px;font-weight:800}
 .zc.on,.gc.on{border-color:var(--accent);background:rgba(255,209,102,.18)}
-.gear-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
-
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
 #hud.on{display:block}
-.h-tl{position:fixed;top:12px;left:12px;background:rgba(12,18,36,.84);padding:8px 13px;border-radius:14px;font-size:12.5px;font-weight:900;border:1.5px solid rgba(255,255,255,.2)}
+.h-tl{position:fixed;top:12px;left:12px;background:rgba(12,18,36,.85);padding:8px 13px;border-radius:14px;font-size:12.5px;font-weight:900;border:1.5px solid rgba(255,255,255,.2)}
 .h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.85);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:900;border:1.5px solid var(--accent)}
 .h-tr{position:fixed;top:12px;right:12px;display:flex;gap:7px;pointer-events:auto}
 .dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
@@ -32,42 +31,32 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
-
+<canvas id="gl"></canvas>
 <div id="scr-title" class="scr on">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
-      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🍖 테마: 헌터 월드</button>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">테마: 헌터 월드 3D</button>
     </div>
-    <h1 id="t-h1" style="font-size:28px">⚔️ 공룡 헌터 월드</h1>
-    <div id="h-meta" style="font-size:13px;font-weight:900;color:var(--accent)">헌터 Lv.1 · 🥩 0 · 💠 0</div>
-    <div style="font-size:12.5px;font-weight:900">1. 무기 · 투구 · 갑옷 선택</div>
+    <h1 id="t-h1" style="font-size:28px">공룡 헌터 월드 3D</h1>
+    <div id="h-meta" style="font-size:13px;font-weight:900;color:var(--accent)">헌터 Lv.1 · 고기 0 · 보석 0</div>
     <div class="gear-row" id="g-row"></div>
-    <div style="font-size:12.5px;font-weight:900">2. 사냥터 (8마리 사냥 시 존 보스 출현!)</div>
     <div class="zones" id="z-row"></div>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-main" id="btn-go" style="flex:2;font-size:16px">⚔️ 사냥 출발</button>
-      <button class="btn btn-dark" id="btn-upg" style="flex:1">🔨 장비 강화 (🥩5)</button>
+      <button class="btn btn-main" id="btn-go" style="flex:2;font-size:16px">▶ 3D 사냥 출발</button>
+      <button class="btn btn-dark" id="btn-upg" style="flex:1">장비 강화 (고기 5)</button>
     </div>
   </div>
 </div>
-
 <div id="hud">
-  <div class="h-tl">
-    <div id="h-hp">❤️ 165 / 165 · 🛡️ 방어 10</div>
-    <div id="h-wep" style="font-size:11.5px;color:#ffd166">🍖 거대한 고기 몽둥이 (ATK 28)</div>
-  </div>
+  <div class="h-tl"><div id="h-hp">HP 165 / 165 · 방어 10</div><div id="h-wep" style="font-size:11.5px;color:#ffd166">거대한 고기 몽둥이</div></div>
   <div class="h-tc" id="h-goal">바람 초원 · 공룡 사냥 0 / 8</div>
-  <div class="h-tr">
-    <span class="btn btn-dark" id="h-sc" style="pointer-events:none">🏆 0점</span>
-    <button class="btn btn-dark" id="btn-home">🏠</button>
-  </div>
+  <div class="h-tr"><span class="btn btn-dark" id="h-sc" style="pointer-events:none">0점</span><button class="btn btn-dark" id="btn-home">홈</button></div>
   <div class="dock">
-    <button class="abtn" id="a-light">🍖 공격 (J)</button>
-    <button class="abtn" id="a-heavy">💥 강하게 (K)</button>
-    <button class="abtn" id="a-spin">🌀 회전 (Space)</button>
-    <button class="abtn" id="a-ult" style="background:linear-gradient(180deg,#ff9f1c,#e76f51)">⭐ 궁극기 (Q)</button>
+    <button class="abtn" id="a-light">공격 (J)</button>
+    <button class="abtn" id="a-heavy">강공격 (K)</button>
+    <button class="abtn" id="a-spin">회전 (Space)</button>
+    <button class="abtn" id="a-ult" style="background:linear-gradient(180deg,#ff9f1c,#e76f51)">궁극기 (Q)</button>
   </div>
 </div>
 
@@ -76,192 +65,175 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 'use strict';
 const SAVE_KEY = 'dino_hunter_v1';
 const WEAPONS = [
-  { name:'거대한 고기 몽둥이', em:'🍖', atk:28, rng:76 },
-  { name:'소시지 망치', em:'🌭', atk:34, rng:82 },
-  { name:'거대한 당근 곤봉', em:'🥕', atk:32, rng:88 },
-  { name:'황금 티라노 대검', em:'🗡️', atk:45, rng:96 }
+  { name:'거대한 고기 몽둥이', col:0xe76f51, atk:28, rng:4.5 },
+  { name:'소시지 망치', col:0xff9f1c, atk:34, rng:5.0 },
+  { name:'거대한 당근 곤봉', col:0xf77f00, atk:32, rng:5.4 },
+  { name:'황금 티라노 대검', col:0xffd166, atk:45, rng:6.2 }
 ];
 const ZONES = [
-  { name:'바람 초원', stars:'★☆☆☆', bg:'#7ec87e', jBg:'#1d1b48', boss:'거대 트리케라톱스', bEm:'🦕', bHp:340, foeEm:'🦎', foeHp:65 },
-  { name:'모래 사막', stars:'★★☆☆', bg:'#e9c46a', jBg:'#282052', boss:'거대 스피노사우루스', bEm:'🐉', bHp:520, foeEm:'🦂', foeHp:95 },
-  { name:'불꽃 화산', stars:'★★★☆', bg:'#9b2226', jBg:'#321a48', boss:'거대 티라노사우루스', bEm:'🦖', bHp:740, foeEm:'🔥', foeHp:130 },
-  { name:'도시 공원', stars:'★★★★', bg:'#6c757d', jBg:'#21204a', boss:'강철 대왕 전차', bEm:'🚜', bHp:980, foeEm:'🚓', foeHp:165 }
+  { name:'바람 초원', stars:'★☆☆☆', sky:0x9ad8ff, ground:0x7ec87e, jSky:0x1a1b3d, jGround:0x23204a, boss:'거대 트리케라톱스', bCol:0x2ec4b6, bHp:340, fCol:0x52b788, fHp:65 },
+  { name:'모래 사막', stars:'★★☆☆', sky:0xffe5b4, ground:0xe9c46a, jSky:0x221d4a, jGround:0x322a66, boss:'거대 스피노사우루스', bCol:0x0096c7, bHp:520, fCol:0xd62828, fHp:95 },
+  { name:'불꽃 화산', stars:'★★★☆', sky:0x3d0c11, ground:0x6a1b1a, jSky:0x2a1438, jGround:0x3d1e54, boss:'거대 티라노사우루스', bCol:0xff4d6d, bHp:740, fCol:0xff9f1c, fHp:130 },
+  { name:'도시 공원', stars:'★★★★', sky:0x8ecae6, ground:0x6c757d, jSky:0x161436, jGround:0x262354, boss:'강철 대왕 전차', bCol:0x495057, bHp:980, fCol:0x457b9d, fHp:165 }
 ];
-
 let SAVE = { theme:'original', lv:1, meat:0, gem:0, wep:0, gearLv:1, zone:0 };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
-let playing = false, keys = {}, cam = { x: 0, y: 0 };
-let player, foes = [], loots = [], swings = [], kills = 0, bossSpawned = false, score = 0;
+const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ad8ff);
+scene.fog = new THREE.Fog(0x9ad8ff, 30, 120);
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.2, 180);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x263238, 1.2));
+const sun = new THREE.DirectionalLight(0xfff5cc, 1.25); sun.position.set(25, 48, 22); scene.add(sun);
 
-function startHunt() {
-  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep];
-  const maxHp = 165 + SAVE.gearLv * 25;
-  player = { x: 0, y: 0, dir: 1, hp: maxHp, maxHp, atk: w.atk + SAVE.gearLv * 8, def: 10 + SAVE.gearLv * 4, rng: w.rng, cd: 0, ultCd: 0, inv: 0 };
-  foes = []; loots = []; swings = []; kills = 0; bossSpawned = false; score = 0;
-  for (let i = 0; i < 8; i++) spawnFoe(z, false);
-  playing = true;
-  document.getElementById('scr-title').classList.remove('on');
-  document.getElementById('hud').classList.add('on');
-  updateHUD();
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x7ec87e });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+function buildHunter(wCol) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.6), new THREE.MeshPhongMaterial({ color: 0x52b788 })); body.position.y = 1.1;
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 90 })); helm.position.set(0, 2.05, 0.65);
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.3, 0.5);
+  const club = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 2.4, 8), new THREE.MeshPhongMaterial({ color: wCol })); club.rotation.x = Math.PI / 2; club.position.z = 1.1;
+  wepPivot.add(club); g.add(body, helm, wepPivot); g.userData.wep = wepPivot; return g;
+}
+function buildEnemy(col, isBoss) {
+  const g = new THREE.Group(), sc = isBoss ? 2.4 : 1.0;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.9), new THREE.MeshPhongMaterial({ color: col })); b.position.y = 1.0; g.add(b);
+  const h = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 1.1), new THREE.MeshPhongMaterial({ color: col })); h.position.set(0, 1.8, 0.95); g.add(h);
+  g.scale.setScalar(sc); return g;
 }
 
+let playing = false, keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], kills = 0, bossSpawned = false, score = 0;
+function clearAll() {
+  if (pMesh) scene.remove(pMesh);
+  foes.forEach(f => scene.remove(f.mesh)); loots.forEach(l => scene.remove(l.mesh)); swings.forEach(s => scene.remove(s.mesh));
+  foes = []; loots = []; swings = [];
+}
 function spawnFoe(z, isBoss) {
-  const a = Math.random() * 6.28, d = isBoss ? 320 : 220 + Math.random() * 480;
-  foes.push({
-    x: player.x + Math.cos(a) * d, y: player.y + Math.sin(a) * d,
-    em: isBoss ? z.bEm : z.foeEm, name: isBoss ? z.boss : '야생 공룡',
-    hp: isBoss ? z.bHp : z.foeHp, maxHp: isBoss ? z.bHp : z.foeHp,
-    boss: isBoss, r: isBoss ? 44 : 24, spd: isBoss ? 125 : 105, hit: 0
-  });
+  const a = Math.random() * 6.28, d = isBoss ? 18 : 12 + Math.random() * 32;
+  const m = buildEnemy(isBoss ? z.bCol : z.fCol, isBoss);
+  const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
+  foes.push({ x, z:zz, hp:isBoss?z.bHp:z.fHp, maxHp:isBoss?z.bHp:z.fHp, boss:isBoss, r:isBoss?3.2:1.5, spd:isBoss?7.5:6.2, mesh:m });
 }
-
-function doAttack(mult, radius, label, col) {
+function startHunt() {
+  clearAll();
+  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep], j = SAVE.theme === 'jelly';
+  scene.background.setHex(j ? z.jSky : z.sky); scene.fog.color.setHex(j ? z.jSky : z.sky); groundMat.color.setHex(j ? z.jGround : z.ground);
+  const maxHp = 165 + SAVE.gearLv * 25;
+  player = { x:0, z:0, rot:0, hp:maxHp, maxHp, atk:w.atk + SAVE.gearLv * 8, def:10 + SAVE.gearLv * 4, rng:w.rng, cd:0, ultCd:0, inv:0, swingT:0 };
+  pMesh = buildHunter(w.col); scene.add(pMesh);
+  kills = 0; bossSpawned = false; score = 0;
+  for (let i = 0; i < 8; i++) spawnFoe(z, false);
+  playing = true; document.getElementById('scr-title').classList.remove('on'); document.getElementById('hud').classList.add('on'); updateHUD();
+}
+function doAttack(mult, radius, col) {
   if (!playing || player.cd > 0) return;
-  player.cd = mult > 1.8 ? 0.7 : 0.32;
-  swings.push({ x: player.x, y: player.y, r: radius, c: col, t: 0.25 });
+  player.cd = mult > 1.8 ? 0.65 : 0.3; player.swingT = 0.22;
+  const rm = new THREE.Mesh(new THREE.RingGeometry(radius * 0.55, radius, 24), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+  rm.rotation.x = -Math.PI / 2; rm.position.set(player.x, 0.35, player.z); scene.add(rm);
+  swings.push({ mesh:rm, t:0.25 });
   const dmg = Math.round(player.atk * mult);
   for (let i = foes.length - 1; i >= 0; i--) {
     const f = foes[i];
-    if (Math.hypot(f.x - player.x, f.y - player.y) < radius + f.r) {
-      f.hp -= dmg; f.hit = 0.15;
+    if (Math.hypot(f.x - player.x, f.z - player.z) < radius + f.r) {
+      f.hp -= dmg;
       if (f.hp <= 0) {
-        loots.push({ x: f.x, y: f.y, em: f.boss ? '💠' : '🥩', boss: f.boss });
-        score += f.boss ? 500 : 80;
-        const wasBoss = f.boss;
-        foes.splice(i, 1);
-        if (wasBoss) {
+        const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff595e }));
+        lm.position.set(f.x, 0.8, f.z); scene.add(lm); loots.push({ x:f.x, z:f.z, boss:f.boss, mesh:lm });
+        score += f.boss ? 500 : 80; const wasB = f.boss; scene.remove(f.mesh); foes.splice(i, 1);
+        if (wasB) {
           SAVE.lv++; SAVE.gem += 3; SAVE.meat += 5; persist();
-          alert(`🏆 ${ZONES[SAVE.zone].boss} 처치 성공! 헌터 Lv.${SAVE.lv} 달성! (+🥩5, 💠3)`);
-          kills = 0; bossSpawned = false;
-          for (let k = 0; k < 8; k++) spawnFoe(ZONES[SAVE.zone], false);
-        } else {
-          kills++;
-          if (kills >= 8 && !bossSpawned) { bossSpawned = true; spawnFoe(ZONES[SAVE.zone], true); }
-        }
+          alert(`${ZONES[SAVE.zone].boss} 처치 성공! 헌터 Lv.${SAVE.lv} 달성!`);
+          kills = 0; bossSpawned = false; for (let k = 0; k < 8; k++) spawnFoe(ZONES[SAVE.zone], false);
+        } else { kills++; if (kills >= 8 && !bossSpawned) { bossSpawned = true; spawnFoe(ZONES[SAVE.zone], true); } }
         updateHUD();
       }
     }
   }
 }
-
 function updateHUD() {
   const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep];
-  document.getElementById('h-hp').textContent = `❤️ ${Math.ceil(player.hp)} / ${player.maxHp} · 🛡️ 방어 ${player.def}`;
-  document.getElementById('h-wep').textContent = `${w.em} ${w.name} (+${SAVE.gearLv}강 · ATK ${player.atk})`;
-  document.getElementById('h-goal').textContent = bossSpawned ? `⚠️ BOSS 출현: ${z.boss}!` : `${z.name} · 공룡 사냥 ${kills} / 8`;
-  document.getElementById('h-sc').textContent = `🏆 ${score}점`;
+  document.getElementById('h-hp').textContent = `HP ${Math.ceil(player.hp)}/${player.maxHp} · 방어 ${player.def}`;
+  document.getElementById('h-wep').textContent = `${w.name} (+${SAVE.gearLv}강 · ATK ${player.atk})`;
+  document.getElementById('h-goal').textContent = bossSpawned ? `BOSS 출현: ${z.boss}!` : `${z.name} · 공룡 사냥 ${kills} / 8`;
+  document.getElementById('h-sc').textContent = `${score}점`;
 }
-
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0;
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-window.addEventListener('resize', resize); resize();
 
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const z = ZONES[SAVE.zone], jelly = SAVE.theme === 'jelly';
-  ctx.fillStyle = jelly ? z.jBg : z.bg;
-  ctx.fillRect(0, 0, W, H);
-
   if (playing) {
-    let ix = 0, iy = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
-    const m = Math.hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
-    player.x += ix * 240 * dt; player.y += iy * 240 * dt;
-    if (player.cd > 0) player.cd -= dt;
-    if (player.ultCd > 0) player.ultCd -= dt;
-    if (player.inv > 0) player.inv -= dt;
-    cam.x += (player.x - cam.x) * Math.min(1, dt * 7);
-    cam.y += (player.y - cam.y) * Math.min(1, dt * 7);
+    let ix = 0, iz = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    const m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
+    player.x += ix * 14 * dt; player.z += iz * 14 * dt;
+    if (m > 0.1) player.rot = Math.atan2(ix, iz);
+    if (player.cd > 0) player.cd -= dt; if (player.ultCd > 0) player.ultCd -= dt; if (player.inv > 0) player.inv -= dt; if (player.swingT > 0) player.swingT -= dt;
+
+    pMesh.position.set(player.x, 0, player.z); pMesh.rotation.y = player.rot;
+    pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.4 : 0;
+    camera.position.lerp(new THREE.Vector3(player.x, 16, player.z + 17), Math.min(1, dt * 6));
+    camera.lookAt(player.x, 1, player.z);
 
     for (const f of foes) {
-      if (f.hit > 0) f.hit -= dt;
-      const dx = player.x - f.x, dy = player.y - f.y, d = Math.hypot(dx, dy);
-      if (d < 460 && d > 10) { f.x += dx / d * f.spd * dt; f.y += dy / d * f.spd * dt; }
-      if (d < f.r + 22 && player.inv <= 0) {
-        const dmg = Math.max(4, (f.boss ? 28 : 14) - Math.floor(player.def * 0.4));
-        player.hp -= dmg; player.inv = 0.85;
-        if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.y = 0; }
-        updateHUD();
+      const dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz);
+      if (d < 28 && d > 1) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.position.set(f.x, 0, f.z); f.mesh.rotation.y = Math.atan2(dx, dz); }
+      if (d < f.r + 1.3 && player.inv <= 0) {
+        player.hp -= Math.max(4, (f.boss ? 28 : 14) - Math.floor(player.def * 0.4)); player.inv = 0.85;
+        if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();
       }
     }
     for (let i = loots.length - 1; i >= 0; i--) {
-      if (Math.hypot(loots[i].x - player.x, loots[i].y - player.y) < 42) {
-        if (loots[i].boss) SAVE.gem += 2; else SAVE.meat += 1;
-        persist(); loots.splice(i, 1);
+      loots[i].mesh.rotation.y += 3 * dt;
+      if (Math.hypot(loots[i].x - player.x, loots[i].z - player.z) < 2.6) {
+        if (loots[i].boss) SAVE.gem += 2; else SAVE.meat += 1; persist(); scene.remove(loots[i].mesh); loots.splice(i, 1);
       }
     }
-
-    ctx.save();
-    ctx.translate(W / 2 - cam.x, H / 2 - cam.y);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const l of loots) { ctx.font = '24px sans-serif'; ctx.fillText(l.em, l.x, l.y); }
     for (let i = swings.length - 1; i >= 0; i--) {
-      const s = swings[i]; s.t -= dt;
-      ctx.strokeStyle = s.c; ctx.lineWidth = 6; ctx.globalAlpha = Math.max(0, s.t * 4);
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1;
-      if (s.t <= 0) swings.splice(i, 1);
+      swings[i].t -= dt; swings[i].mesh.material.opacity = Math.max(0, swings[i].t * 3);
+      if (swings[i].t <= 0) { scene.remove(swings[i].mesh); swings.splice(i, 1); }
     }
-    for (const f of foes) {
-      ctx.font = `${Math.round(f.r * 1.7)}px sans-serif`; ctx.fillText(f.em, f.x, f.y);
-      const bw = f.r * 2;
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(f.x - bw / 2, f.y - f.r - 12, bw, 6);
-      ctx.fillStyle = f.boss ? '#ffd166' : '#ff5964'; ctx.fillRect(f.x - bw / 2, f.y - f.r - 12, bw * (f.hp / f.maxHp), 6);
-    }
-    ctx.font = '42px sans-serif'; ctx.fillText(jelly ? '🌟' : '🦖', player.x, player.y);
-    ctx.font = '24px sans-serif'; ctx.fillText(WEAPONS[SAVE.wep].em, player.x + 24, player.y - 6);
-    ctx.restore();
+  } else {
+    camera.position.set(Math.sin(now / 2800) * 24, 15, Math.cos(now / 2800) * 24); camera.lookAt(0, 1, 0);
   }
+  renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 
 function renderMenu() {
-  const jelly = SAVE.theme === 'jelly';
-  document.body.classList.toggle('theme-jelly', jelly);
-  document.getElementById('t-h1').textContent = jelly ? '🌟 별빛 헌터 월드' : '⚔️ 공룡 헌터 월드';
-  document.getElementById('btn-theme').textContent = jelly ? '✨ 테마: 젤리마을' : '🍖 테마: 헌터 월드';
-  document.getElementById('h-meta').textContent = `헌터 Lv.${SAVE.lv} · 장비 +${SAVE.gearLv}강 · 🥩 ${SAVE.meat} · 💠 ${SAVE.gem}`;
-  document.getElementById('g-row').innerHTML = WEAPONS.map((w, i) =>
-    `<div class="gc ${i === SAVE.wep ? 'on' : ''}" data-i="${i}"><div style="font-size:26px">${w.em}</div><div>${w.name}</div><div style="font-size:11px;opacity:.8">ATK ${w.atk + SAVE.gearLv * 8}</div></div>`
-  ).join('');
+  const j = SAVE.theme === 'jelly'; document.body.classList.toggle('theme-jelly', j);
+  document.getElementById('t-h1').textContent = j ? '별빛 헌터 월드 3D' : '공룡 헌터 월드 3D';
+  document.getElementById('btn-theme').textContent = j ? '테마: 젤리마을 3D' : '테마: 헌터 월드 3D';
+  document.getElementById('h-meta').textContent = `헌터 Lv.${SAVE.lv} · 장비 +${SAVE.gearLv}강 · 고기 ${SAVE.meat} · 보석 ${SAVE.gem}`;
+  document.getElementById('g-row').innerHTML = WEAPONS.map((w, i) => `<div class="gc ${i === SAVE.wep ? 'on' : ''}" data-i="${i}"><b>${w.name}</b><div style="font-size:11px;opacity:.8">ATK ${w.atk + SAVE.gearLv * 8}</div></div>`).join('');
   document.querySelectorAll('.gc').forEach(el => el.onclick = () => { SAVE.wep = +el.dataset.i; persist(); renderMenu(); });
-  document.getElementById('z-row').innerHTML = ZONES.map((z, i) =>
-    `<div class="zc ${i === SAVE.zone ? 'on' : ''}" data-i="${i}"><div>${z.name}</div><div style="color:var(--accent)">${z.stars}</div><div style="font-size:11px;opacity:.8">보스: ${z.boss}</div></div>`
-  ).join('');
+  document.getElementById('z-row').innerHTML = ZONES.map((z, i) => `<div class="zc ${i === SAVE.zone ? 'on' : ''}" data-i="${i}"><b>${z.name}</b><div style="color:var(--accent)">${z.stars}</div><div style="font-size:11px;opacity:.8">${z.boss}</div></div>`).join('');
   document.querySelectorAll('.zc').forEach(el => el.onclick = () => { SAVE.zone = +el.dataset.i; persist(); renderMenu(); });
 }
-
 document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); renderMenu(); };
 document.getElementById('btn-go').onclick = startHunt;
-document.getElementById('btn-upg').onclick = () => {
-  if (SAVE.meat < 5) { alert('재료 🥩 5개가 필요해요! 사냥해서 모아보세요.'); return; }
-  SAVE.meat -= 5; SAVE.gearLv++; persist(); renderMenu();
-};
+document.getElementById('btn-upg').onclick = () => { if (SAVE.meat < 5) return alert('사냥으로 고기 5개를 모으세요!'); SAVE.meat -= 5; SAVE.gearLv++; persist(); renderMenu(); };
 document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); renderMenu(); };
-document.getElementById('a-light').onclick = () => doAttack(1.0, player.rng, '공격', '#ffd166');
-document.getElementById('a-heavy').onclick = () => doAttack(1.7, player.rng + 18, '강공격', '#ff9f1c');
-document.getElementById('a-spin').onclick = () => doAttack(1.4, player.rng + 40, '회전', '#4cc9f0');
-document.getElementById('a-ult').onclick = () => { if (player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 190, '궁극기', '#ff4d6d'); } };
-
-cv.addEventListener('mousedown', e => { if (!playing) return; if (e.button === 2) doAttack(1.7, player.rng + 18, '강공격', '#ff9f1c'); else doAttack(1.0, player.rng, '공격', '#ffd166'); });
-cv.addEventListener('contextmenu', e => e.preventDefault());
+document.getElementById('a-light').onclick = () => doAttack(1.0, player.rng, 0xffd166);
+document.getElementById('a-heavy').onclick = () => doAttack(1.7, player.rng + 1.2, 0xff9f1c);
+document.getElementById('a-spin').onclick = () => doAttack(1.4, player.rng + 2.4, 0x4cc9f0);
+document.getElementById('a-ult').onclick = () => { if (player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10, 0xff4d6d); } };
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 window.addEventListener('keydown', e => {
   keys[e.code] = true; if (!playing) return;
-  if (e.code === 'KeyJ') doAttack(1.0, player.rng, '공격', '#ffd166');
-  if (e.code === 'KeyK') doAttack(1.7, player.rng + 18, '강공격', '#ff9f1c');
-  if (e.code === 'Space') { e.preventDefault(); doAttack(1.4, player.rng + 40, '회전', '#4cc9f0'); }
-  if (e.code === 'KeyQ' && player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 190, '궁극기', '#ff4d6d'); }
+  if (e.code === 'KeyJ') doAttack(1.0, player.rng, 0xffd166);
+  if (e.code === 'KeyK') doAttack(1.7, player.rng + 1.2, 0xff9f1c);
+  if (e.code === 'Space') { e.preventDefault(); doAttack(1.4, player.rng + 2.4, 0x4cc9f0); }
+  if (e.code === 'KeyQ' && player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10, 0xff4d6d); }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-renderMenu();
-requestAnimationFrame(loop);
+renderMenu(); requestAnimationFrame(loop);
 })();
 </script>
 </body>

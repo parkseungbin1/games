@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>똥 참기 대작전! · 별빛 아케이드</title>
+<title>똥 참기 대작전! 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--bg:#d8f3dc;--card:#fffdf7;--ink:#3b2f24;--accent:#ff9f1c;--mint:#2ec4b6;--line:#cde5d4;--red:#e63946}
-body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f6f0ff;--accent:#ffb3d1;--mint:#8df0d4;--line:#4a428c;--red:#ff6b8b}
+:root{--bg:#d8f3dc;--card:#fffdf7;--ink:#3b2f24;--accent:#ff9f1c;--mint:#2ec4b6;--line:#cde5d4}
+body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f6f0ff;--accent:#ffb3d1;--mint:#8df0d4;--line:#4a428c}
 html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto;z-index:20}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20}
 .scr.on{display:flex}
-.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;max-width:540px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;max-width:540px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .btn{border:none;border-radius:14px;padding:10px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:active{transform:scale(.96)}
 .btn-main{background:linear-gradient(180deg,#ffd166,#ff9f1c);color:#3a1d00}
 .btn-mint{background:var(--mint);color:#0f2e2b}
 .btn-dark{background:rgba(120,130,150,.18);color:var(--ink);border:1.5px solid var(--line)}
@@ -22,106 +23,99 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Ap
 .opt{border:2px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;font-size:12.5px;font-weight:900;background:transparent;color:var(--ink)}
 .opt.on{border-color:var(--accent);background:rgba(255,159,28,.2)}
 
-/* 플레이 화면 */
-#scr-play{padding:0;justify-content:space-between;background:linear-gradient(180deg,#bdeaff,#d8f3dc 55%,#95d5b2)}
-#scr-play.shark{background:linear-gradient(180deg,#48cae4,#0096c7 55%,#023e8a);color:#fff}
-body.theme-jelly #scr-play{background:linear-gradient(180deg,#1a1b3d,#101229);color:#f6f0ff}
-.top-hud{width:100%;padding:8px 12px;background:rgba(255,253,246,.88);color:#2b2b2b;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
+#hud.on{display:block}
+.top-hud{position:fixed;top:0;left:0;right:0;padding:8px 12px;background:rgba(255,253,246,.88);color:#2b2b2b;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:auto}
 body.theme-jelly .top-hud{background:rgba(24,22,56,.9);color:#f6f0ff}
-.prog-strip{width:100%;max-width:760px;padding:6px 14px;display:flex;align-items:center;gap:10px}
-.prog-line{flex:1;height:12px;border-radius:999px;background:rgba(0,0,0,.16);position:relative}
-.prog-dot{position:absolute;top:-8px;font-size:20px;transform:translateX(-50%);transition:left .3s}
-
-.board-wrap{flex:1;width:100%;display:grid;grid-template-columns:165px 1fr;gap:10px;padding:10px;min-height:0;overflow:hidden}
-@media(max-width:700px){.board-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
-.racers{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:9px;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
-.rcard{border:1.5px solid var(--line);border-radius:11px;padding:7px;font-size:12px;font-weight:800}
+.racers{position:fixed;top:56px;left:12px;width:155px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.rcard{border:1.5px solid var(--line);border-radius:10px;padding:6px;font-size:11.5px;font-weight:800}
 .rcard.cur{border-color:var(--accent);background:rgba(255,159,28,.16)}
-.rcard.out{opacity:.42;text-decoration:line-through}
-.board-cv{background:rgba(255,255,255,.3);border:2px solid var(--line);border-radius:16px;overflow:hidden}
-canvas#bd{width:100%;height:100%;display:block}
-
-.dock{width:100%;padding:10px 14px;background:rgba(255,253,246,.92);color:#2b2b2b;border-top:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.rcard.out{opacity:.4;text-decoration:line-through}
+.dock{position:fixed;bottom:0;left:0;right:0;padding:10px 14px;background:rgba(255,253,246,.92);color:#2b2b2b;border-top:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;pointer-events:auto}
 body.theme-jelly .dock{background:rgba(24,22,56,.92);color:#f6f0ff}
-.urg-wrap{width:190px}
-.urg-bar{height:14px;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden;border:1.5px solid #333}
+.urg-bar{width:170px;height:13px;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden;border:1.5px solid #333}
 .urg-fill{height:100%;background:linear-gradient(90deg,#52b788,#ffd166,#e63946);transition:width .25s}
 </style>
 </head>
 <body>
+<canvas id="gl"></canvas>
 <div id="scr-title" class="scr on">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;gap:8px">
       <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
-      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🚽 테마: 똥 참기</button>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">테마: 똥 참기 3D</button>
     </div>
-    <h1 id="t-h1" style="font-size:28px">🚽 똥 참기 대작전!</h1>
-    <div style="font-size:12.5px;font-weight:900">게임 모드</div>
+    <h1 id="t-h1" style="font-size:28px">똥 참기 대작전! 3D</h1>
     <div class="opts" id="m-opts">
-      <button class="opt on" data-m="toilet">🚽 화장실을 찾아라! (급함 게이지)</button>
-      <button class="opt" data-m="shark">🦈 상어를 피해라! (상어 추격)</button>
+      <button class="opt on" data-m="toilet">화장실을 찾아라! (급함 게이지)</button>
+      <button class="opt" data-m="shark">상어를 피해라! (상어 추격)</button>
     </div>
-    <div style="font-size:12.5px;font-weight:900">AI 친구 수</div>
     <div class="opts" id="b-opts">
-      <button class="opt" data-b="0">혼자</button>
-      <button class="opt" data-b="1">1명</button>
-      <button class="opt on" data-b="2">2명</button>
-      <button class="opt" data-b="3">3명</button>
+      <button class="opt" data-b="0">혼자</button><button class="opt" data-b="1">AI 1명</button><button class="opt on" data-b="2">AI 2명</button><button class="opt" data-b="3">AI 3명</button>
     </div>
-    <div style="font-size:12.5px;font-weight:900">맵 길이</div>
     <div class="opts" id="l-opts">
-      <button class="opt" data-l="24">짧은 맵 (24칸)</button>
-      <button class="opt on" data-l="32">중간 맵 (32칸)</button>
-      <button class="opt" data-l="42">긴 맵 (42칸)</button>
+      <button class="opt" data-l="24">짧은 맵 (24칸)</button><button class="opt on" data-l="32">중간 맵 (32칸)</button><button class="opt" data-l="40">긴 맵 (40칸)</button>
     </div>
-    <button class="btn btn-main" id="btn-go" style="font-size:16px">🎲 출발하기!</button>
+    <button class="btn btn-main" id="btn-go" style="font-size:16px">▶ 3D 보드 출발!</button>
   </div>
 </div>
 
-<div id="scr-play" class="scr">
+<div id="hud">
   <div class="top-hud">
-    <button class="btn btn-dark" id="btn-home" style="padding:6px 12px;font-size:12px">🏠</button>
-    <b id="h-mode">🚽 화장실을 찾아라!</b>
+    <button class="btn btn-dark" id="btn-home" style="padding:6px 12px;font-size:12px">홈</button>
+    <b id="h-mode">화장실을 찾아라! 3D</b>
     <span id="h-rnd" style="font-weight:900">라운드 1</span>
     <span id="h-alive" style="font-weight:900">생존 3명</span>
   </div>
-  <div class="prog-strip">
-    <span>🏁</span>
-    <div class="prog-line" id="prog-line"></div>
-    <span id="goal-em" style="font-size:22px">🚽</span>
-  </div>
-  <div class="board-wrap">
-    <div class="racers" id="racers"></div>
-    <div class="board-cv"><canvas id="bd"></canvas></div>
-  </div>
+  <div class="racers" id="racers"></div>
   <div class="dock">
-    <div class="urg-wrap" id="urg-wrap">
-      <div style="font-size:12px;font-weight:900" id="urg-txt">급함 0 · 여유만만</div>
-      <div class="urg-bar"><div class="urg-fill" id="urg-f" style="width:0%"></div></div>
-    </div>
-    <b id="turn-msg" style="font-size:13.5px;min-width:160px;text-align:center">내 차례예요!</b>
-    <button class="btn btn-mint" id="b-lucky">🍀 행운 (<span id="l-cnt">2</span>)</button>
-    <button class="btn btn-main" id="b-roll" style="font-size:16px;padding:11px 22px">🎲 굴리기</button>
+    <div id="urg-wrap"><div style="font-size:11.5px;font-weight:900" id="urg-txt">급함 0 · 여유만만</div><div class="urg-bar"><div class="urg-fill" id="urg-f" style="width:0%"></div></div></div>
+    <b id="turn-msg" style="font-size:13px;min-width:170px;text-align:center">내 차례예요!</b>
+    <button class="btn btn-mint" id="b-lucky">행운 (<span id="l-cnt">2</span>)</button>
+    <button class="btn btn-main" id="b-roll" style="font-size:16px;padding:11px 22px">주사위 굴리기</button>
   </div>
 </div>
 
 <div id="scr-end" class="scr">
-  <div class="panel" style="max-width:400px">
-    <h2 id="e-t">🎉 화장실 도착!</h2>
-    <p id="e-d"></p>
-    <button class="btn btn-main" id="e-re">다시 하기</button>
-    <button class="btn btn-dark" id="e-hm">메인으로</button>
-  </div>
+  <div class="panel" style="max-width:400px"><h2 id="e-t">도착!</h2><p id="e-d"></p><button class="btn btn-main" id="e-re">다시 하기</button><button class="btn btn-dark" id="e-hm">메인으로</button></div>
 </div>
 
 <script>
 (() => {
 'use strict';
-const PAWNS = [['렉시(나)','🦖'],['트리케라','🦕'],['스피노','🦎'],['꼬북이','🐢']];
-let theme = 'original', mode = 'toilet', botCnt = 2, mapLen = 32;
-let tiles = [], racers = [], turnIdx = 0, round = 1, sharkPos = -3, busy = false, ended = false;
+const PAWN_COLS = [0x52b788, 0x4cc9f0, 0xff9f1c, 0x9b5de5];
+const PAWN_NAMES = ['렉시(나)','트리케라','스피노','꼬북이'];
 
-function buildBoard() {
+const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbdeaff);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.2, 180);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3b6e4c, 1.2));
+const sun = new THREE.DirectionalLight(0xfff5cc, 1.2); sun.position.set(22, 42, 20); scene.add(sun);
+
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x95d5b2 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+// 3D 구르는 주사위
+const dieMesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshPhongMaterial({ color: 0xffffff }));
+dieMesh.position.set(0, 4, 0); dieMesh.visible = false; scene.add(dieMesh);
+// 3D 상어 지느러미
+const sharkMesh = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.2, 4), new THREE.MeshPhongMaterial({ color: 0x457b9d }));
+sharkMesh.visible = false; scene.add(sharkMesh);
+
+let theme = 'original', mode = 'toilet', botCnt = 2, mapLen = 32, playing = false;
+let boardGroup = new THREE.Group(); scene.add(boardGroup);
+let tiles = [], racers = [], turnIdx = 0, round = 1, sharkPos = -3, busy = false, ended = false, dieSpin = 0;
+
+function tilePos(i) {
+  const cols = 8, row = Math.floor(i / cols), col = row % 2 === 0 ? i % cols : (cols - 1 - (i % cols));
+  return { x: (col - 3.5) * 3.2, z: (2 - row) * 3.2 };
+}
+
+function build3DBoard() {
+  scene.remove(boardGroup); boardGroup = new THREE.Group(); scene.add(boardGroup);
   tiles = [];
   for (let i = 0; i < mapLen; i++) {
     let sp = 'norm';
@@ -131,193 +125,138 @@ function buildBoard() {
       else if (i % 5 === 0) sp = 'gift';
       else if (i % 9 === 0) sp = 'croc';
     }
-    tiles.push({ i, sp });
+    const p = tilePos(i);
+    const col = i === mapLen - 1 ? 0xffd166 : sp === 'shortcut' ? 0xffe066 : sp === 'pit' ? 0x343a40 : sp === 'gift' ? 0xffb3d1 : sp === 'croc' ? 0x52b788 : 0xfffdf7;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.4, 16), new THREE.MeshPhongMaterial({ color: col }));
+    m.position.set(p.x, 0.2, p.z); boardGroup.add(m);
+    if (sp === 'gift') {
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshPhongMaterial({ color: 0xff758f }));
+      bx.position.set(p.x, 0.8, p.z); boardGroup.add(bx);
+    }
+    tiles.push({ i, sp, x:p.x, z:p.z });
   }
+  // 결승점 3D 화장실 부스 / 무인도
+  const last = tiles[mapLen - 1];
+  const goal = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 2.0), new THREE.MeshPhongMaterial({ color: mode === 'toilet' ? 0x4cc9f0 : 0xffd166 }));
+  goal.position.set(last.x, 1.5, last.z); boardGroup.add(goal);
 }
 
 function startRace() {
-  buildBoard();
-  racers = Array.from({ length: 1 + botCnt }, (_, i) => ({
-    id: i, isPlayer: i === 0, name: PAWNS[i][0], em: PAWNS[i][1],
-    pos: 0, urg: 0, lucky: 2, alive: true
-  }));
-  turnIdx = 0; round = 1; sharkPos = -3; busy = false; ended = false;
-  document.getElementById('scr-title').classList.remove('on');
-  document.getElementById('scr-end').classList.remove('on');
-  const sp = document.getElementById('scr-play');
-  sp.classList.add('on');
-  sp.classList.toggle('shark', mode === 'shark');
-  document.getElementById('h-mode').textContent = mode === 'toilet' ? '🚽 화장실을 찾아라!' : '🦈 상어를 피해라!';
-  document.getElementById('goal-em').textContent = mode === 'toilet' ? '🚽' : '🏝️';
+  build3DBoard();
+  const j = theme === 'jelly';
+  scene.background.setHex(j ? 0x1a1b3d : (mode === 'shark' ? 0x0096c7 : 0xbdeaff));
+  groundMat.color.setHex(j ? 0x262154 : (mode === 'shark' ? 0x0077b6 : 0x95d5b2));
+
+  racers = Array.from({ length: 1 + botCnt }, (_, i) => {
+    const g = new THREE.Group(), mat = new THREE.MeshPhongMaterial({ color: PAWN_COLS[i] });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 1.1), mat); b.position.y = 0.85;
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), mat); h.position.set(0, 1.5, 0.35);
+    g.add(b, h); boardGroup.add(g);
+    const p0 = tiles[0]; g.position.set(p0.x + (i - 1) * 0.5, 0, p0.z);
+    return { id:i, isPlayer:i===0, name:PAWN_NAMES[i], pos:0, urg:0, lucky:2, alive:true, mesh:g };
+  });
+  turnIdx = 0; round = 1; sharkPos = -3; busy = false; ended = false; playing = true;
+  sharkMesh.visible = mode === 'shark';
+  document.getElementById('scr-title').classList.remove('on'); document.getElementById('scr-end').classList.remove('on'); document.getElementById('hud').classList.add('on');
+  document.getElementById('h-mode').textContent = mode === 'toilet' ? '화장실을 찾아라! 3D' : '상어를 피해라! 3D';
   document.getElementById('urg-wrap').style.display = mode === 'toilet' ? 'block' : 'none';
-  updateUI(); drawBoard();
+  updateUI();
 }
 
 function rollFor(r, useLucky) {
-  busy = true;
+  busy = true; dieSpin = 0.5; dieMesh.visible = true;
   let d = 1 + Math.floor(Math.random() * 6);
-  if (useLucky && r.lucky > 0) {
-    r.lucky--;
-    const d2 = 1 + Math.floor(Math.random() * 6);
-    d = Math.max(d, d2);
-  }
+  if (useLucky && r.lucky > 0) { r.lucky--; d = Math.max(d, 1 + Math.floor(Math.random() * 6)); }
   r.pos = Math.min(mapLen - 1, r.pos + d);
-  let note = `${r.name}: 🎲 ${d}칸 전진!`;
-
-  if (mode === 'toilet') {
-    // 작은 숫자일수록 급함 게이지 크게 증가
-    r.urg += (7 - d) * 4;
-  }
-
+  let note = `${r.name}: 주사위 ${d}칸 전진!`;
+  if (mode === 'toilet') r.urg += (7 - d) * 4;
   const t = tiles[r.pos];
-  if (t.sp === 'shortcut') { r.pos = Math.min(mapLen - 1, r.pos + 4); note += ' 🪜 지름길 +4!'; }
-  else if (t.sp === 'pit') { r.pos = Math.max(0, r.pos - 3); r.urg += 15; note += ' 🕳️ 맨홀 -3칸!'; }
-  else if (t.sp === 'gift') { r.lucky++; r.urg = Math.max(0, r.urg - 12); note += ' 🎁 선물(행운+1)!'; }
-  else if (t.sp === 'croc') { r.pos = Math.max(0, r.pos - 2); r.urg += 10; note += ' 🐊 악어 -2칸!'; }
+  if (t.sp === 'shortcut') { r.pos = Math.min(mapLen - 1, r.pos + 4); note += ' 지름길 +4!'; }
+  else if (t.sp === 'pit') { r.pos = Math.max(0, r.pos - 3); r.urg += 15; note += ' 맨홀 -3!'; }
+  else if (t.sp === 'gift') { r.lucky++; r.urg = Math.max(0, r.urg - 12); note += ' 선물(행운+1)!'; }
+  else if (t.sp === 'croc') { r.pos = Math.max(0, r.pos - 2); r.urg += 10; note += ' 악어 -2!'; }
+  if (mode === 'toilet' && r.urg >= 100 && r.pos < mapLen - 1) { r.urg = 100; r.alive = false; note += ' 탈락!'; }
 
-  if (mode === 'toilet' && r.urg >= 100 && r.pos < mapLen - 1) {
-    r.urg = 100; r.alive = false; note += ' 💥 참기 실패 탈락!';
-  }
-
-  document.getElementById('turn-msg').textContent = note;
-  updateUI(); drawBoard();
-
+  document.getElementById('turn-msg').textContent = note; updateUI();
   if (r.pos >= mapLen - 1 && r.alive) {
-    setTimeout(() => endRace(r.isPlayer, `${r.em} ${r.name}이(가) ${mode === 'toilet' ? '화장실' : '무인도'}에 1등으로 도착했습니다!`), 600);
+    setTimeout(() => endRace(r.isPlayer, `${r.name}이(가) 1등으로 도착했습니다!`), 600);
     return;
   }
-
-  setTimeout(() => {
-    nextTurn();
-  }, 700);
+  setTimeout(nextTurn, 700);
 }
-
 function nextTurn() {
   if (ended) return;
-  // 다음 생존자 찾기
-  for (let step = 0; step < racers.length; step++) {
+  for (let s = 0; s < racers.length; s++) {
     turnIdx = (turnIdx + 1) % racers.length;
     if (turnIdx === 0) {
       round++;
-      if (mode === 'shark') {
-        sharkPos += 2 + Math.floor(round / 3);
-        racers.forEach(r => { if (r.alive && r.pos <= sharkPos) r.alive = false; });
-      }
+      if (mode === 'shark') { sharkPos += 2 + Math.floor(round / 3); racers.forEach(r => { if (r.alive && r.pos <= sharkPos) r.alive = false; }); }
     }
     if (racers[turnIdx].alive) break;
   }
-  const alive = racers.filter(r => r.alive);
-  if (!racers[0].alive) {
-    endRace(false, mode === 'toilet' ? '급함 게이지가 100에 도달해 탈락했어요!' : '상어에게 잡히고 말았어요! 🦈');
-    return;
-  }
-  if (!alive.length) { endRace(false, '모두 탈락했습니다!'); return; }
-
-  updateUI(); drawBoard();
+  if (!racers[0].alive) { endRace(false, mode === 'toilet' ? '급함 게이지 100으로 탈락!' : '상어에게 잡혔어요!'); return; }
+  updateUI();
   const cur = racers[turnIdx];
-  if (cur.isPlayer) {
-    busy = false;
-    document.getElementById('turn-msg').textContent = '내 차례예요! 주사위를 굴려주세요.';
-  } else {
-    setTimeout(() => rollFor(cur, cur.urg > 65 && cur.lucky > 0), 500);
-  }
+  if (cur.isPlayer) { busy = false; document.getElementById('turn-msg').textContent = '내 차례예요! 주사위를 굴려주세요.'; }
+  else setTimeout(() => rollFor(cur, cur.urg > 65 && cur.lucky > 0), 500);
 }
-
 function endRace(win, desc) {
-  ended = true; busy = false;
-  document.getElementById('scr-play').classList.remove('on');
-  document.getElementById('e-t').textContent = win ? '🎉 대작전 성공! 1등 도착!' : '💦 대작전 실패!';
+  ended = true; busy = false; playing = false; dieMesh.visible = false;
+  document.getElementById('hud').classList.remove('on');
+  document.getElementById('e-t').textContent = win ? '대작전 성공! 1등 도착!' : '대작전 실패!';
   document.getElementById('e-d').textContent = desc;
   document.getElementById('scr-end').classList.add('on');
 }
-
 function updateUI() {
   const me = racers[0];
   document.getElementById('h-rnd').textContent = `라운드 ${round}`;
   document.getElementById('h-alive').textContent = `생존 ${racers.filter(r => r.alive).length}명`;
-  const lbl = me.urg < 30 ? '여유만만' : me.urg < 65 ? '슬슬 급해요' : '🚨 비상!!';
+  const lbl = me.urg < 30 ? '여유만만' : me.urg < 65 ? '슬슬 급해요' : '비상!!';
   document.getElementById('urg-txt').textContent = `급함 ${Math.min(100, me.urg)} · ${lbl}`;
   document.getElementById('urg-f').style.width = `${Math.min(100, me.urg)}%`;
   document.getElementById('l-cnt').textContent = me.lucky;
   document.getElementById('b-lucky').disabled = busy || me.lucky <= 0 || !racers[turnIdx]?.isPlayer;
   document.getElementById('b-roll').disabled = busy || !racers[turnIdx]?.isPlayer;
-
-  document.getElementById('racers').innerHTML = racers.map((r, i) =>
-    `<div class="rcard ${i === turnIdx ? 'cur' : ''} ${!r.alive ? 'out' : ''}">
-      <div>${r.em} ${r.name} (${r.pos}/${mapLen - 1})</div>
-      <div style="font-size:11px;opacity:.8">${mode === 'toilet' ? `급함 ${r.urg}%` : `상어 거리 ${Math.max(0, r.pos - sharkPos)}칸`}</div>
-    </div>`
-  ).join('');
-
-  document.getElementById('prog-line').innerHTML = racers.filter(r => r.alive).map(r =>
-    `<span class="prog-dot" style="left:${(r.pos / (mapLen - 1)) * 100}%">${r.em}</span>`
-  ).join('') + (mode === 'shark' && sharkPos >= 0 ? `<span class="prog-dot" style="left:${Math.min(100, (sharkPos / (mapLen - 1)) * 100)}%">🦈</span>` : '');
+  document.getElementById('racers').innerHTML = racers.map((r, i) => `<div class="rcard ${i === turnIdx ? 'cur' : ''} ${!r.alive ? 'out' : ''}"><div>${r.name} (${r.pos}/${mapLen - 1})</div><div style="font-size:10.5px;opacity:.8">${mode === 'toilet' ? `급함 ${r.urg}%` : `상어 ${Math.max(0, r.pos - sharkPos)}칸`}</div></div>`).join('');
 }
 
-const cv = document.getElementById('bd'), ctx = cv.getContext('2d');
-function drawBoard() {
-  const r = cv.parentElement.getBoundingClientRect();
-  cv.width = r.width; cv.height = r.height;
-  const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  const cols = 8, rows = Math.ceil(mapLen / cols);
-  const cw = (W - 60) / cols, ch = (H - 60) / rows;
-  const posOf = i => {
-    const row = Math.floor(i / cols);
-    const col = row % 2 === 0 ? i % cols : (cols - 1 - (i % cols));
-    return { x: 30 + col * cw + cw / 2, y: H - 30 - row * ch - ch / 2 };
-  };
-
-  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 6;
-  ctx.beginPath();
-  tiles.forEach((t, i) => { const p = posOf(i); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-  ctx.stroke();
-
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const t of tiles) {
-    const p = posOf(t.i);
-    const colMap = { norm:'#fffdf7', shortcut:'#ffd166', pit:'#495057', gift:'#ffb3d1', croc:'#80ed99' };
-    ctx.fillStyle = t.i === mapLen - 1 ? '#ffd166' : colMap[t.sp];
-    ctx.strokeStyle = '#3b2f24'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, 6.28); ctx.fill(); ctx.stroke();
-    ctx.font = '15px sans-serif';
-    const ic = t.i === mapLen - 1 ? (mode === 'toilet' ? '🚽' : '🏝️') : t.sp === 'shortcut' ? '🪜' : t.sp === 'pit' ? '🕳️' : t.sp === 'gift' ? '🎁' : t.sp === 'croc' ? '🐊' : '';
-    if (ic) ctx.fillText(ic, p.x, p.y);
-    else { ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#3b2f24'; ctx.fillText(t.i + 1, p.x, p.y); }
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) {
+    racers.forEach((r, idx) => {
+      r.mesh.visible = r.alive;
+      if (!r.alive) return;
+      const t = tiles[r.pos];
+      r.mesh.position.lerp(new THREE.Vector3(t.x + (idx - 1) * 0.55, 0.35, t.z), Math.min(1, dt * 8));
+    });
+    if (mode === 'shark' && sharkPos >= 0 && sharkPos < mapLen) {
+      const st = tiles[sharkPos]; sharkMesh.position.lerp(new THREE.Vector3(st.x, 1.1, st.z), Math.min(1, dt * 6));
+    }
+    if (dieSpin > 0) { dieSpin -= dt; dieMesh.rotation.x += 12 * dt; dieMesh.rotation.y += 14 * dt; if (dieSpin <= 0) dieMesh.visible = false; }
+    const focus = racers[turnIdx] ? tiles[racers[turnIdx].pos] : { x:0, z:0 };
+    camera.position.lerp(new THREE.Vector3(focus.x * 0.5, 19, focus.z * 0.5 + 19), Math.min(1, dt * 4));
+    camera.lookAt(focus.x * 0.5, 0, focus.z * 0.5);
+  } else {
+    camera.position.set(Math.sin(now / 3200) * 26, 18, Math.cos(now / 3200) * 26); camera.lookAt(0, 0, 0);
   }
-
-  if (mode === 'shark' && sharkPos >= 0 && sharkPos < mapLen) {
-    const sp = posOf(sharkPos); ctx.font = '30px sans-serif'; ctx.fillText('🦈', sp.x, sp.y - 16);
-  }
-  racers.forEach((rc, idx) => {
-    if (!rc.alive) return;
-    const p = posOf(rc.pos);
-    ctx.font = '26px sans-serif';
-    ctx.fillText(theme === 'jelly' && rc.isPlayer ? '🌟' : rc.em, p.x + (idx - 1) * 10, p.y - 14);
-  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
 }
 
 document.querySelectorAll('#m-opts .opt').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('#m-opts .opt').forEach(x => x.classList.toggle('on', x === b)); });
 document.querySelectorAll('#b-opts .opt').forEach(b => b.onclick = () => { botCnt = +b.dataset.b; document.querySelectorAll('#b-opts .opt').forEach(x => x.classList.toggle('on', x === b)); });
 document.querySelectorAll('#l-opts .opt').forEach(b => b.onclick = () => { mapLen = +b.dataset.l; document.querySelectorAll('#l-opts .opt').forEach(x => x.classList.toggle('on', x === b)); });
-document.getElementById('btn-theme').onclick = () => {
-  theme = theme === 'original' ? 'jelly' : 'original';
-  document.body.classList.toggle('theme-jelly', theme === 'jelly');
-  document.getElementById('t-h1').textContent = theme === 'jelly' ? '🌟 별빛 화장실 대작전!' : '🚽 똥 참기 대작전!';
-  document.getElementById('btn-theme').textContent = theme === 'jelly' ? '✨ 테마: 젤리마을' : '🚽 테마: 똥 참기';
-};
+document.getElementById('btn-theme').onclick = () => { theme = theme === 'original' ? 'jelly' : 'original'; const j = theme === 'jelly'; document.body.classList.toggle('theme-jelly', j); document.getElementById('t-h1').textContent = j ? '별빛 화장실 대작전! 3D' : '똥 참기 대작전! 3D'; document.getElementById('btn-theme').textContent = j ? '테마: 젤리마을 3D' : '테마: 똥 참기 3D'; };
 document.getElementById('btn-go').onclick = startRace;
 document.getElementById('b-roll').onclick = () => { if (!busy && racers[turnIdx]?.isPlayer) rollFor(racers[0], false); };
 document.getElementById('b-lucky').onclick = () => { if (!busy && racers[turnIdx]?.isPlayer && racers[0].lucky > 0) rollFor(racers[0], true); };
 document.getElementById('e-re').onclick = startRace;
 document.getElementById('e-hm').onclick = () => { document.getElementById('scr-end').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
-document.getElementById('btn-home').onclick = () => { document.getElementById('scr-play').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
-window.addEventListener('resize', () => { if (document.getElementById('scr-play').classList.contains('on')) drawBoard(); });
-window.addEventListener('keydown', e => {
-  if (!document.getElementById('scr-play').classList.contains('on') || busy || !racers[turnIdx]?.isPlayer) return;
-  if (e.code === 'Space') { e.preventDefault(); rollFor(racers[0], false); }
-  if (e.code === 'KeyL' && racers[0].lucky > 0) rollFor(racers[0], true);
-});
+document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.addEventListener('keydown', e => { if (!playing || busy || !racers[turnIdx]?.isPlayer) return; if (e.code === 'Space') { e.preventDefault(); rollFor(racers[0], false); } if (e.code === 'KeyL' && racers[0].lucky > 0) rollFor(racers[0], true); });
+build3DBoard(); requestAnimationFrame(loop);
 })();
 </script>
 </body>
