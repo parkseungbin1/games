@@ -25,6 +25,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .foe-hp>div{height:100%;background:linear-gradient(90deg,#ff595e,#ff8fa3);transition:width .1s}
 .foe-hp.boss{width:138px;height:13px;border-color:#ffd166}
 .foe-hp.boss>div{background:linear-gradient(90deg,#ff595e,#ffd166)}
+.foe-alert{position:absolute;transform:translate(-50%,-100%);font-size:22px;font-weight:900;color:#ff3b30;text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff}
 .dmg-fl{position:absolute;transform:translate(-50%,-50%);font-size:19px;font-weight:900;text-shadow:0 2px 0 #3a2414,0 -1px 0 #3a2414,2px 0 0 #3a2414,-2px 0 0 #3a2414;pointer-events:none}
 
 /* 공통 만화 버튼 */
@@ -461,39 +462,48 @@ const SFX = (() => {
   };
 })();
 
-/* ==================== 3. 초귀여운 장난감풍 3D 공룡 & 강철 탱크 빌더 ==================== */
-function makeMat(hex, jelly, shine = 25) {
+/* ==================== 3. 동화풍 셀셰이딩 둥글둥글 3D 공룡 & 강철 탱크 빌더 ==================== */
+const TOON_GRAD = (() => {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 1;
+  const x = c.getContext('2d');
+  ['#a8a8b8', '#dcdce6', '#f4f4fa', '#ffffff'].forEach((col, i) => { x.fillStyle = col; x.fillRect(i, 0, 1, 1); });
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; return t;
+})();
+
+function makeMat(hex, jelly) {
   const c = new THREE.Color(hex);
-  if (jelly) c.lerp(new THREE.Color(0xffd6ec), 0.3);
-  return new THREE.MeshLambertMaterial({ color: c });
+  if (jelly) c.lerp(new THREE.Color(0xffd6ec), 0.34);
+  else c.lerp(new THREE.Color(0xfff6e5), 0.14); // 따뜻하고 부드러운 동화 파스텔 톤
+  return new THREE.MeshToonMaterial({ color: c, gradientMap: TOON_GRAD });
 }
 
 function addCuteFace(parent, y, z, sep, jelly) {
   [-1, 1].forEach(s => {
-    const w = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    w.scale.set(0.95, 1.12, 0.9); w.position.set(s * sep, y, z);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1a1310 }));
-    p.position.set(s * (sep + 0.03), y - 0.01, z + 0.13);
-    const hi = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    hi.position.set(s * (sep - 0.02), y + 0.06, z + 0.2);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.24), new THREE.MeshLambertMaterial({ color: jelly ? 0x9b5de5 : 0x5c2612 }));
-    brow.position.set(s * sep, y + 0.22, z - 0.02); brow.rotation.z = s * -0.1;
-    parent.add(w, p, hi, brow);
-    if (jelly) {
-      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8fab }));
-      bl.scale.set(1.2, 0.6, 0.45); bl.position.set(s * (sep + 0.09), y - 0.2, z + 0.08); parent.add(bl);
-    }
+    // 동화책 인형처럼 크고 반짝이는 둥근 눈 + 분홍 볼터치
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    w.scale.set(0.92, 1.08, 0.85); w.position.set(s * sep, y, z);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshBasicMaterial({ color: 0x221614 }));
+    p.position.set(s * (sep + 0.02), y - 0.01, z + 0.12);
+    const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    h1.position.set(s * (sep - 0.03), y + 0.06, z + 0.21);
+    const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    h2.position.set(s * (sep + 0.05), y - 0.06, z + 0.21);
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: jelly ? 0xff7eb6 : 0xff9aa2, transparent: true, opacity: 0.78 }));
+    blush.scale.set(1.25, 0.6, 0.45); blush.position.set(s * (sep + 0.12), y - 0.2, z + 0.08);
+    parent.add(w, p, h1, h2, blush);
   });
 }
 
-function addCuteLeg(parent, mat, x, y, z, h, w) {
+function addCuteLeg(parent, mat, x, y, z, h, r) {
   const piv = new THREE.Group(); piv.position.set(x, y, z);
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 1.05), mat); leg.position.y = -h * 0.45; leg.castShadow = true;
-  const foot = new THREE.Mesh(new THREE.BoxGeometry(w * 1.12, w * 0.55, w * 1.38), mat); foot.position.set(0, -h * 0.88, w * 0.2); foot.castShadow = true;
-  const toeMat = new THREE.MeshLambertMaterial({ color: 0xfff8e6 });
+  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.82, h * 0.45, 6, 10), mat);
+  leg.position.y = -h * 0.44; leg.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 10, 8), mat);
+  foot.scale.set(1.0, 0.58, 1.32); foot.position.set(0, -h * 0.84, r * 0.28); foot.castShadow = true;
+  const toeMat = new THREE.MeshToonMaterial({ color: 0xfff8eb, gradientMap: TOON_GRAD });
   for (let t = -1; t <= 1; t++) {
-    const toe = new THREE.Mesh(new THREE.BoxGeometry(w * 0.26, w * 0.26, w * 0.26), toeMat);
-    toe.position.set(t * w * 0.34, -h * 0.94, w * 0.9); piv.add(toe);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(r * 0.26, 8, 6), toeMat);
+    toe.position.set(t * r * 0.42, -h * 0.9, r * 1.12); piv.add(toe);
   }
   piv.add(leg, foot); parent.add(piv); return piv;
 }
@@ -501,114 +511,118 @@ function addCuteLeg(parent, mat, x, y, z, h, w) {
 function makeCuteDino(species, hex, jelly) {
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
   const mMain = makeMat(hex, jelly);
-  const mBelly = makeMat('#f8e4bc', jelly);
-  const darkCol = new THREE.Color(hex).multiplyScalar(0.62);
-  const mDark = new THREE.MeshLambertMaterial({ color: darkCol });
-  const mAcc = makeMat(jelly ? '#ffd6ec' : '#ff9f43', jelly);
-  const mIvory = new THREE.MeshLambertMaterial({ color: 0xfff8e6 });
+  const mBelly = makeMat('#fff2d6', jelly);
+  const darkCol = new THREE.Color(hex).multiplyScalar(0.72);
+  const mDark = new THREE.MeshToonMaterial({ color: darkCol, gradientMap: TOON_GRAD });
+  const mAcc = makeMat(jelly ? '#ffd6ec' : '#ffad5a', jelly);
+  const mIvory = new THREE.MeshToonMaterial({ color: 0xfffaf0, gradientMap: TOON_GRAD });
   const anim = { rig, legs: [], arms: [], tail: null, head: null };
 
   if (species === 'tank') {
-    // 원작 도시 공원 보스: 눈 달린 귀여운 강철 대왕 전차!
-    const treadMat = new THREE.MeshLambertMaterial({ color: 0x2d3436 });
-    [-0.95, 0.95].forEach(tx => {
-      const tr = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 2.3), treadMat); tr.position.set(tx, 0.35, 0); tr.castShadow = true; rig.add(tr);
+    const treadMat = new THREE.MeshToonMaterial({ color: 0x3b444f, gradientMap: TOON_GRAD });
+    [-0.92, 0.92].forEach(tx => {
+      const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.55, 6, 10), treadMat);
+      tr.rotation.x = Math.PI / 2; tr.position.set(tx, 0.34, 0); tr.castShadow = true; rig.add(tr);
     });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 2.05), new THREE.MeshLambertMaterial({ color: 0x3b444f })); hull.position.set(0, 0.62, 0); hull.castShadow = true; rig.add(hull);
-    const topDeck = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 1.85), new THREE.MeshLambertMaterial({ color: 0xe63946 })); topDeck.position.set(0, 0.98, 0); rig.add(topDeck);
-    const turret = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 1.15), new THREE.MeshLambertMaterial({ color: 0x4f5b66 })); turret.position.set(0, 1.38, -0.05); turret.castShadow = true; rig.add(turret);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.55, 10), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
-    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.4, 1.15); rig.add(barrel);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), treadMat); pole.position.set(-0.45, 2.0, -0.4); rig.add(pole);
-    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), new THREE.MeshBasicMaterial({ color: 0xe63946 })); flag.position.set(-0.3, 2.35, -0.4); rig.add(flag);
-    addCuteFace(rig, 0.68, 1.02, 0.42, jelly);
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 12), new THREE.MeshToonMaterial({ color: 0x52606e, gradientMap: TOON_GRAD }));
+    hull.scale.set(1.05, 0.56, 1.12); hull.position.set(0, 0.65, 0); hull.castShadow = true; rig.add(hull);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 14, 12), new THREE.MeshToonMaterial({ color: 0xff6b6b, gradientMap: TOON_GRAD }));
+    dome.scale.set(1, 0.72, 1); dome.position.set(0, 1.2, -0.05); dome.castShadow = true; rig.add(dome);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.35, 10), new THREE.MeshToonMaterial({ color: 0xffd859, gradientMap: TOON_GRAD }));
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.28, 1.05); rig.add(barrel);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), new THREE.MeshBasicMaterial({ color: 0xff4d6d })); flag.position.set(-0.28, 2.0, -0.3); rig.add(flag);
+    addCuteFace(rig, 0.74, 0.96, 0.42, jelly);
     root.userData.anim = anim; return root;
   }
 
   const isQuad = species === 'triceratops' || species === 'stegosaurus' || species === 'ankylo' || species === 'brachiosaurus';
-  const body = new THREE.Mesh(new THREE.BoxGeometry(isQuad ? 1.24 : 1.16, isQuad ? 0.92 : 0.98, isQuad ? 1.65 : 1.38), mMain);
-  body.position.set(0, isQuad ? 0.98 : 1.12, 0); body.castShadow = true; rig.add(body);
-  const belly = new THREE.Mesh(new THREE.BoxGeometry(isQuad ? 1.02 : 0.96, 0.36, isQuad ? 1.3 : 1.05), mBelly);
-  belly.position.set(0, isQuad ? 0.64 : 0.82, 0.16); rig.add(belly);
-  // 귀여운 등 줄무늬 3개
+  // 둥글고 통통한 인형 몸통 (Sphere + 살짝 앞으로 기울어진 귀여운 자세)
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.78, 18, 16), mMain);
+  torso.scale.set(isQuad ? 0.98 : 0.94, isQuad ? 0.88 : 1.02, isQuad ? 1.32 : 1.16);
+  torso.position.set(0, isQuad ? 0.98 : 1.12, 0); torso.rotation.x = isQuad ? 0 : 0.14; torso.castShadow = true; rig.add(torso);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 14), mBelly);
+  belly.scale.set(0.84, 0.85, 1.02); belly.position.set(0, isQuad ? 0.72 : 0.94, 0.26); rig.add(belly);
+
+  // 등 무늬 반점 (둥글고 부드럽게)
   for (let s = 0; s < 3; s++) {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.1, 0.16), mDark);
-    st.position.set(0, (isQuad ? 1.44 : 1.62), 0.35 - s * 0.34); rig.add(st);
+    const spot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mDark);
+    spot.scale.set(1.4, 0.35, 0.8); spot.position.set(0, (isQuad ? 1.62 : 1.72) - s * 0.1, 0.28 - s * 0.36); rig.add(spot);
   }
 
-  // 꼬리
-  const tailPiv = new THREE.Group(); tailPiv.position.set(0, isQuad ? 0.95 : 1.05, isQuad ? -0.82 : -0.68); rig.add(tailPiv);
-  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.72), mMain); t1.position.z = -0.34; t1.castShadow = true;
-  const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.85, 6), mMain); t2.rotation.x = -Math.PI / 2; t2.position.z = -1.02;
+  // 통통한 꼬리 (부드럽게 테이퍼)
+  const tailPiv = new THREE.Group(); tailPiv.position.set(0, isQuad ? 0.92 : 0.98, isQuad ? -0.82 : -0.7); rig.add(tailPiv);
+  const t1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), mMain); t1.scale.set(0.88, 0.82, 1.35); t1.position.z = -0.34; t1.castShadow = true;
+  const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 10), mMain); t2.rotation.x = -Math.PI / 2; t2.position.z = -0.95;
   tailPiv.add(t1, t2); anim.tail = tailPiv;
   if (species === 'ankylo') {
-    const club = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), mIvory); club.position.z = -1.38; tailPiv.add(club);
+    const club = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), mIvory); club.position.z = -1.35; tailPiv.add(club);
   } else if (species === 'stegosaurus') {
-    [-0.2, 0.2].forEach(sx => { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45, 5), mIvory); sp.rotation.z = sx * -2.8; sp.position.set(sx, 0.18, -1.05); tailPiv.add(sp); });
+    [-0.2, 0.2].forEach(sx => { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.44, 6), mIvory); sp.rotation.z = sx * -2.6; sp.position.set(sx, 0.16, -0.98); tailPiv.add(sp); });
   }
 
-  // 머리 그룹
+  // 둥글둥글 귀여운 머리 (구체 + 통통한 둥근 주둥이!)
   const headG = new THREE.Group();
-  headG.position.set(0, species === 'brachiosaurus' ? 2.65 : (isQuad ? 1.32 : 1.98), species === 'brachiosaurus' ? 0.95 : (isQuad ? 0.96 : 0.62));
+  headG.position.set(0, species === 'brachiosaurus' ? 2.55 : (isQuad ? 1.32 : 1.96), species === 'brachiosaurus' ? 0.88 : (isQuad ? 0.94 : 0.62));
   rig.add(headG); anim.head = headG;
 
   if (species === 'brachiosaurus') {
-    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.65, 0.48), mMain); neck.rotation.x = 0.2; neck.position.set(0, 1.95, 0.78); neck.castShadow = true; rig.add(neck);
-    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.48, 0.76), mMain); hd.castShadow = true; headG.add(hd);
-    addCuteFace(headG, 0.22, 0.24, 0.26, jelly);
+    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 1.25, 6, 10), mMain);
+    neck.rotation.x = 0.22; neck.position.set(0, 1.85, 0.7); neck.castShadow = true; rig.add(neck);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 12), mMain); hd.scale.set(0.95, 0.92, 1.18); hd.castShadow = true; headG.add(hd);
+    addCuteFace(headG, 0.12, 0.34, 0.24, jelly);
   } else {
-    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.62, 0.68), mMain); cr.position.set(0, 0.02, -0.04); cr.castShadow = true; headG.add(cr);
-    const sn = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.4, 0.66), mMain); sn.position.set(0, -0.06, 0.52); sn.castShadow = true; headG.add(sn);
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.2, 0.88), mBelly); jaw.position.set(0, -0.32, 0.32); headG.add(jaw);
-    // 콧구멍 2개 + 귀여운 송곳니
-    [-0.18, 0.18].forEach(nx => {
-      const nos = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0x2a180d }));
-      nos.position.set(nx, 0.04, 0.85); headG.add(nos);
+    const cr = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 14), mMain); cr.scale.set(1.02, 0.94, 1.0); cr.castShadow = true; headG.add(cr);
+    const sn = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 12), mMain); sn.scale.set(1.02, 0.72, 1.12); sn.position.set(0, -0.1, 0.44); sn.castShadow = true; headG.add(sn);
+    const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), mBelly); jaw.scale.set(0.96, 0.48, 1.08); jaw.position.set(0, -0.32, 0.34); headG.add(jaw);
+    [-0.14, 0.14].forEach(nx => {
+      const nos = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), new THREE.MeshBasicMaterial({ color: 0x3a2016 }));
+      nos.position.set(nx, 0.0, 0.88); headG.add(nos);
     });
     if (!isQuad) {
-      [-0.32, -0.18, 0.18, 0.32].forEach(tx => {
-        const th = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 4), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.24, 0.68); headG.add(th);
+      [-0.24, 0.24].forEach(tx => {
+        const th = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.26, 0.66); headG.add(th);
       });
     }
-    addCuteFace(headG, 0.28, 0.24, 0.34, jelly);
+    addCuteFace(headG, 0.2, 0.34, 0.32, jelly);
   }
 
-  // 종별 특징 파츠
+  // 종별 귀여운 둥근 파츠
   if (species === 'spino') {
     for (let i = 0; i < 5; i++) {
-      const sail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55 + Math.sin(i * 0.8) * 0.45, 0.24), mAcc);
-      sail.position.set(0, 1.72 + Math.sin(i * 0.8) * 0.18, 0.45 - i * 0.26); rig.add(sail);
+      const sail = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.42 + Math.sin(i * 0.8) * 0.36, 5, 8), mAcc);
+      sail.position.set(0, 1.72 + Math.sin(i * 0.8) * 0.14, 0.42 - i * 0.24); rig.add(sail);
     }
   } else if (species === 'carno') {
-    [-0.34, 0.34].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.44, 6), mIvory); h.position.set(hx, 0.54, 0.08); headG.add(h); });
+    [-0.28, 0.28].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 8), mIvory); h.position.set(hx, 0.56, 0.08); headG.add(h); });
   } else if (species === 'raptor') {
-    for (let f = 0; f < 3; f++) { const fe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.14), mAcc); fe.position.set(0, 0.48 - f * 0.06, -0.35 - f * 0.14); fe.rotation.x = -0.5; headG.add(fe); }
+    for (let f = 0; f < 3; f++) { const fe = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.22, 4, 6), mAcc); fe.position.set(0, 0.52 - f * 0.06, -0.26 - f * 0.14); fe.rotation.x = -0.6; headG.add(fe); }
   } else if (species === 'triceratops') {
-    const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.16, 12), mAcc); fr.rotation.x = Math.PI / 2 - 0.25; fr.position.set(0, 0.24, -0.34); headG.add(fr);
-    [-0.3, 0.3].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.7, 6), mIvory); h.rotation.x = 1.25; h.position.set(hx, 0.32, 0.58); headG.add(h); });
-    const nh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.38, 6), mIvory); nh.rotation.x = 0.7; nh.position.set(0, 0.14, 0.74); headG.add(nh);
+    const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.74, 0.16, 16), mAcc); fr.rotation.x = Math.PI / 2 - 0.25; fr.position.set(0, 0.22, -0.28); headG.add(fr);
+    [-0.28, 0.28].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.62, 8), mIvory); h.rotation.x = 1.25; h.position.set(hx, 0.3, 0.52); headG.add(h); });
+    const nh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 8), mIvory); nh.rotation.x = 0.7; nh.position.set(0, 0.12, 0.74); headG.add(nh);
   } else if (species === 'stegosaurus') {
     for (let p = 0; p < 5; p++) {
-      [-0.24, 0.24].forEach(px => {
-        const pl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.44 + (p === 2 ? 0.16 : 0), 0.28), mAcc);
-        pl.position.set(px, 1.62 - Math.abs(p - 2) * 0.08, 0.52 - p * 0.32); rig.add(pl);
+      [-0.22, 0.22].forEach(px => {
+        const pl = new THREE.Mesh(new THREE.SphereGeometry(0.22 + (p === 2 ? 0.07 : 0), 8, 8), mAcc);
+        pl.scale.set(0.35, 1.3, 0.95); pl.position.set(px, 1.65 - Math.abs(p - 2) * 0.09, 0.48 - p * 0.3); rig.add(pl);
       });
     }
   } else if (species === 'para') {
-    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.78), mAcc); cr.rotation.x = 0.55; cr.position.set(0, 0.48, -0.36); headG.add(cr);
+    const cr = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.55, 6, 8), mAcc); cr.rotation.x = 0.65; cr.position.set(0, 0.48, -0.32); headG.add(cr);
   }
 
-  // 다리
+  // 통통한 둥근 다리 & 짧은 앞발
   if (isQuad) {
-    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, 0.54, 0.62, 0.32));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, 0.54, 0.62, 0.32));
-    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, -0.54, 0.62, 0.32));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, -0.54, 0.62, 0.32));
+    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, 0.5, 0.62, 0.22));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, 0.5, 0.62, 0.22));
+    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, -0.5, 0.62, 0.22));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, -0.5, 0.62, 0.22));
   } else {
-    anim.legs.push(addCuteLeg(rig, mMain, -0.42, 0.78, -0.04, 0.78, 0.38));
-    anim.legs.push(addCuteLeg(rig, mMain, 0.42, 0.78, -0.04, 0.78, 0.38));
-    [-0.58, 0.58].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), mMain); arm.position.set(ax, 1.15, 0.52); arm.rotation.x = -0.5; rig.add(arm); anim.arms.push(arm);
+    anim.legs.push(addCuteLeg(rig, mMain, -0.4, 0.76, -0.02, 0.76, 0.25));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.4, 0.76, -0.02, 0.76, 0.25));
+    [-0.56, 0.56].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.22, 5, 8), mMain);
+      arm.position.set(ax, 1.14, 0.48); arm.rotation.x = -0.6; rig.add(arm); anim.arms.push(arm);
     });
   }
   root.userData.anim = anim;
@@ -892,7 +906,8 @@ function showBanner(txt) {
 function clearBattle() {
   if (pMesh) scene.remove(pMesh);
   if (showcaseMesh) { scene.remove(showcaseMesh); showcaseMesh = null; }
-  [foes, loots, swings, ptcs, fireballs, supplies].forEach(arr => { arr.forEach(x => scene.remove(x.mesh)); arr.length = 0; });
+  foes.forEach(f => { scene.remove(f.mesh); if (f.tel) scene.remove(f.tel); }); foes.length = 0;
+  [loots, swings, ptcs, fireballs, supplies].forEach(arr => { arr.forEach(x => scene.remove(x.mesh)); arr.length = 0; });
   floats = [];
 }
 function calcStats() {
@@ -914,11 +929,19 @@ function burst3D(x, y, z, col, n = 8) {
   }
 }
 function spawnFoe(z, isBoss) {
-  const a = Math.random() * 6.28, d = isBoss ? 19 : 13 + Math.random() * 24;
+  const a = Math.random() * 6.28, d = isBoss ? 19 : 14 + Math.random() * 34;
   const m = makeCuteDino(isBoss ? z.bSp : z.fSp, isBoss ? z.bCol : z.fCol, SAVE.theme === 'jelly');
   m.scale.setScalar(isBoss ? 2.15 : 0.96);
   const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
-  foes.push({ x, z: zz, hp: isBoss ? z.bHp : z.fHp, maxHp: isBoss ? z.bHp : z.fHp, boss: isBoss, r: isBoss ? 3.1 : 1.35, spd: isBoss ? 7.2 : 5.6, mesh: m });
+  // 공격 예고 빨간 원 (windup 시에만 표시!)
+  const tel = new THREE.Mesh(new THREE.RingGeometry(0.4, isBoss ? 4.4 : 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xff3b30, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
+  tel.rotation.x = -Math.PI / 2; tel.position.y = 0.14; tel.visible = false; scene.add(tel);
+  foes.push({
+    x, z: zz, hx: x, hz: zz, hp: isBoss ? z.bHp : z.fHp, maxHp: isBoss ? z.bHp : z.fHp,
+    boss: isBoss, r: isBoss ? 3.1 : 1.35, spd: isBoss ? 6.4 : 4.8, mesh: m, tel,
+    state: isBoss ? 'chase' : 'wander', stT: 1 + Math.random() * 2.5, wa: Math.random() * 6.28,
+    aggro: isBoss, alertT: 0, stunT: 0, vx: 0, vz: 0
+  });
   if (isBoss) { SFX.boss(); showBanner(`BOSS 출현! ${z.boss}`); }
 }
 
@@ -991,14 +1014,19 @@ function doAttack(mult, radius, col, isUlt = false) {
   for (let i = foes.length - 1; i >= 0; i--) {
     const f = foes[i];
     if (Math.hypot(f.x - player.x, f.z - player.z) < radius + f.r) {
-      hitAny = true; f.hp -= dmg;
+      hitAny = true; f.hp -= dmg; f.aggro = true; f.alertT = 0.7; f.stunT = 0.28;
+      // 넉백 (시원한 타격감!)
+      const kx = f.x - player.x, kz = f.z - player.z, kd = Math.hypot(kx, kz) || 1;
+      const kb = f.boss ? 5.5 : (mult > 1.5 ? 14 : 9.5);
+      f.vx = (kx / kd) * kb; f.vz = (kz / kd) * kb;
+      if (f.state === 'windup' && !f.boss) { f.state = 'recover'; f.stT = 0.7; if (f.tel) f.tel.visible = false; }
       burst3D(f.x, 1.4, f.z, col, 6);
       floats.push({ x: f.x, y: 2.5, z: f.z, txt: `-${dmg}`, col: mult > 1.5 ? '#ffd859' : '#fff', t: 0.65 });
       if (f.hp <= 0) {
         const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.65), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff6b57, shininess: 100 }));
         lm.position.set(f.x, 0.8, f.z); scene.add(lm); loots.push({ x: f.x, z: f.z, boss: f.boss, mesh: lm });
         burst3D(f.x, 1.7, f.z, 0xffd859, 14);
-        score += f.boss ? 500 : 80; const wasB = f.boss; scene.remove(f.mesh); foes.splice(i, 1);
+        score += f.boss ? 500 : 80; const wasB = f.boss; scene.remove(f.mesh); if (f.tel) scene.remove(f.tel); foes.splice(i, 1);
         if (wasB) {
           SAVE.gem += 3; SAVE.meat += 6; persist();
           showBanner(`🏆 ${ZONES[SAVE.zone].boss} 격파! 보석 +3 · EXP +140`); gainExp(140);
@@ -1082,21 +1110,71 @@ function loop(now) {
     camera.lookAt(player.x, 1.2, player.z - 1.5);
 
     let html = '';
+    const activeAggro = foes.filter(x => x.aggro && !x.boss).length;
     for (let fi = 0; fi < foes.length; fi++) {
-      const f = foes[fi], dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz), gap = f.r + 1.45, mv = d < 26 && d > gap;
-      if (mv) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.rotation.y = Math.atan2(dx, dz); }
+      const f = foes[fi], dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz);
+      // 넉백 감쇠
+      if (Math.abs(f.vx) > 0.1 || Math.abs(f.vz) > 0.1) { f.x += f.vx * dt; f.z += f.vz * dt; f.vx *= Math.pow(0.04, dt); f.vz *= Math.pow(0.04, dt); }
+      if (f.alertT > 0) f.alertT -= dt;
+      let mv = false;
+      if (f.stunT > 0) {
+        f.stunT -= dt;
+      } else {
+        // 1) 평화로운 배회 (최대 2마리까지만 근거리 9.5m 이내에서 경계!)
+        if (!f.aggro && !f.boss && d < 9.5 && activeAggro < 2) { f.aggro = true; f.state = 'chase'; f.alertT = 0.9; }
+        if (f.aggro && !f.boss && d > 20) { f.aggro = false; f.state = 'wander'; if (f.tel) f.tel.visible = false; }
+
+        if (f.state === 'wander') {
+          f.stT -= dt;
+          if (f.stT <= 0) { f.stT = 1.6 + Math.random() * 2.2; f.wa = Math.random() < 0.35 ? null : Math.random() * 6.28; }
+          if (f.wa !== null) {
+            mv = true;
+            f.x += Math.cos(f.wa) * 1.9 * dt; f.z += Math.sin(f.wa) * 1.9 * dt;
+            if (Math.hypot(f.x - f.hx, f.z - f.hz) > 10) f.wa = Math.atan2(f.hz - f.z, f.hx - f.x);
+            f.mesh.rotation.y = Math.atan2(Math.cos(f.wa), Math.sin(f.wa));
+          }
+        } else if (f.state === 'chase') {
+          f.mesh.rotation.y = Math.atan2(dx, dz);
+          const atkRng = f.boss ? 4.2 : 2.5;
+          if (d > atkRng) { mv = true; f.x += (dx / d) * f.spd * dt; f.z += (dz / d) * f.spd * dt; }
+          else {
+            // 공격 예고 단계 (0.7초 동안 바닥에 빨간 원 표시 + 뒤로 젖힘!)
+            f.state = 'windup'; f.stT = f.boss ? 0.85 : 0.7;
+            if (f.tel) { f.tel.visible = true; f.tel.position.set(f.x, 0.14, f.z); }
+          }
+        } else if (f.state === 'windup') {
+          f.stT -= dt; f.mesh.rotation.y = Math.atan2(dx, dz);
+          f.mesh.userData.anim.rig.rotation.x = -0.24; // 공격 준비로 뒤로 젖힘
+          if (f.tel) { const p = 1 - Math.max(0, f.stT / (f.boss ? 0.85 : 0.7)); f.tel.scale.setScalar(0.55 + p * 0.55); }
+          if (f.stT <= 0) {
+            f.mesh.userData.anim.rig.rotation.x = 0.22;
+            if (f.tel) f.tel.visible = false;
+            const hitRng = f.boss ? 4.5 : 2.6;
+            if (d < hitRng && player.inv <= 0) {
+              player.hp -= Math.max(4, (f.boss ? 24 : 12) - Math.floor(player.def * 0.4)); player.inv = 0.9; shake = 0.35; SFX.hit(false);
+              floats.push({ x: player.x, y: 2.4, z: player.z, txt: '아야!', col: '#ff595e', t: 0.6 });
+              if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();
+            }
+            f.state = 'recover'; f.stT = f.boss ? 1.15 : 1.35;
+          }
+        } else if (f.state === 'recover') {
+          f.stT -= dt; f.mesh.userData.anim.rig.rotation.x *= 0.85;
+          if (f.stT <= 0) { f.mesh.userData.anim.rig.rotation.x = 0; f.state = f.aggro ? 'chase' : 'wander'; }
+        }
+      }
+      // 적끼리 겹침 방지
       for (let fj = 0; fj < foes.length; fj++) {
         if (fi === fj) continue;
-        const o = foes[fj], ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz), sep = f.r + o.r + 0.65;
+        const o = foes[fj], ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz), sep = f.r + o.r + 0.9;
         if (od > 0.01 && od < sep) { f.x += (ox / od) * (sep - od) * 3 * dt; f.z += (oz / od) * (sep - od) * 3 * dt; }
       }
       f.mesh.position.set(f.x, 0, f.z); animateCuteDino(f.mesh, t + f.maxHp, mv);
-      if (d < f.r + 1.6 && player.inv <= 0) {
-        player.hp -= Math.max(4, (f.boss ? 26 : 13) - Math.floor(player.def * 0.4)); player.inv = 0.85; shake = 0.35; SFX.hit(false);
-        if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();
+      _v.set(f.x, f.boss ? 5.4 : 2.7, f.z).project(camera);
+      if (_v.z < 1) {
+        const sx = (_v.x * 0.5 + 0.5) * window.innerWidth, sy = (-_v.y * 0.5 + 0.5) * window.innerHeight;
+        html += `<div class="foe-hp ${f.boss ? 'boss' : ''}" style="left:${sx}px;top:${sy}px"><div style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></div></div>`;
+        if (f.alertT > 0) html += `<div class="foe-alert" style="left:${sx}px;top:${sy - 14}px">!</div>`;
       }
-      _v.set(f.x, f.boss ? 5.4 : 2.6, f.z).project(camera);
-      if (_v.z < 1) html += `<div class="foe-hp ${f.boss ? 'boss' : ''}" style="left:${(_v.x*0.5+0.5)*window.innerWidth}px;top:${(-_v.y*0.5+0.5)*window.innerHeight}px"><div style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></div></div>`;
     }
     for (let i = floats.length - 1; i >= 0; i--) {
       const fl = floats[i]; fl.y += 2.6 * dt; fl.t -= dt; _v.set(fl.x, fl.y, fl.z).project(camera);
@@ -1185,10 +1263,10 @@ function refreshAllUI() {
   document.getElementById('evo-strip').innerHTML = EVO_STAGES.map(e => `<button class="epill ${e.stage === previewStage ? 'on' : ''}" data-st="${e.stage}">${e.stage}단계 ${e.name.split(' ')[0]}</button>`).join('');
   document.querySelectorAll('#evo-strip .epill').forEach(b => b.onclick = () => { previewStage = +b.dataset.st; SFX.click(); refreshShowcase(); refreshAllUI(); });
 
-  // 사냥터 4카드 (실제 3D 보스 썸네일!)
+  // 사냥터 4카드 (나노바나나 동화풍 일러스트 + 3D 자동 폴백!)
   document.getElementById('zone-wrap').innerHTML = ZONES.map((z, i) => `
     <div class="zcard" data-z="${i}">
-      <div class="zhead" style="background:${z.hdr}"><img src="${BOSS_THUMBS[i]}" alt="${z.boss}"></div>
+      <div class="zhead" style="background:${z.hdr}"><img src="assets/boss-${z.id}.jpg" onerror="this.onerror=null;this.src='${BOSS_THUMBS[i]}';this.style.objectFit='contain'" alt="${z.boss}" style="width:100%;height:100%;object-fit:cover"></div>
       <div class="zbody">
         <h3>${z.name}</h3>
         <div class="zstars">${z.stars}</div>
