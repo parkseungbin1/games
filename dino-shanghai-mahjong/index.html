@@ -7,50 +7,33 @@
 <link rel="icon" href="../assets/favicon.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{
-  --sky:#bdeaff;--grass1:#8fd6a6;--grass2:#6cbf8a;--ink:#3b2f24;
-  --card:#fffdf4;--tile:#fffdf6;--tile-b:#dec9a4;--tile-s:#cbb186;
-}
-body.theme-jelly{
-  --sky:#1b1c40;--grass1:#252154;--grass2:#13122e;--ink:#f5f0ff;
-  --card:#24214d;--tile:#2a275c;--tile-b:#534d99;--tile-s:#19173b;
-}
-html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--ink);
-  background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 55%,var(--grass1) 55%,var(--grass2) 100%)}
+:root{--sky:#bdeaff;--grass1:#8fd6a6;--grass2:#6cbf8a;--ink:#3b2f24;--card:#fffdf4;--tile:#fffdf6;--tile-b:#dec9a4;--tile-s:#cbb186}
+body.theme-jelly{--sky:#1b1c40;--grass1:#252154;--grass2:#13122e;--ink:#f5f0ff;--card:#24214d;--tile:#2a275c;--tile-b:#534d99;--tile-s:#19173b}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 55%,var(--grass1) 55%,var(--grass2) 100%)}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
 .scr.on{display:flex}
 .btn{border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);text-decoration:none}
-.btn:active{transform:translateY(2px)}
-
-/* 시작 화면 */
 #scr-menu{justify-content:center;gap:18px;text-align:center}
-.m-title{font-size:clamp(28px,5vw,44px);font-weight:900;text-shadow:0 3px 0 rgba(255,255,255,.55)}
-body.theme-jelly .m-title{text-shadow:0 3px 12px rgba(255,179,209,.4)}
+.m-title{font-size:clamp(28px,5vw,44px);font-weight:900}
 .diff-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:700px;width:100%}
-.d-card{background:var(--card);border:3px solid var(--tile-b);border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 6px 0 var(--tile-s);display:flex;flex-direction:column;gap:7px;transition:transform .12s}
-.d-card:hover{transform:translateY(-4px)}
-.d-card .em{font-size:44px}
-.d-card h2{font-size:20px}
-.d-card .rec{font-size:12px;opacity:.8;margin-top:4px}
-
-/* 플레이 화면 */
+.d-card{background:var(--card);border:3px solid var(--tile-b);border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 6px 0 var(--tile-s);display:flex;flex-direction:column;align-items:center;gap:7px}
 #scr-play{padding:10px;gap:10px;overflow:hidden}
-.hud{width:100%;max-width:1040px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.72);padding:8px 12px;border-radius:16px;border:2px solid var(--tile-b)}
-body.theme-jelly .hud{background:rgba(28,25,64,.82)}
+.hud{width:100%;max-width:1040px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.78);padding:8px 12px;border-radius:16px;border:2px solid var(--tile-b)}
+body.theme-jelly .hud{background:rgba(28,25,64,.86)}
 .pills,.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill{background:var(--card);border:1.5px solid var(--tile-b);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900}
 .board-box{flex:1;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 #board{position:relative}
-.tile{position:absolute;border-radius:10px;background:var(--tile);border:2px solid var(--tile-b);box-shadow:4px 5px 0 var(--tile-s);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,opacity .3s,filter .15s}
-.tile.free{box-shadow:4px 5px 0 var(--tile-s),0 0 8px rgba(255,216,102,.55)}
+.tile{position:absolute;border-radius:10px;background:var(--tile);border:2px solid var(--tile-b);box-shadow:5px 6px 0 var(--tile-s);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,opacity .3s,filter .15s;padding:4px}
+.tile svg{width:82%;height:82%}
+.tile.free{box-shadow:5px 6px 0 var(--tile-s),0 0 10px rgba(255,216,102,.6)}
 .tile.blk{filter:brightness(.72) saturate(.5);cursor:default}
 body.theme-jelly .tile.blk{filter:brightness(.5) saturate(.5)}
-.tile.sel{border-color:#ff9f1c;box-shadow:0 0 0 3px #ffd166,4px 5px 0 var(--tile-s);transform:translate(-2px,-4px) scale(1.05)}
-.tile.hint{border-color:#2ec4b6;box-shadow:0 0 0 4px #8df0d4;transform:scale(1.08)}
+.tile.sel{border-color:#ff9f1c;box-shadow:0 0 0 3px #ffd166,5px 6px 0 var(--tile-s);transform:translate(-2px,-4px) scale(1.06)}
+.tile.hint{border-color:#2ec4b6;box-shadow:0 0 0 4px #8df0d4}
 .tile.bad{animation:shake .28s;border-color:#e63946}
 .tile.gone{opacity:0;transform:scale(1.3);pointer-events:none}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
 .modal-bg.on{display:flex}
 .modal{background:var(--card);border:3px solid var(--tile-b);border-radius:22px;padding:22px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:11px}
@@ -60,244 +43,131 @@ body.theme-jelly .tile.blk{filter:brightness(.5) saturate(.5)}
 <div id="scr-menu" class="scr on">
   <div style="display:flex;gap:8px">
     <a class="btn" style="background:var(--card);color:var(--ink)" href="../index.html">← 별빛 아케이드</a>
-    <button class="btn" id="btn-theme-m" style="background:#ffd166;color:#3b2600">🦖 테마: 공룡 상하이</button>
+    <button class="btn" id="btn-theme-m" style="background:#ffd166;color:#3b2600">테마: 공룡 상하이</button>
   </div>
-  <div class="m-title" id="m-title">🦖 공룡 상하이 마작</div>
+  <div class="m-title" id="m-title">공룡 상하이 마작</div>
   <div class="diff-row" id="diff-row"></div>
-  <p style="font-size:13px;font-weight:800;opacity:.85;max-width:520px">규칙: 위에 다른 타일이 없고, 왼쪽 또는 오른쪽이 비어 있는 같은 공룡 타일 2개를 골라 없애세요!</p>
+  <p style="font-size:13px;font-weight:800;opacity:.85">규칙: 위에 타일이 없고 왼쪽 또는 오른쪽이 비어 있는 같은 타일 2개를 맞춰 없애세요!</p>
 </div>
-
 <div id="scr-play" class="scr">
   <div class="hud">
-    <div class="pills">
-      <span class="pill" id="h-rem">🦴 48</span>
-      <span class="pill" id="h-score">⭐ 0</span>
-      <span class="pill" id="h-time">⏱ 00:00</span>
-    </div>
+    <div class="pills"><span class="pill" id="h-rem">남은 타일 48</span><span class="pill" id="h-score">점수 0</span><span class="pill" id="h-time">00:00</span></div>
     <div class="acts">
-      <button class="btn" id="b-hint" style="background:#ffd166;color:#3b2600">💡 힌트 (-5)</button>
-      <button class="btn" id="b-shuf" style="background:#a8dadc;color:#11333b">🔀 셔플 (-10)</button>
-      <button class="btn" id="b-re" style="background:#ffb5a7;color:#4a1c14">🔄 재시작</button>
-      <button class="btn" id="b-theme" style="background:#cdb4db;color:#2b193d">🎨 테마</button>
-      <button class="btn" id="b-menu" style="background:var(--card);color:var(--ink)">🏠 난이도</button>
+      <button class="btn" id="b-hint" style="background:#ffd166;color:#3b2600">힌트 (-5)</button>
+      <button class="btn" id="b-shuf" style="background:#a8dadc;color:#11333b">셔플 (-10)</button>
+      <button class="btn" id="b-re" style="background:#ffb5a7;color:#4a1c14">재시작</button>
+      <button class="btn" id="b-theme" style="background:#cdb4db;color:#2b193d">테마</button>
+      <button class="btn" id="b-menu" style="background:var(--card);color:var(--ink)">난이도</button>
     </div>
   </div>
   <div class="board-box" id="board-box"><div id="board"></div></div>
 </div>
-
 <div class="modal-bg" id="m-dlg"><div class="modal" id="dlg-box"></div></div>
 
 <script>
 (() => {
 'use strict';
 const REC_KEY = 'dinoMahjongRecords';
-const SYMS_ORG = ['🦖','🦕','🥚','🦴','🌋','🍃','🦎','🐊','🐢','🌴','🍖','🪨','🦷','🔥','🐍','🌿','🦏','🐉'];
-const SYMS_JEL = ['🌟','🍓','🍇','🍈','🍋','🫐','🍑','🧁','🍬','🍭','🌙','☁️','🎀','💎','🫧','🌸','🐱','👑'];
+const PAL = ['#ff595e','#ff924c','#ffca3a','#8ac926','#52b788','#1982c4','#4cc9f0','#6a4c93','#f15bb5','#e76f51','#2a9d8f','#457b9d','#9b5de5','#f4a261','#00bbf9','#ff70a6','#80ed99','#ffd166'];
+const SHAPES = ['rex','tri','egg','bone','volcano','leaf','star','shell','crown','claw','gem','sun','moon','cloud','fish','heart','bolt','drop'];
+
+function symSVG(idx, jelly) {
+  const c = PAL[idx % 18], ink = jelly ? '#221b46' : '#3b2f24', sh = SHAPES[idx % 18];
+  let g = '';
+  if (jelly) {
+    g = `<rect x="12" y="14" width="40" height="36" rx="16" fill="${c}" stroke="${ink}" stroke-width="3.2"/><circle cx="24" cy="31" r="4.2" fill="${ink}"/><circle cx="40" cy="31" r="4.2" fill="${ink}"/><circle cx="22.5" cy="29.5" r="1.5" fill="#fff"/><circle cx="38.5" cy="29.5" r="1.5" fill="#fff"/><text x="32" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="${ink}">${idx + 1}</text>`;
+  } else if (sh === 'rex' || sh === 'tri') {
+    g = `<ellipse cx="30" cy="40" rx="16" ry="12" fill="${c}" stroke="${ink}" stroke-width="3.2"/><circle cx="40" cy="24" r="10" fill="${c}" stroke="${ink}" stroke-width="3.2"/><circle cx="43" cy="22" r="2.8" fill="${ink}"/>`;
+  } else if (sh === 'egg') {
+    g = `<ellipse cx="32" cy="34" rx="16" ry="20" fill="${c}" stroke="${ink}" stroke-width="3.2"/><circle cx="26" cy="30" r="4" fill="#fff" opacity=".7"/><circle cx="38" cy="40" r="5" fill="#fff" opacity=".7"/>`;
+  } else if (sh === 'volcano') {
+    g = `<polygon points="10,52 26,18 38,18 54,52" fill="${c}" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="32" cy="14" r="6" fill="#ffd166"/>`;
+  } else if (sh === 'leaf') {
+    g = `<path d="M16 48 Q16 14 48 14 Q48 48 16 48 Z" fill="${c}" stroke="${ink}" stroke-width="3.2"/><line x1="16" y1="48" x2="40" y2="24" stroke="${ink}" stroke-width="3"/>`;
+  } else {
+    // 18종이 명확히 구별되는 기하학+번호 배지
+    const sides = 3 + (idx % 5);
+    const pts = Array.from({ length: sides }, (_, k) => { const a = (k / sides) * 6.28 - 1.57; return `${32 + Math.cos(a) * 20},${32 + Math.sin(a) * 20}`; }).join(' ');
+    g = `<polygon points="${pts}" fill="${c}" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round"/><text x="32" y="38" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">${idx + 1}</text>`;
+  }
+  return `<svg viewBox="0 0 64 64">${g}</svg>`;
+}
+
+const sfx = (f1, f2) => { try { const AC = window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)()); if (AC.state === 'suspended') AC.resume(); const n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f1, n); o.frequency.exponentialRampToValueAtTime(f2, n + 0.1); g.gain.setValueAtTime(0.12, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.11); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + 0.12); } catch (e) {} };
 
 let REC = { theme:'original', easy:null, normal:null, hard:null };
 try { const r = localStorage.getItem(REC_KEY); if (r) REC = Object.assign(REC, JSON.parse(r)); } catch (e) {}
 function saveRec() { try { localStorage.setItem(REC_KEY, JSON.stringify(REC)); } catch (e) {} }
 
-function makeLayout(diff) {
+function makeLayout(d) {
   const pts = [];
-  if (diff === 'easy') {
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) pts.push({ x, y, z: 0 });
-    for (let y = 0; y < 4; y++) for (let x = 2; x < 6; x++) pts.push({ x, y, z: 1 });
-  } else if (diff === 'normal') {
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) pts.push({ x, y, z: 0 });
-    for (let y = 1; y < 3; y++) for (let x = 1; x < 9; x++) pts.push({ x, y, z: 1 });
-    for (let y = 1; y < 3; y++) for (let x = 3; x < 6; x++) pts.push({ x, y, z: 2 });
-  } else {
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) pts.push({ x, y, z: 0 });
-    pts.push({ x: -1, y: 3, z: 0 }, { x: -1, y: 4, z: 0 }, { x: 12, y: 3, z: 0 }, { x: 12, y: 4, z: 0 });
-    for (let y = 2; y < 6; y++) for (let x = 1; x < 11; x++) pts.push({ x, y, z: 1 });
-    for (let y = 3; y < 5; y++) for (let x = 5; x < 7; x++) pts.push({ x, y, z: 2 });
-  }
-  return pts.map((p, i) => ({ id: i, ...p, sym: 0, rem: false }));
+  if (d === 'easy') { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) pts.push({ x, y, z:0 }); for (let y = 0; y < 4; y++) for (let x = 2; x < 6; x++) pts.push({ x, y, z:1 }); }
+  else if (d === 'normal') { for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) pts.push({ x, y, z:0 }); for (let y = 1; y < 3; y++) for (let x = 1; x < 9; x++) pts.push({ x, y, z:1 }); for (let y = 1; y < 3; y++) for (let x = 3; x < 6; x++) pts.push({ x, y, z:2 }); }
+  else { for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) pts.push({ x, y, z:0 }); pts.push({x:-1,y:3,z:0},{x:-1,y:4,z:0},{x:12,y:3,z:0},{x:12,y:4,z:0}); for (let y = 2; y < 6; y++) for (let x = 1; x < 11; x++) pts.push({ x, y, z:1 }); for (let y = 3; y < 5; y++) for (let x = 5; x < 7; x++) pts.push({ x, y, z:2 }); }
+  return pts.map((p, i) => ({ id:i, ...p, sym:0, rem:false }));
 }
-
-const DIFFS = [
-  { id:'easy', em:'🥚', name:'쉬움', desc:'48개 타일 · 2층' },
-  { id:'normal', em:'🦕', name:'보통', desc:'72개 타일 · 3층' },
-  { id:'hard', em:'🦖', name:'어려움', desc:'144개 타일 · 거북이 3층' }
-];
-
+const DIFFS = [{ id:'easy', name:'쉬움', desc:'48개 타일 · 2층' },{ id:'normal', name:'보통', desc:'72개 타일 · 3층' },{ id:'hard', name:'어려움', desc:'144개 타일 · 거북이 3층' }];
 let diff = 'easy', tiles = [], sel = null, score = 0, sec = 0, tInt = null;
 
-function isFree(t) {
-  if (t.rem) return false;
-  let above = false, left = false, right = false;
-  for (const o of tiles) {
-    if (o.rem || o.id === t.id) continue;
-    if (o.z > t.z && o.x === t.x && o.y === t.y) above = true;
-    if (o.z === t.z && o.y === t.y && o.x === t.x - 1) left = true;
-    if (o.z === t.z && o.y === t.y && o.x === t.x + 1) right = true;
-  }
-  return !above && (!left || !right);
-}
-function findPair() {
-  const f = tiles.filter(isFree);
-  for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (f[i].sym === f[j].sym) return [f[i], f[j]];
-  return null;
-}
-
-function assignSyms(list) {
-  const active = list.filter(t => !t.rem);
-  const pool = [];
-  for (let i = 0; i < active.length / 2; i++) { const s = i % 18; pool.push(s, s); }
-  for (let tries = 0; tries < 200; tries++) {
-    pool.sort(() => Math.random() - 0.5);
-    active.forEach((t, i) => t.sym = pool[i]);
-    if (findPair()) return;
-  }
-}
+function isFree(t) { if (t.rem) return false; let a = false, l = false, r = false; for (const o of tiles) { if (o.rem || o.id === t.id) continue; if (o.z > t.z && o.x === t.x && o.y === t.y) a = true; if (o.z === t.z && o.y === t.y && o.x === t.x - 1) l = true; if (o.z === t.z && o.y === t.y && o.x === t.x + 1) r = true; } return !a && (!l || !r); }
+function findPair() { const f = tiles.filter(isFree); for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (f[i].sym === f[j].sym) return [f[i], f[j]]; return null; }
+function assignSyms(list) { const act = list.filter(t => !t.rem), pool = []; for (let i = 0; i < act.length / 2; i++) { const s = i % 18; pool.push(s, s); } for (let k = 0; k < 200; k++) { pool.sort(() => Math.random() - 0.5); act.forEach((t, i) => t.sym = pool[i]); if (findPair()) return; } }
+function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return `${m<10?'0':''}${m}:${r<10?'0':''}${r}`; }
 
 function startGame(d) {
-  diff = d; tiles = makeLayout(d); assignSyms(tiles);
-  sel = null; score = 0; sec = 0;
-  document.getElementById('scr-menu').classList.remove('on');
-  document.getElementById('scr-play').classList.add('on');
-  renderBoard(); updateHUD();
-  clearInterval(tInt);
-  tInt = setInterval(() => { sec++; updateHUD(); }, 1000);
+  diff = d; tiles = makeLayout(d); assignSyms(tiles); sel = null; score = 0; sec = 0;
+  document.getElementById('scr-menu').classList.remove('on'); document.getElementById('scr-play').classList.add('on');
+  renderBoard(); updateHUD(); clearInterval(tInt); tInt = setInterval(() => { sec++; updateHUD(); }, 1000);
 }
-
-function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return `${m < 10 ? '0' : ''}${m}:${r < 10 ? '0' : ''}${r}`; }
-function updateHUD() {
-  document.getElementById('h-rem').textContent = `🦴 ${tiles.filter(t => !t.rem).length}`;
-  document.getElementById('h-score').textContent = `⭐ ${score}`;
-  document.getElementById('h-time').textContent = `⏱ ${fmt(sec)}`;
-}
+function updateHUD() { document.getElementById('h-rem').textContent = `남은 타일 ${tiles.filter(t => !t.rem).length}`; document.getElementById('h-score').textContent = `점수 ${score}`; document.getElementById('h-time').textContent = fmt(sec); }
 
 function renderBoard() {
   const box = document.getElementById('board-box').getBoundingClientRect();
-  const minX = Math.min(...tiles.map(t => t.x)), maxX = Math.max(...tiles.map(t => t.x));
-  const minY = Math.min(...tiles.map(t => t.y)), maxY = Math.max(...tiles.map(t => t.y));
+  const minX = Math.min(...tiles.map(t => t.x)), maxX = Math.max(...tiles.map(t => t.x)), minY = Math.min(...tiles.map(t => t.y)), maxY = Math.max(...tiles.map(t => t.y));
   const cols = maxX - minX + 1, rows = maxY - minY + 1;
-  const tw = Math.min(64, Math.floor((box.width - 40) / cols));
-  const th = Math.min(76, Math.floor((box.height - 40) / rows));
-  const w = Math.min(tw, Math.round(th * 0.84)), h = Math.round(w * 1.18);
-  const off = Math.max(6, Math.round(w * 0.16));
-
-  const bd = document.getElementById('board');
-  bd.style.width = (cols * w) + 'px';
-  bd.style.height = (rows * h) + 'px';
-  bd.innerHTML = '';
-
-  const syms = REC.theme === 'jelly' ? SYMS_JEL : SYMS_ORG;
-  const sorted = tiles.filter(t => !t.rem).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
-  sorted.forEach(t => {
-    const free = isFree(t);
-    const el = document.createElement('div');
+  const tw = Math.min(64, Math.floor((box.width - 40) / cols)), th = Math.min(76, Math.floor((box.height - 40) / rows));
+  const w = Math.min(tw, Math.round(th * 0.84)), h = Math.round(w * 1.18), off = Math.max(6, Math.round(w * 0.16));
+  const bd = document.getElementById('board'); bd.style.width = (cols * w) + 'px'; bd.style.height = (rows * h) + 'px'; bd.innerHTML = '';
+  const jelly = REC.theme === 'jelly';
+  tiles.filter(t => !t.rem).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x).forEach(t => {
+    const free = isFree(t), el = document.createElement('div');
     el.className = 'tile ' + (free ? 'free' : 'blk') + (sel && sel.id === t.id ? ' sel' : '');
-    el.dataset.id = t.id;
-    el.style.width = (w - 2) + 'px'; el.style.height = (h - 2) + 'px';
-    el.style.left = ((t.x - minX) * w - t.z * off) + 'px';
-    el.style.top = ((t.y - minY) * h - t.z * off) + 'px';
-    el.style.zIndex = t.z * 100 + t.y;
-    el.style.fontSize = Math.round(w * 0.56) + 'px';
-    el.textContent = syms[t.sym];
+    el.dataset.id = t.id; el.style.width = (w - 2) + 'px'; el.style.height = (h - 2) + 'px';
+    el.style.left = ((t.x - minX) * w - t.z * off) + 'px'; el.style.top = ((t.y - minY) * h - t.z * off) + 'px'; el.style.zIndex = t.z * 100 + t.y;
+    el.innerHTML = symSVG(t.sym, jelly);
     el.onclick = () => onClickTile(t);
     bd.appendChild(el);
   });
 }
-
 function onClickTile(t) {
-  if (!isFree(t)) {
-    const el = document.querySelector(`.tile[data-id="${t.id}"]`);
-    if (el) { el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 300); }
-    return;
-  }
-  if (!sel) { sel = t; renderBoard(); return; }
+  if (!isFree(t)) { sfx(180, 120); return; }
+  if (!sel) { sel = t; sfx(500, 620); renderBoard(); return; }
   if (sel.id === t.id) { sel = null; renderBoard(); return; }
   if (sel.sym === t.sym) {
-    const a = sel, b = t; sel = null;
-    score += 10;
+    const a = sel, b = t; sel = null; score += 10; sfx(540, 880);
     document.querySelectorAll(`.tile[data-id="${a.id}"],.tile[data-id="${b.id}"]`).forEach(e => e.classList.add('gone'));
-    setTimeout(() => {
-      a.rem = true; b.rem = true;
-      renderBoard(); updateHUD();
-      const left = tiles.filter(x => !x.rem).length;
-      if (left === 0) onWin();
-      else if (!findPair()) onDeadlock();
-    }, 280);
-  } else {
-    const e1 = document.querySelector(`.tile[data-id="${sel.id}"]`), e2 = document.querySelector(`.tile[data-id="${t.id}"]`);
-    [e1, e2].forEach(e => { if (e) { e.classList.add('bad'); setTimeout(() => e.classList.remove('bad'), 280); } });
-    sel = t;
-    setTimeout(renderBoard, 280);
-  }
+    setTimeout(() => { a.rem = true; b.rem = true; renderBoard(); updateHUD(); const left = tiles.filter(x => !x.rem).length; if (left === 0) onWin(); else if (!findPair()) onDeadlock(); }, 260);
+  } else { sfx(200, 140); sel = t; renderBoard(); }
 }
-
-function onWin() {
-  clearInterval(tInt);
-  const bonus = Math.max(0, 300 - sec) * 2;
-  score += bonus;
-  const prev = REC[diff] || { score: 0, time: 99999 };
-  REC[diff] = { score: Math.max(prev.score, score), time: Math.min(prev.time, sec) };
-  saveRec();
-  showDlg(`<h2>🎉 클리어!</h2><p>점수: <b>${score}</b> (시간 보너스 +${bonus})<br>걸린 시간: <b>${fmt(sec)}</b></p>
-    <button class="btn" id="d-re" style="background:#8fd6a6">다시 하기</button>
-    <button class="btn" id="d-mn" style="background:#ffd166">난이도 선택</button>`);
-  document.getElementById('d-re').onclick = () => { closeDlg(); startGame(diff); };
-  document.getElementById('d-mn').onclick = () => { closeDlg(); openMenu(); };
-}
-function onDeadlock() {
-  showDlg(`<h2>⚠️ 진행 불가</h2><p>더 이상 맞출 수 있는 짝이 없어요!</p>
-    <button class="btn" id="d-sh" style="background:#a8dadc">🔀 셔플 (-10점)</button>
-    <button class="btn" id="d-re" style="background:#ffb5a7">🔄 재시작</button>
-    <button class="btn" id="d-mn" style="background:var(--tile)">🏠 난이도 선택</button>`);
-  document.getElementById('d-sh').onclick = () => { closeDlg(); doShuffle(); };
-  document.getElementById('d-re').onclick = () => { closeDlg(); startGame(diff); };
-  document.getElementById('d-mn').onclick = () => { closeDlg(); openMenu(); };
-}
-function showDlg(html) { document.getElementById('dlg-box').innerHTML = html; document.getElementById('m-dlg').classList.add('on'); }
+function onWin() { clearInterval(tInt); const bonus = Math.max(0, 300 - sec) * 2; score += bonus; const p = REC[diff] || { score:0, time:99999 }; REC[diff] = { score:Math.max(p.score, score), time:Math.min(p.time, sec) }; saveRec(); showDlg(`<h2>클리어!</h2><p>점수: <b>${score}</b> (보너스 +${bonus})<br>시간: <b>${fmt(sec)}</b></p><button class="btn" id="d-re" style="background:#8fd6a6">다시 하기</button><button class="btn" id="d-mn" style="background:#ffd166">난이도 선택</button>`); document.getElementById('d-re').onclick = () => { closeDlg(); startGame(diff); }; document.getElementById('d-mn').onclick = () => { closeDlg(); openMenu(); }; }
+function onDeadlock() { showDlg(`<h2>진행 불가</h2><p>더 이상 맞출 수 있는 짝이 없어요!</p><button class="btn" id="d-sh" style="background:#a8dadc">셔플 (-10점)</button><button class="btn" id="d-re" style="background:#ffb5a7">재시작</button><button class="btn" id="d-mn" style="background:var(--tile)">난이도 선택</button>`); document.getElementById('d-sh').onclick = () => { closeDlg(); score = Math.max(0, score - 10); sel = null; assignSyms(tiles); renderBoard(); updateHUD(); }; document.getElementById('d-re').onclick = () => { closeDlg(); startGame(diff); }; document.getElementById('d-mn').onclick = () => { closeDlg(); openMenu(); }; }
+function showDlg(h) { document.getElementById('dlg-box').innerHTML = h; document.getElementById('m-dlg').classList.add('on'); }
 function closeDlg() { document.getElementById('m-dlg').classList.remove('on'); }
 
-function doShuffle() {
-  score = Math.max(0, score - 10); sel = null;
-  assignSyms(tiles); renderBoard(); updateHUD();
-}
-function doHint() {
-  const p = findPair(); if (!p) { onDeadlock(); return; }
-  score = Math.max(0, score - 5); updateHUD();
-  p.forEach(t => {
-    const el = document.querySelector(`.tile[data-id="${t.id}"]`);
-    if (el) { el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 1200); }
-  });
-}
-
 function openMenu() {
-  clearInterval(tInt);
-  document.getElementById('scr-play').classList.remove('on');
-  document.getElementById('scr-menu').classList.add('on');
-  const jelly = REC.theme === 'jelly';
-  document.body.classList.toggle('theme-jelly', jelly);
-  document.getElementById('m-title').textContent = jelly ? '🌟 별빛 상하이 마작' : '🦖 공룡 상하이 마작';
-  document.getElementById('btn-theme-m').textContent = jelly ? '✨ 테마: 별빛 상하이 (젤리마을)' : '🦖 테마: 공룡 상하이';
-  document.getElementById('diff-row').innerHTML = DIFFS.map(d => {
-    const r = REC[d.id];
-    return `<div class="d-card" data-d="${d.id}"><div class="em">${d.em}</div><h2>${d.name}</h2><div style="font-size:13px">${d.desc}</div>
-      <div class="rec">${r ? `최고 ${r.score}점 · 최단 ${fmt(r.time)}` : '아직 기록 없음'}</div></div>`;
-  }).join('');
+  clearInterval(tInt); document.getElementById('scr-play').classList.remove('on'); document.getElementById('scr-menu').classList.add('on');
+  const jelly = REC.theme === 'jelly'; document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('m-title').textContent = jelly ? '별빛 상하이 마작' : '공룡 상하이 마작';
+  document.getElementById('btn-theme-m').textContent = jelly ? '테마: 별빛 상하이' : '테마: 공룡 상하이';
+  document.getElementById('diff-row').innerHTML = DIFFS.map((d, i) => `<div class="d-card" data-d="${d.id}"><div style="width:52px;height:52px">${symSVG(i, jelly)}</div><h2>${d.name}</h2><div style="font-size:13px">${d.desc}</div><div style="font-size:12px;opacity:.8">${REC[d.id] ? `최고 ${REC[d.id].score}점 · ${fmt(REC[d.id].time)}` : '기록 없음'}</div></div>`).join('');
   document.querySelectorAll('.d-card').forEach(el => el.onclick = () => startGame(el.dataset.d));
 }
-
-function toggleTheme() {
-  REC.theme = REC.theme === 'original' ? 'jelly' : 'original'; saveRec();
-  document.body.classList.toggle('theme-jelly', REC.theme === 'jelly');
-  if (document.getElementById('scr-menu').classList.contains('on')) openMenu();
-  else renderBoard();
-}
-
-document.getElementById('btn-theme-m').onclick = toggleTheme;
-document.getElementById('b-theme').onclick = toggleTheme;
-document.getElementById('b-hint').onclick = doHint;
-document.getElementById('b-shuf').onclick = doShuffle;
-document.getElementById('b-re').onclick = () => startGame(diff);
-document.getElementById('b-menu').onclick = openMenu;
+function toggleTheme() { REC.theme = REC.theme === 'original' ? 'jelly' : 'original'; saveRec(); document.body.classList.toggle('theme-jelly', REC.theme === 'jelly'); if (document.getElementById('scr-menu').classList.contains('on')) openMenu(); else renderBoard(); }
+document.getElementById('btn-theme-m').onclick = toggleTheme; document.getElementById('b-theme').onclick = toggleTheme;
+document.getElementById('b-hint').onclick = () => { const p = findPair(); if (!p) return onDeadlock(); score = Math.max(0, score - 5); updateHUD(); p.forEach(t => { const e = document.querySelector(`.tile[data-id="${t.id}"]`); if (e) { e.classList.add('hint'); setTimeout(() => e.classList.remove('hint'), 1200); } }); };
+document.getElementById('b-shuf').onclick = () => { score = Math.max(0, score - 10); sel = null; assignSyms(tiles); renderBoard(); updateHUD(); };
+document.getElementById('b-re').onclick = () => startGame(diff); document.getElementById('b-menu').onclick = openMenu;
 window.addEventListener('resize', () => { if (document.getElementById('scr-play').classList.contains('on')) renderBoard(); });
-
 openMenu();
 })();
 </script>
