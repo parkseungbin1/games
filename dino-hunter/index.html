@@ -439,7 +439,8 @@ const WEAPONS = [
   { id:'w6', name:'거대한 당근 곤봉', ico:'🥕', col:0xf77f00, tip:0x38b000, atk:34, rng:5.5, costM:6, costG:1 },
   { id:'w7', name:'호박 망치', ico:'🎃', col:0xff9f1c, tip:0x2d6a4f, atk:44, rng:5.6, costM:12, costG:2 },
   { id:'w8', name:'바나나 몽둥이', ico:'🍌', col:0xffe066, tip:0x6f4e37, atk:48, rng:5.8, costM:14, costG:3 },
-  { id:'w9', name:'황금 해바라기 망치', ico:'🌻', col:0xffca3a, tip:0x8d5b34, atk:64, rng:6.6, costM:20, costG:6 }
+  { id:'w9', name:'황금 해바라기 망치', ico:'🌻', col:0xffca3a, tip:0x8d5b34, atk:64, rng:6.6, costM:20, costG:6 },
+  { id:'w_none', name:'맨손 (무기 해제)', ico:'🐾', col:0xffb8a0, tip:0xffffff, atk:16, rng:4.2, costM:0, costG:0 }
 ];
 const HELMS = [
   { id:'h0', name:'기본 머리띠', col:0x8d99ae, hp:0, def:0, costM:0, costG:0 },
@@ -460,10 +461,12 @@ const ZONES = [
   { id:'city', name:'도시 공원', stars:'★★★★ 난이도', desc:'63빌딩과 자유의 여신상이 보이는 도시! 트램펄린, 달리는 자동차, 보급 상자가 있어요!', hdr:'#8fd2f4', sky:0x8fd6f7, fog:0xc9eeff, g1:'#82cf67', g2:'#72be58', jSky:0x1b1840, jFog:0x262157, jg1:'#322d6e', jg2:'#272359', boss:'강철 대왕 전차', mlv:7, bSp:'tank', bCol:'#45505c', bHp:980, fSp:'triceratops', fCol:'#4a7fa8', fHp:168, foePool:[['tank','#7d93a8'],['tank','#64dfdf'],['spino','#72b8eb'],['trex','#ff85b3']] }
 ];
 
-let SAVE = { theme:'original', lv:1, exp:0, evoPath:'fire', meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, h0:true, a0:true } };
+let SAVE = { theme:'original', lv:1, exp:0, evoPath:'fire', meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, w_none:true, h0:true, a0:true } };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 if (typeof SAVE.exp !== 'number') SAVE.exp = 0;
 if (!EVO_PATHS[SAVE.evoPath]) SAVE.evoPath = 'fire';
+if (!SAVE.owned) SAVE.owned = { w0:true, w_none:true, h0:true, a0:true };
+SAVE.owned.w_none = true;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
 /* ==================== 2. Web Audio 사운드 ==================== */
@@ -542,8 +545,21 @@ function makeClay(hex, rough = 0.8) {
   return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.02 });
 }
 
+const CONTACT_SHADOW_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 12, 64, 64, 60);
+  g.addColorStop(0, 'rgba(32, 22, 12, 0.42)');
+  g.addColorStop(0.55, 'rgba(32, 22, 12, 0.22)');
+  g.addColorStop(1, 'rgba(32, 22, 12, 0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
 function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
+  const cShad = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.15), new THREE.MeshBasicMaterial({ map: CONTACT_SHADOW_TEX, transparent: true, depthWrite: false }));
+  cShad.rotation.x = -Math.PI / 2; cShad.position.y = 0.04; root.add(cShad);
+  root.userData.cShad = cShad;
   if (species === 'tank' && !GLB_LIB['Tank']) {
     const treadMat = makeClay(0x46515e, 0.82);
     [-0.92, 0.92].forEach(tx => { const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.55, 8, 12), treadMat); tr.rotation.x = Math.PI / 2; tr.position.set(tx, 0.34, 0); tr.castShadow = true; rig.add(tr); });
@@ -565,7 +581,7 @@ function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
   if (entry) {
     const model = SkeletonUtils.clone(entry.scene);
     model.scale.setScalar(entry.scale);
-    model.position.y = -entry.minY;
+    model.position.y = -entry.minY + 0.14;
     const tintCol = new THREE.Color(hex);
     if (jelly) tintCol.lerp(new THREE.Color(0xffb3e6), 0.55);
     model.traverse(ch => {
@@ -620,12 +636,15 @@ function playAnim(root, name) {
 
 function animateCuteDino(root, dt, stateName) {
   const a = root.userData.anim; if (!a) return;
+  const t = performance.now() / 1000;
   if (a.mixer && a.actions && a.actions.idle) {
     playAnim(root, stateName);
     a.mixer.update(dt);
+    // 걸을 때 발끝이 지표면·돌길로 파고들지 않도록 미세 수직 리프트 보정!
+    const lift = (stateName === 'run' || stateName === 'walk') ? (0.04 + Math.abs(Math.sin(t * 10.5)) * 0.06) : 0.02;
+    a.rig.position.y = lift;
   } else {
     // TRELLIS 클레이 3D 메쉬용 생동감 넘치는 3D 바운스·뒤뚱뒤뚱·공격 돌진 애니메이션!
-    const t = performance.now() / 1000;
     const r = a.rig;
     const bs = a.baseScale || 1;
     if (stateName === 'attack') {
@@ -696,6 +715,13 @@ function buildWeapon3D(w) {
   const mainMat = makeClay(w.col, 0.56);
   const tipMat = makeClay(w.tip, 0.52);
 
+  if (w.id === 'w_none') {
+    const wBase = new THREE.Object3D(); wBase.position.set(0, 0, 0.25);
+    const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 1.35);
+    const wLight = new THREE.PointLight(0xffe47a, 0, 7.5); wLight.position.set(0, 0, 1.0);
+    wepPivot.add(wBase, wTip, wLight);
+    return { wepPivot, wBase, wTip, wLight };
+  }
   if (w.id === 'w4') {
     const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.65, 8), woodMat); hilt.rotation.x = Math.PI / 2; hilt.position.z = 0.25;
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.16), new THREE.MeshPhongMaterial({ color: 0xffd859, shininess: 140 })); guard.position.z = 0.6;
@@ -741,12 +767,11 @@ function buildWeapon3D(w) {
   return { wepPivot, wBase, wTip, wLight };
 }
 
-  // 모든 공룡이 오른손에 무기를 쥐고 실제 휘두름 (티라노는 공격할 때 스윙 무기+광원이 선명하게 나타남!)
+  // 모든 공룡이 비전투 시 등에 메고, 공격 시 오른손으로 꺼내 휘두름 (맨손이면 무기 없음!)
   const { wepPivot, wBase, wTip, wLight } = buildWeapon3D(w);
-  const hideIdleTrex = (glbKeyFor(d[1]) === 'Trex' && w.id === 'w0');
-  if (hideIdleTrex) wepPivot.children.forEach(ch => { if (ch.isMesh) ch.visible = false; });
   rig.add(wepPivot);
-  g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.wLight = wLight; g.userData.hideIdleTrex = hideIdleTrex; g.userData.aura = aura;
+  g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.wLight = wLight;
+  g.userData.isUnarmed = (w.id === 'w_none'); g.userData.wepDraw = 1; g.userData.aura = aura;
   return g;
 }
 
@@ -759,6 +784,7 @@ function bake3DThumbs() {
 
 function gearSVG(tab, it) {
   const c = '#' + it.col.toString(16).padStart(6, '0'), t = it.tip ? '#' + it.tip.toString(16).padStart(6, '0') : '#ffd166';
+  if (tab === 'wep' && it.id === 'w_none') return `<svg class="svg-ico" viewBox="0 0 76 58"><circle cx="38" cy="36" r="11" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><circle cx="24" cy="22" r="5" fill="${c}" stroke="#3a2414" stroke-width="2"/><circle cx="33" cy="16" r="5" fill="${c}" stroke="#3a2414" stroke-width="2"/><circle cx="43" cy="16" r="5" fill="${c}" stroke="#3a2414" stroke-width="2"/><circle cx="52" cy="22" r="5" fill="${c}" stroke="#3a2414" stroke-width="2"/></svg>`;
   if (tab === 'wep') return `<svg class="svg-ico" viewBox="0 0 76 58"><rect x="14" y="38" width="26" height="8" rx="4" transform="rotate(-35 14 38)" fill="#fff3d6" stroke="#3a2414" stroke-width="2.5"/><ellipse cx="48" cy="22" rx="16" ry="12" transform="rotate(-35 48 22)" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><circle cx="57" cy="15" r="5.5" fill="${t}" stroke="#3a2414" stroke-width="1.8"/></svg>`;
   if (tab === 'helm') return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M18 42 Q18 16 38 14 Q58 16 58 42 L50 45 L46 34 L30 34 L26 45 Z" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><path d="M28 16 L38 6 L48 16" fill="#ffd166" stroke="#3a2414" stroke-width="2"/></svg>`;
   return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M22 14 L32 18 L44 18 L54 14 L60 26 L53 32 L51 48 L25 48 L23 32 L16 26 Z" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><path d="M32 24 L38 30 L44 24 M30 37 L46 37" stroke="#ffd166" stroke-width="2.5" fill="none"/></svg>`;
@@ -1339,10 +1365,10 @@ function startHunt(zoneIdx) {
   buildBiome(z, SAVE.theme === 'jelly');
   player = {
     x: 0, y: 0, z: 0, vy: 0, rot: 0, hp: st.maxHp, maxHp: st.maxHp, atk: st.atk, def: st.def, spd: st.spd, rng: st.rng,
-    cd: 0, ultCd: 0, inv: 0, swingT: 0, spinT: 0, dashT: 0, dashVx: 0, dashVz: 0, combo: 0, comboT: 0, swingDir: 1,
+    cd: 0, ultCd: 0, inv: 0, swingT: 0, spinT: 0, dashT: 0, dashVx: 0, dashVz: 0, combo: 0, comboT: 0, combatT: 0, swingDir: 1,
     ultName: d[8], ultType: d[10] || 'roar', name: d[0], col: d[3]
   };
-  pMesh = buildHunter(SAVE.dino); scene.add(pMesh);
+  pMesh = buildHunter(SAVE.dino); pMesh.userData.wepDraw = 0; scene.add(pMesh);
   kills = 0; bossSpawned = false; score = 0; fbCd = 3; supCd = 12;
   for (let i = 0; i < 8; i++) spawnFoe(z, false);
   showScreen('play');
@@ -1360,6 +1386,7 @@ function doPickup() {
 
 function doAttack(mult, radius, col, modeKind = 'light') {
   if (mode !== 'play' || player.cd > 0) return;
+  player.combatT = 3.2;
   const evoSt = getEvoStage(SAVE.lv).stage;
   const ep = EVO_PATHS[SAVE.evoPath] || EVO_PATHS.fire;
   const effCol = evoSt >= 2 ? ep.col : col;
@@ -1520,7 +1547,7 @@ function loop(now) {
     }
     if (player.y > 0 || player.vy > 0) { player.y += player.vy * dt; player.vy -= 36 * dt; if (player.y < 0) { player.y = 0; player.vy = 0; } }
     if (player.cd > 0) player.cd -= dt; if (player.ultCd > 0) player.ultCd -= dt; if (player.inv > 0) player.inv -= dt;
-    if (player.swingT > 0) player.swingT -= dt; if (player.spinT > 0) player.spinT -= dt; if (player.comboT > 0) player.comboT -= dt;
+    if (player.swingT > 0) player.swingT -= dt; if (player.spinT > 0) player.spinT -= dt; if (player.comboT > 0) player.comboT -= dt; if (player.combatT > 0) player.combatT -= dt;
     if (lootChainT > 0) { lootChainT -= dt; if (lootChainT <= 0) lootChain = 0; }
     if (shake > 0) shake = Math.max(0, shake - dt * 2.5);
 
@@ -1546,13 +1573,28 @@ function loop(now) {
 
     pMesh.position.set(player.x, player.y, player.z);
     pMesh.rotation.y = player.rot + (player.spinT > 0 ? player.spinT * 22 : 0);
+    if (pMesh.userData.cShad) {
+      pMesh.userData.cShad.position.y = Math.max(0.04, 0.04 - player.y);
+      const ss = Math.max(0.55, 1 - player.y * 0.08);
+      pMesh.userData.cShad.scale.setScalar(ss);
+    }
     const swinging = player.swingT > 0 || player.spinT > 0 || player.dashT > 0;
     const sw = player.swingT > 0 ? Math.sin(player.swingT * 22) : 0;
-    // 무기 스윙 모션 + 무기 끝을 따라다니는 실시간 동적 광원!
-    if (pMesh.userData.hideIdleTrex) {
-      pMesh.userData.wep.children.forEach(ch => { if (ch.isMesh) ch.visible = swinging; });
-    }
-    pMesh.userData.wep.rotation.set(-0.78 + Math.abs(sw) * 1.25, sw * 2.05 * player.swingDir, -0.22 - sw * 0.65);
+    // 비전투 시 등에 메고(0) ↔ 공격 시 오른손으로 꺼내(1) 자연스럽게 전환!
+    const drawTarget = (swinging || player.combatT > 0) ? 1 : 0;
+    pMesh.userData.wepDraw = THREE.MathUtils.lerp(pMesh.userData.wepDraw ?? 0, drawTarget, Math.min(1, dt * 11));
+    const dw = pMesh.userData.wepDraw;
+    pMesh.userData.wep.position.set(
+      THREE.MathUtils.lerp(-0.16, 0.76, dw),
+      THREE.MathUtils.lerp(1.36, 1.08, dw),
+      THREE.MathUtils.lerp(-0.66, 0.42, dw)
+    );
+    const handRx = -0.78 + Math.abs(sw) * 1.25, handRy = sw * 2.05 * player.swingDir, handRz = -0.22 - sw * 0.65;
+    pMesh.userData.wep.rotation.set(
+      THREE.MathUtils.lerp(0.42, handRx, dw),
+      THREE.MathUtils.lerp(0.28, handRy, dw),
+      THREE.MathUtils.lerp(-2.28, handRz, dw)
+    );
     if (pMesh.userData.wLight) {
       pMesh.userData.wLight.intensity = swinging ? 4.2 : 0;
       if (swinging) pMesh.userData.wLight.color.setHSL((t * 1.8) % 1, 0.85, 0.68);
@@ -1774,8 +1816,7 @@ function renderGear() {
     if (!SAVE.owned[it.id]) { if (SAVE.meat < it.costM || SAVE.gem < it.costG) return alert('사냥으로 고기와 크리스탈을 더 모아주세요!'); SAVE.meat -= it.costM; SAVE.gem -= it.costG; SAVE.owned[it.id] = true; SFX.loot(); }
     if (gearTab === 'wep') SAVE.wep = idx; else if (gearTab === 'helm') SAVE.helm = idx; else SAVE.armor = idx;
     persist(); SFX.click(); renderGear(); refreshShowcase();
-    if (waterTex) waterTex.offset.y -= dt * 0.45;
-  if (mode === 'play') { const st = calcStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); scene.add(pMesh); updateHUD(); }
+    if (mode === 'play') { const st = calcStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); pMesh.userData.wepDraw = player.combatT > 0 ? 1 : 0; scene.add(pMesh); updateHUD(); }
   });
 }
 
