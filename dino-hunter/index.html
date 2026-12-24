@@ -6,64 +6,224 @@
 <title>공룡 헌터 월드 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--bg:#121b33;--card:rgba(24,36,66,.94);--ink:#f4f8ff;--accent:#ffd166;--mint:#52d681;--line:#3d558a;--red:#ff5964}
-body.theme-jelly{--bg:#151630;--card:rgba(32,28,70,.94);--ink:#fff5fb;--accent:#ffb3d1;--mint:#8df0d4;--line:#54499e;--red:#ff6b9d}
-html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+:root{
+  --cream:#fff7df;--cream2:#f7e8c4;--ink:#3a2414;--line:#3a2414;
+  --gold:#ffc837;--gold2:#f59e0b;--sky:#9ae3ff;--mint:#65c466;--coral:#ff6b57;
+  --panel-bg:rgba(255,247,223,.96);
+}
+body.theme-jelly{
+  --cream:#fff0fa;--cream2:#f6d8f2;--ink:#321b47;--line:#4a2b6e;
+  --gold:#ffb3d1;--gold2:#ff7eb6;--sky:#b8e3ff;--mint:#7ae8c8;--coral:#ff6b9d;
+  --panel-bg:rgba(255,240,250,.96);
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:#89d6eb;color:var(--ink)}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ov2d{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
-.foe-hp{position:absolute;transform:translate(-50%,-100%);width:56px;height:7px;background:rgba(0,0,0,.68);border-radius:999px;border:1px solid rgba(255,255,255,.45);overflow:hidden}
-.foe-hp>div{height:100%;background:#ff5964;transition:width .1s}
-.foe-hp.boss{width:128px;height:12px;border-color:#ffd166}
-.foe-hp.boss>div{background:linear-gradient(90deg,#ff5964,#ffd166)}
-.dmg-fl{position:absolute;transform:translate(-50%,-50%);font-size:17px;font-weight:900;text-shadow:0 2px 6px #000;pointer-events:none}
+.foe-hp{position:absolute;transform:translate(-50%,-100%);width:58px;height:8px;background:rgba(42,24,12,.78);border-radius:999px;border:2px solid #fff7df;overflow:hidden}
+.foe-hp>div{height:100%;background:linear-gradient(90deg,#ff595e,#ff8fa3);transition:width .1s}
+.foe-hp.boss{width:138px;height:13px;border-color:#ffd166}
+.foe-hp.boss>div{background:linear-gradient(90deg,#ff595e,#ffd166)}
+.dmg-fl{position:absolute;transform:translate(-50%,-50%);font-size:19px;font-weight:900;text-shadow:0 2px 0 #3a2414,0 -1px 0 #3a2414,2px 0 0 #3a2414,-2px 0 0 #3a2414;pointer-events:none}
 
-.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:20;overflow-y:auto}
-.scr.on{display:flex}
-.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;max-width:920px;width:100%;max-height:94vh;overflow-y:auto;display:flex;flex-direction:column;gap:11px;backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.btn{border:none;border-radius:14px;padding:10px 15px;font-family:inherit;font-weight:900;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s,filter .12s}
-.btn:hover{filter:brightness(1.08)}
-.btn:active{transform:scale(.96)}
-.btn-main{background:linear-gradient(180deg,#ffe07d,#f4a261);color:#3a1d00;box-shadow:0 4px 16px rgba(244,162,97,.35)}
-.btn-mint{background:var(--mint);color:#092616}
-.btn-dark{background:rgba(255,255,255,.1);color:var(--ink);border:1.5px solid var(--line)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer}
-.tab.on{background:var(--accent);color:#2c1800;border-color:#fff}
-.sel-layout{display:grid;grid-template-columns:280px 1fr;gap:12px;align-items:stretch}
-@media(max-width:720px){.sel-layout{grid-template-columns:1fr}}
-.preview-card{background:linear-gradient(180deg,rgba(15,28,58,.92),rgba(10,18,38,.96));border:2px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px;align-items:center}
-#preview-gl{width:100%;height:188px;border-radius:13px;background:radial-gradient(circle at 50% 35%,rgba(120,210,255,.28),rgba(10,20,44,.9));display:block}
-.evo-pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;width:100%}
-.evo-pill{padding:3px 7px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font-size:10.5px;font-weight:800;cursor:pointer}
-.evo-pill.on{background:var(--accent);color:#2c1800;border-color:#fff}
-.evo-pill.locked{opacity:.55}
-.grid-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;max-height:270px;overflow-y:auto;padding-right:3px}
-.card{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:13px;padding:7px 6px;cursor:pointer;font-size:11.5px;font-weight:800;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s,border-color .15s}
-.card:hover{transform:translateY(-1px);border-color:rgba(255,209,102,.6)}
-.card.on{border-color:var(--accent);background:rgba(255,209,102,.18);box-shadow:0 0 12px rgba(255,209,102,.25)}
-.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.svg-ico{width:54px;height:40px;display:block}
-.exp-bar{width:100%;height:8px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);overflow:hidden;margin-top:4px}
-.exp-bar>div{height:100%;background:linear-gradient(90deg,#4cc9f0,#ffd166);transition:width .2s}
-.evo-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#ffd166,#ff9f1c);color:#2c1400;font-size:11px;font-weight:900}
+/* 공통 만화 버튼 */
+.cbtn{
+  border:3px solid var(--line);border-radius:16px;padding:10px 16px;
+  font-family:inherit;font-weight:900;font-size:15px;color:var(--ink);
+  background:var(--cream);box-shadow:0 4px 0 var(--line);
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .08s,box-shadow .08s,filter .12s;
+}
+.cbtn:hover{filter:brightness(1.04)}
+.cbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.cbtn-gold{background:linear-gradient(180deg,#ffd859,var(--gold))}
+.cbtn-sky{background:linear-gradient(180deg,#baeaff,var(--sky))}
+.cbtn-green{background:linear-gradient(180deg,#7ee07e,var(--mint));color:#fff;text-shadow:0 1px 0 #1f5c22}
+.cbtn-sm{padding:7px 13px;font-size:13px;border-radius:13px;box-shadow:0 3px 0 var(--line)}
+.lv-pill{background:#3a2414;color:#fff7df;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:900;border:2px solid #fff7df}
 
+/* 화면 전환 */
+.scr{position:fixed;inset:0;display:none;z-index:20;pointer-events:none}
+.scr.on{display:block}
+.scr>*{pointer-events:auto}
+
+/* 1. 타이틀 화면 (원작 감성: 왼쪽 로고 + 버튼, 오른쪽 3D 그루터기 공룡 노출!) */
+#scr-title .t-wrap{
+  position:absolute;left:clamp(22px,6vw,76px);top:50%;transform:translateY(-48%);
+  width:min(360px,88vw);display:flex;flex-direction:column;gap:10px;
+}
+.t-logo{
+  font-size:clamp(38px,5.6vw,64px);font-weight:900;line-height:.95;letter-spacing:-1px;
+  color:#fff7df;-webkit-text-stroke:3.5px #3a2414;paint-order:stroke fill;
+  text-shadow:0 6px 0 #3a2414;
+}
+.t-logo .l2{color:#ffd23f;display:block}
+.t-logo .l3{color:#ff865e;display:block}
+body.theme-jelly .t-logo .l2{color:#ffb3d1}
+body.theme-jelly .t-logo .l3{color:#9ae3ff}
+.t-sub{
+  font-size:18px;font-weight:900;color:#fff;margin-top:2px;margin-bottom:6px;
+  text-shadow:0 2px 0 #3a2414,2px 0 0 #3a2414,-2px 0 0 #3a2414,0 -2px 0 #3a2414;
+}
+.t-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.t-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+
+/* 2. 공룡 선택 화면 ("공룡을 골라요") */
+.top-bar{
+  position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:5;
+}
+.page-title{
+  font-size:clamp(22px,3vw,30px);font-weight:900;color:#fff;
+  -webkit-text-stroke:2.5px #3a2414;paint-order:stroke fill;text-shadow:0 4px 0 #3a2414;
+}
+.dino-left{
+  position:absolute;left:16px;top:66px;bottom:16px;width:min(540px,54vw);
+  display:flex;flex-direction:column;gap:8px;
+}
+.diet-tabs{display:flex;gap:7px}
+.dtab{
+  padding:7px 16px;border-radius:12px;border:2.5px solid var(--line);
+  background:var(--cream);font-weight:900;font-size:13.5px;cursor:pointer;
+}
+.dtab.on{background:#3a2414;color:#fff7df}
+.dino-grid{
+  flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));
+  gap:8px;padding:2px 6px 8px 2px;
+}
+.dcard{
+  background:var(--cream);border:3px solid var(--line);border-radius:16px;padding:8px 6px;
+  text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  box-shadow:0 3px 0 var(--line);transition:transform .1s,background .12s;
+}
+.dcard:hover{transform:translateY(-2px)}
+.dcard.on{background:#ffd23f;box-shadow:0 4px 0 var(--line),0 0 0 3px #fff}
+.dcard img{width:84px;height:68px;object-fit:contain;display:block}
+.dcard .dn{font-size:12.5px;font-weight:900;line-height:1.1}
+.diet-tag{font-size:10px;font-weight:900;padding:1px 7px;border-radius:999px;color:#fff}
+.diet-tag.meat{background:#c94032}
+.diet-tag.herb{background:#4b9e44}
+.dcard .ds{font-size:10px;font-weight:800;opacity:.82}
+.dcard .du{font-size:10.5px;font-weight:900;color:#8c4a00}
+
+.dino-stat-box{
+  position:absolute;right:18px;bottom:18px;width:min(360px,40vw);
+  background:var(--panel-bg);border:3px solid var(--line);border-radius:20px;padding:14px;
+  box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;gap:8px;
+}
+.srow{display:grid;grid-template-columns:64px 1fr 34px;align-items:center;gap:8px;font-size:12px;font-weight:900}
+.sbar{height:10px;background:#e6d4ab;border-radius:999px;overflow:hidden;border:1.5px solid rgba(58,36,20,.3)}
+.sbar>div{height:100%;background:linear-gradient(90deg,#52b788,#3b8d55);border-radius:999px}
+.evo-strip{display:flex;gap:4px;flex-wrap:wrap}
+.epill{
+  padding:4px 8px;border-radius:999px;border:2px solid var(--line);background:#fff;
+  font-size:10.5px;font-weight:900;cursor:pointer;
+}
+.epill.on{background:var(--gold);box-shadow:0 2px 0 var(--line)}
+
+@media(max-width:860px){
+  .dino-left{width:calc(100vw - 32px);bottom:250px}
+  .dino-stat-box{left:16px;right:16px;width:auto;bottom:12px;padding:10px}
+}
+
+/* 3. 사냥터 선택 화면 ("어디로 사냥을 갈까요?") */
+.zone-wrap{
+  position:absolute;left:18px;right:18px;bottom:24px;top:86px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:center;max-width:1180px;margin:0 auto;
+}
+@media(max-width:860px){.zone-wrap{grid-template-columns:repeat(2,1fr);overflow-y:auto;align-items:stretch}}
+.zcard{
+  background:var(--cream);border:3.5px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 6px 0 var(--line);cursor:pointer;display:flex;flex-direction:column;height:min(420px,74vh);
+  transition:transform .12s;
+}
+.zcard:hover{transform:translateY(-5px)}
+.zhead{height:48%;display:flex;align-items:center;justify-content:center;border-bottom:3px solid var(--line);position:relative}
+.zhead img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.22))}
+.zbody{flex:1;padding:14px;display:flex;flex-direction:column;gap:5px}
+.zbody h3{font-size:20px;font-weight:900}
+.zstars{font-size:13px;font-weight:900;color:#d9483b}
+.zdesc{font-size:12.5px;font-weight:800;line-height:1.45;opacity:.86;flex:1}
+.zboss{font-size:12px;font-weight:900;color:#5a3818}
+
+/* 4. 모달 (장비 도감 / 진화 알림) */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(30,20,12,.52);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:40;backdrop-filter:blur(4px);
+}
+.modal-bg.on{display:flex}
+.modal-card{
+  background:var(--cream);border:3.5px solid var(--line);border-radius:24px;padding:18px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 8px 0 var(--line);
+  display:flex;flex-direction:column;gap:12px;
+}
+.gear-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}
+.gcard{
+  background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:9px;text-align:center;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:900;
+}
+.gcard.on{background:#ffe580;box-shadow:0 3px 0 var(--line)}
+.svg-ico{width:58px;height:44px;display:block}
+
+/* 5. 인게임 만화 HUD (원작 스크린샷 5·6 감성!) */
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
 #hud.on{display:block}
-.h-tl{position:fixed;top:12px;left:12px;background:rgba(10,16,32,.84);padding:10px 14px;border-radius:16px;font-size:12.5px;font-weight:900;border:1.5px solid rgba(255,255,255,.22);min-width:215px}
-.hp-bar{width:100%;height:13px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);overflow:hidden;margin-top:5px}
-.hp-bar>div{height:100%;background:linear-gradient(90deg,#ff5964,#ff8fa3);transition:width .15s}
-.h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
-.goal-pill{background:rgba(10,16,32,.86);padding:7px 18px;border-radius:999px;font-size:14px;font-weight:900;border:1.5px solid var(--accent)}
-#boss-bar{display:none;width:min(360px,74vw);background:rgba(16,8,18,.9);border:2px solid #ffd166;border-radius:14px;padding:6px 12px;text-align:center}
+.hud-tl{
+  position:fixed;top:12px;left:12px;display:flex;align-items:center;gap:10px;
+  background:rgba(58,36,20,.88);color:#fff7df;padding:8px 12px 8px 8px;border-radius:18px;
+  border:2.5px solid #fff7df;box-shadow:0 4px 0 rgba(58,36,20,.55);min-width:248px;
+}
+.hud-ava{
+  width:52px;height:52px;border-radius:14px;background:#f7e8c4;border:2.5px solid #3a2414;
+  overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+}
+.hud-ava img{width:100%;height:100%;object-fit:contain}
+.hp-bar{width:100%;height:13px;border-radius:999px;background:#2a190d;border:1.5px solid #fff7df;overflow:hidden;position:relative;margin-top:3px}
+.hp-bar>div{height:100%;background:linear-gradient(90deg,#52d681,#3ca35d);transition:width .15s}
+.hp-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.exp-bar{width:100%;height:7px;border-radius:999px;background:#2a190d;overflow:hidden;margin-top:3px}
+.exp-bar>div{height:100%;background:linear-gradient(90deg,#ffd166,#ff9f1c);transition:width .2s}
+
+.hud-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px}
+.goal-box{background:rgba(58,36,20,.88);color:#fff7df;padding:6px 18px;border-radius:999px;font-size:14px;font-weight:900;border:2px solid #fff7df}
+#boss-bar{display:none;width:min(360px,74vw);background:rgba(58,20,16,.92);border:2.5px solid #ffd166;border-radius:14px;padding:6px 12px;text-align:center;color:#ffd166}
 #boss-bar.on{display:block}
-.h-tr{position:fixed;top:12px;right:12px;display:flex;gap:7px;align-items:center;pointer-events:auto}
-.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
-.abtn{padding:10px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.8);background:rgba(18,28,54,.9);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.abtn:active{transform:scale(.95)}
-#banner{position:fixed;top:24%;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff5964,#ff9f1c);color:#fff;padding:10px 26px;border-radius:999px;font-size:18px;font-weight:900;display:none;z-index:25;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+
+.hud-tr{position:fixed;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+.wep-pill{
+  display:flex;align-items:center;gap:8px;background:rgba(58,36,20,.88);color:#fff7df;
+  padding:6px 13px;border-radius:16px;border:2px solid #fff7df;font-size:12px;font-weight:900;
+}
+.tr-btns{display:flex;gap:7px;align-items:center}
+.ico-btn{
+  width:42px;height:42px;border-radius:13px;border:2.5px solid var(--line);background:var(--cream);
+  box-shadow:0 3px 0 var(--line);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900;
+}
+.ico-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.sc-txt{font-size:17px;font-weight:900;color:#ffd859;-webkit-text-stroke:1.5px #3a2414;paint-order:stroke fill}
+
+/* 하단 5개 만화 정사각형 스킬 버튼 (원작 스크린샷 5·6 스타일) */
+.skill-dock{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:9px;pointer-events:auto;
+}
+.sbtn{
+  width:68px;height:68px;border-radius:16px;border:3px solid var(--line);background:var(--cream);
+  box-shadow:0 4px 0 var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:inherit;color:var(--ink);transition:transform .08s;
+}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.sbtn.ult{background:linear-gradient(180deg,#ffe47a,#ffc837)}
+.sbtn .si{font-size:21px;line-height:1}
+.sbtn .sn{font-size:10.5px;font-weight:900;line-height:1.1}
+.sbtn .sk{font-size:9.5px;font-weight:900;background:#3a2414;color:#fff7df;padding:1px 6px;border-radius:999px}
+
+#banner{
+  position:fixed;top:22%;left:50%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#ffd859,#ff9f1c);color:#3a2414;border:3px solid #3a2414;
+  padding:10px 26px;border-radius:999px;font-size:18px;font-weight:900;display:none;z-index:35;
+  box-shadow:0 5px 0 #3a2414;white-space:nowrap;
+}
 #banner.on{display:block}
 </style>
 </head>
@@ -72,90 +232,131 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="ov2d"></div>
 <div id="banner"></div>
 
+<!-- 1. 타이틀 화면 -->
 <div id="scr-title" class="scr on">
-  <div class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
-      <div style="display:flex;gap:7px">
-        <button class="btn btn-dark" id="btn-gear-open" style="padding:7px 12px;font-size:12px">무기·투구·갑옷 도감</button>
-        <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">테마: 헌터 월드 3D</button>
-      </div>
+  <div class="t-top">
+    <a class="cbtn cbtn-sm" href="../index.html">← 별빛 아케이드</a>
+    <div class="lv-pill" id="t-lv">헌터 레벨 1 · 1단계 아기 공룡</div>
+  </div>
+  <div class="t-wrap">
+    <div class="t-logo" id="t-logo">DINOSAUR<span class="l2">HUNTER</span><span class="l3">WORLD</span></div>
+    <div class="t-sub" id="t-sub">공룡 헌터 월드 · 5단계 진화 3D</div>
+    <button class="cbtn cbtn-gold" id="btn-start" style="font-size:19px;padding:14px">게임 시작</button>
+    <button class="cbtn cbtn-sky" id="btn-theme" style="font-size:15px">✨ 테마: 헌터 월드 3D</button>
+    <div class="t-row3">
+      <button class="cbtn cbtn-sm" id="btn-pick-direct">공룡 고르기</button>
+      <button class="cbtn cbtn-sm" id="btn-gear-open">장비 도감</button>
+      <button class="cbtn cbtn-sm" id="btn-evo-cycle">진화 보기</button>
     </div>
-    <div style="text-align:center">
-      <h1 id="t-h1" style="font-size:28px;color:var(--accent)">DINOSAUR HUNTER WORLD</h1>
-      <div id="h-meta" style="font-size:13px;font-weight:800;opacity:.9;margin-top:3px">헌터 Lv.1 · 고기 0 · 크리스탈 0</div>
-    </div>
-    <div style="font-size:12.5px;font-weight:900">1. 헌터 공룡 선택 (20종 · 실시간 3D 프리뷰 & 5단계 진화)</div>
-    <div class="sel-layout">
-      <div class="preview-card">
-        <canvas id="preview-gl" width="320" height="220"></canvas>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">
-          <b id="pv-name" style="font-size:15px;color:var(--accent)">티라노사우루스</b>
-          <span class="evo-badge" id="pv-evo">1단계 아기</span>
-        </div>
-        <div id="pv-stat" style="font-size:11.5px;opacity:.9;text-align:center">HP 180 · ATK 42 · DEF 10 · 궁극기: 왕의 포효</div>
-        <div style="font-size:10.5px;opacity:.75">진화 단계 3D 미리보기 (레벨업으로 자동 진화)</div>
-        <div class="evo-pills" id="evo-pills"></div>
-      </div>
-      <div class="grid-sm" id="dino-grid"></div>
-    </div>
-    <div style="font-size:12.5px;font-weight:900">2. 사냥터 선택 (숲·꽃·오아시스·화산·63빌딩 도시 공원)</div>
-    <div class="zones" id="z-row"></div>
-    <button class="btn btn-main" id="btn-go" style="font-size:16px;padding:13px">▶ 3D 사냥 출발!</button>
   </div>
 </div>
 
-<div id="scr-evo" class="scr">
-  <div class="panel" style="max-width:420px;text-align:center;align-items:center">
-    <div class="evo-badge" style="font-size:13px;padding:4px 12px">✨ 공룡 진화 달성! ✨</div>
-    <h2 id="evo-m-title" style="font-size:24px;color:var(--accent)">2단계 성장 공룡!</h2>
-    <div id="evo-m-desc" style="font-size:13.5px;line-height:1.6;opacity:.95"></div>
-    <button class="btn btn-main" id="evo-m-ok" style="width:100%;font-size:15px">진화한 모습으로 계속 사냥!</button>
+<!-- 2. 공룡 선택 화면 -->
+<div id="scr-dino" class="scr">
+  <div class="top-bar">
+    <button class="cbtn cbtn-sm" id="d-back">← 뒤로</button>
+    <div class="page-title">공룡을 골라요</div>
+    <div class="lv-pill" id="d-lv">헌터 Lv.1</div>
+  </div>
+  <div class="dino-left">
+    <div class="diet-tabs" id="diet-tabs">
+      <button class="dtab on" data-d="all">모두 (20)</button>
+      <button class="dtab" data-d="meat">육식</button>
+      <button class="dtab" data-d="herb">초식</button>
+    </div>
+    <div class="dino-grid" id="dino-grid"></div>
+  </div>
+  <div class="dino-stat-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="display:flex;align-items:center;gap:7px">
+        <b id="st-name" style="font-size:18px">티라노사우루스</b>
+        <span class="diet-tag meat" id="st-diet">육식</span>
+      </div>
+      <span id="st-evo" style="font-size:11.5px;font-weight:900;background:#ffe07d;padding:2px 8px;border-radius:999px;border:1.5px solid var(--line)">1단계 아기</span>
+    </div>
+    <div id="st-bars" style="display:flex;flex-direction:column;gap:5px"></div>
+    <div id="st-ult" style="font-size:12px;font-weight:900;color:#8c4a00">★ 왕의 포효 · 우렁찬 포효로 주변 적을 모두 날려요</div>
+    <div class="evo-strip" id="evo-strip"></div>
+    <div style="display:flex;gap:8px">
+      <button class="cbtn cbtn-sm" id="btn-gear-from-dino" style="flex:1">🪖 장비 바꾸기</button>
+      <button class="cbtn cbtn-gold" id="btn-to-zone" style="flex:1.5;font-size:16px">이 공룡으로!</button>
+    </div>
   </div>
 </div>
 
-<div id="scr-gear" class="scr">
-  <div class="panel">
+<!-- 3. 사냥터 선택 화면 -->
+<div id="scr-zone" class="scr">
+  <div class="top-bar">
+    <button class="cbtn cbtn-sm" id="z-back">← 뒤로</button>
+    <div class="page-title">어디로 사냥을 갈까요?</div>
+    <div class="lv-pill" id="z-lv">헌터 Lv.1</div>
+  </div>
+  <div class="zone-wrap" id="zone-wrap"></div>
+</div>
+
+<!-- 4. 장비 도감 모달 -->
+<div id="mod-gear" class="modal-bg">
+  <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2>무기 · 투구 · 갑옷 도감 & 제작</h2>
-      <button class="btn btn-dark" id="gear-close" style="padding:6px 14px">닫기</button>
+      <h2 style="font-size:22px">무기 · 투구 · 갑옷 도감</h2>
+      <button class="cbtn cbtn-sm" id="gear-close">닫기</button>
     </div>
-    <div id="gear-mat" style="font-size:13px;font-weight:900;color:var(--accent)"></div>
-    <div class="tabs" id="gear-tabs">
-      <button class="tab on" data-t="wep">무기 (10종)</button>
-      <button class="tab" data-t="helm">투구 (4종)</button>
-      <button class="tab" data-t="armor">갑옷 (4종)</button>
+    <div id="gear-mat" style="font-size:14px;font-weight:900;color:#8c4a00">보유 재료: 고기 0 · 크리스탈 0</div>
+    <div class="diet-tabs" id="gear-tabs">
+      <button class="dtab on" data-t="wep">무기 (10종)</button>
+      <button class="dtab" data-t="helm">투구 (4종)</button>
+      <button class="dtab" data-t="armor">갑옷 (4종)</button>
     </div>
-    <div class="grid-sm" id="gear-grid" style="max-height:300px"></div>
+    <div class="gear-grid" id="gear-grid"></div>
   </div>
 </div>
 
-<div id="hud">
-  <div class="h-tl">
-    <div id="h-name">Lv.1 티라노사우루스</div>
-    <div class="hp-bar"><div id="hp-f" style="width:100%"></div></div>
-    <div id="h-hp" style="font-size:11px;margin-top:3px;opacity:.9">HP 165/165 · 방어 10</div>
-    <div class="exp-bar"><div id="exp-f" style="width:0%"></div></div>
-    <div id="h-evo" style="font-size:10.5px;color:#8ef0ff;margin-top:2px">1단계 아기 공룡 · 다음 진화까지 Lv.3</div>
-    <div id="h-wep" style="font-size:11px;color:#ffd166;margin-top:2px">거대한 고기 몽둥이</div>
+<!-- 5. 진화 달성 모달 -->
+<div id="mod-evo" class="modal-bg">
+  <div class="modal-card" style="max-width:410px;text-align:center;align-items:center">
+    <div style="background:#ffd859;border:2.5px solid #3a2414;padding:4px 14px;border-radius:999px;font-weight:900">✨ 공룡 진화 달성! ✨</div>
+    <h2 id="evo-m-title" style="font-size:25px">2단계 성장 공룡!</h2>
+    <div id="evo-m-desc" style="font-size:14px;font-weight:800;line-height:1.55"></div>
+    <button class="cbtn cbtn-gold" id="evo-m-ok" style="width:100%;font-size:16px">진화한 모습으로 계속 사냥!</button>
   </div>
-  <div class="h-tc">
-    <div class="goal-pill" id="h-goal">바람 초원 · 공룡 사냥 0 / 8</div>
-    <div id="boss-bar">
-      <div id="boss-nm" style="font-size:12px;font-weight:900;color:#ffd166">BOSS</div>
-      <div class="hp-bar"><div id="boss-f" style="width:100%;background:linear-gradient(90deg,#ff5964,#ffd166)"></div></div>
+</div>
+
+<!-- 6. 인게임 만화 HUD -->
+<div id="hud">
+  <div class="hud-tl">
+    <div class="hud-ava"><img id="hud-img" alt="dino"></div>
+    <div style="flex:1;min-width:0">
+      <div id="h-name" style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lv.1 티라노사우루스</div>
+      <div class="hp-bar"><div id="hp-f" style="width:100%"></div><div class="hp-txt" id="hp-t">165 / 165</div></div>
+      <div class="exp-bar"><div id="exp-f" style="width:0%"></div></div>
+      <div id="h-evo" style="font-size:10.5px;color:#ffd859;margin-top:2px;font-weight:900">1단계 아기 · EXP 0/70 (Lv.3 진화)</div>
     </div>
   </div>
-  <div class="h-tr">
-    <span class="btn btn-dark" id="h-sc" style="pointer-events:none;padding:7px 12px">0점</span>
-    <button class="btn btn-dark" id="btn-bag" style="padding:7px 12px">장비</button>
-    <button class="btn btn-dark" id="btn-home" style="padding:7px 12px">홈</button>
+  <div class="hud-tc">
+    <div class="goal-box" id="h-zone">바람 초원</div>
+    <div class="goal-box" id="h-goal" style="font-size:13px">공룡 사냥 0 / 8</div>
+    <div id="boss-bar">
+      <div id="boss-nm" style="font-size:12px;font-weight:900">BOSS</div>
+      <div class="hp-bar"><div id="boss-f" style="width:100%;background:linear-gradient(90deg,#ff595e,#ffd166)"></div></div>
+    </div>
   </div>
-  <div class="dock">
-    <button class="abtn" id="a-light">공격 (클릭/J)</button>
-    <button class="abtn" id="a-heavy">강공격 (우클릭/K)</button>
-    <button class="abtn" id="a-spin">회전 (Space)</button>
-    <button class="abtn" id="a-ult" style="background:linear-gradient(180deg,#ff9f1c,#e76f51)">궁극기 (Q)</button>
+  <div class="hud-tr">
+    <div class="wep-pill">
+      <span id="h-wep-ico">🍖</span>
+      <div><div id="h-wep">거대한 고기 몽둥이</div><div id="h-mat" style="font-size:10.5px;color:#ffd859">ATK 40 · 🥩0 · 💠0</div></div>
+    </div>
+    <div class="tr-btns">
+      <button class="ico-btn" id="btn-bag" style="background:#ffb3d1" title="장비 도감">🎒</button>
+      <button class="ico-btn" id="btn-home" title="홈으로">⏸</button>
+    </div>
+    <div class="sc-txt" id="h-sc">0점</div>
+  </div>
+  <div class="skill-dock">
+    <button class="sbtn" id="a-light"><span class="si">🍖</span><span class="sn">공격</span><span class="sk">클릭</span></button>
+    <button class="sbtn" id="a-heavy"><span class="si">💥</span><span class="sn">강하게</span><span class="sk">우클릭</span></button>
+    <button class="sbtn" id="a-spin"><span class="si">🌀</span><span class="sn">회전</span><span class="sk">Space</span></button>
+    <button class="sbtn ult" id="a-ult"><span class="si">⭐</span><span class="sn" id="a-ult-nm">왕의 포효</span><span class="sk">Q</span></button>
+    <button class="sbtn" id="a-pick"><span class="si">✋</span><span class="sn">줍기</span><span class="sk">E</span></button>
   </div>
 </div>
 
@@ -163,97 +364,79 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 (() => {
 'use strict';
 
-/* ==================== 1. 원작 100% 데이터 (20종 공룡 · 10무기 · 4투구 · 4갑옷 · 4바이옴) ==================== */
-const SAVE_KEY = 'dino_hunter_master_v1';
+/* ==================== 1. 데이터 (20종 공룡 · 5단계 진화 · 장비 · 4사냥터) ==================== */
+const SAVE_KEY = 'dino_hunter_cute_v2';
+// [이름, 원형, 식성, 색상, 체력, 공격, 방어, 속도, 궁극기명, 궁극기설명]
 const DINOS = [
-  ['티라노사우루스','trex','#38b080',180,14,10,'왕의 포효'],['벨로키랍토르','raptor','#e76f51',150,15,8,'번개 할퀴기'],
-  ['스피노사우루스','trex','#0096c7',175,15,9,'물보라 일격'],['카르노타우루스','raptor','#d62828',165,16,9,'황소 돌진'],
-  ['알로사우루스','trex','#9b5de5',170,15,9,'분노의 턱'],['기가노토','trex','#588157',195,16,11,'거인 짓밟기'],
-  ['딜로포사우루스','raptor','#2ec4b6',145,14,8,'독침 폭발'],['유타랍토르','raptor','#f77f00',155,16,8,'질풍 베기'],
-  ['데이노니쿠스','raptor','#ff595e',150,15,8,'회전 발톱'],['타르보사우루스','trex','#6d597a',185,15,10,'제왕의 일격'],
-  ['트리케라톱스','triceratops','#2a9d8f',205,12,14,'세 뿔 돌진'],['스테고사우루스','stegosaurus','#e9c46a',195,13,13,'꼬리 가시 강타'],
-  ['브라키오사우루스','brachiosaurus','#4ea8de',220,12,13,'대지 울림'],['안킬로사우루스','stegosaurus','#8d99ae',215,12,16,'곤봉 꼬리 회전'],
-  ['파라사우롤로푸스','triceratops','#f15bb5',175,13,11,'음파 충격'],['파키케팔로','triceratops','#f4a261',185,14,12,'강철 박치기'],
-  ['이구아노돈','triceratops','#52b788',180,13,11,'엄지 강타'],['디플로도쿠스','brachiosaurus','#48bfe3',200,12,12,'채찍 꼬리'],
-  ['프테라노돈','pteranodon','#ff70a6',155,14,9,'하늘 급강하'],['아르켈론','stegosaurus','#0a9396',210,11,16,'파도 방패']
+  ['티라노사우루스','trex','meat','#c6532c',165,18,8,5.0,'왕의 포효','우렁찬 포효로 주변 적을 모두 날려요'],
+  ['벨로키랍토르','raptor','meat','#2a9d8f',135,12,3,7.4,'번개 할퀴기','빛처럼 빠르게 연속 할퀴기를 날려요'],
+  ['스피노사우루스','spino','meat','#3b76b8',160,15,7,5.2,'돛 회오리','거대한 등 돛으로 거센 물보라를 일으켜요'],
+  ['카르노타우루스','carno','meat','#d63a3a',150,15,6,6.3,'뿔 돌진','두 뿔을 세우고 앞을 향해 맹렬히 돌진해요'],
+  ['알로사우루스','trex','meat','#d99b38',155,15,7,5.8,'사냥꾼의 함성','주변 적을 떨게 만드는 강력한 포효'],
+  ['기가노토사우루스','trex','meat','#4d5d82',185,18,9,4.6,'대지 분쇄','거대한 발로 땅을 강하게 짓밟아요'],
+  ['딜로포사우루스','raptor','meat','#63b848',135,13,4,6.3,'초록 거품','화려한 볏을 펼치고 초록 물방울을 발사해요'],
+  ['유타랍토르','raptor','meat','#525b66',140,14,5,7.0,'도약 급습','높이 뛰어올라 강하게 내려찍어요'],
+  ['데이노니쿠스','raptor','meat','#f28c38',135,13,4,7.2,'그림자 연타','빠르게 돌며 발톱 연타를 퍼부어요'],
+  ['타르보사우루스','trex','meat','#7c5a99',175,18,8,4.9,'유성 내려찍기','하늘에서 별똥별처럼 묵직하게 강타해요'],
+  ['트리케라톱스','triceratops','herb','#69a84f',190,14,13,5.3,'세 뿔 돌진','단단한 세 뿔로 적들을 밀어내요'],
+  ['브라키오사우루스','brachiosaurus','herb','#7ea8c4',210,13,11,4.6,'긴 목 내려치기','긴 목을 크게 휘둘러 넓은 범위를 쳐요'],
+  ['스테고사우루스','stegosaurus','herb','#4c9689',185,14,13,4.8,'가시 꼬리 내려치기','등 골판이 빛나며 가시 꼬리를 휘둘러요'],
+  ['안킬로사우루스','ankylo','herb','#a68a64',215,13,18,4.6,'곤봉 꼬리 회전','단단한 곤봉 꼬리로 빙글빙글 회전 공격'],
+  ['파라사우롤로푸스','para','herb','#e88c46',165,13,9,6.0,'나팔 박치기','머리 볏에서 울리는 음파로 적을 밀쳐요'],
+  ['아파토사우루스','brachiosaurus','herb','#9575b8',200,14,12,4.4,'거대 꼬리 휘두르기','긴 꼬리로 주변을 시원하게 쓸어버려요'],
+  ['디플로도쿠스','brachiosaurus','herb','#c4b06a',185,13,9,5.0,'채찍 꼬리','채찍처럼 빠른 꼬리 일격을 날려요'],
+  ['이구아노돈','para','herb','#689f38',170,16,9,5.6,'엄지 강타','단단한 엄지 뿔로 강하게 찌릅니다'],
+  ['파키케팔로사우루스','carno','herb','#a86c3b',175,14,11,6.2,'강철 박치기','둥근 머리로 시원하게 박치기해요'],
+  ['프로토케라톱스','triceratops','herb','#d9b675',160,12,10,6.8,'작은 뿔 돌진','작지만 재빠른 프릴 돌진으로 들이받아요']
 ];
+
+const EVO_STAGES = [
+  { stage:1, minLv:1, name:'아기 공룡', scale:0.88, hpMul:1.0, atkMul:1.0, ultMul:1.0, desc:'통통하고 귀여운 아기 헌터! 사냥과 호박 깨기로 경험치를 모아요.' },
+  { stage:2, minLv:3, name:'성장 공룡', scale:1.04, hpMul:1.2, atkMul:1.2, ultMul:1.12, desc:'몸집이 자라고 등에 황금 진화 가시가 돋았어요! (HP·ATK +20%)' },
+  { stage:3, minLv:5, name:'성체 헌터', scale:1.2, hpMul:1.45, atkMul:1.45, ultMul:1.25, desc:'황금 어깨 갑주 각성! (HP·ATK +45%, 공격 범위 ↑)' },
+  { stage:4, minLv:7, name:'제왕 공룡', scale:1.34, hpMul:1.75, atkMul:1.75, ultMul:1.4, desc:'황금 제왕 왕관과 발밑 빛의 오라 링이 생겼어요! (HP·ATK +75%)' },
+  { stage:5, minLv:10, name:'전설 고대룡', scale:1.48, hpMul:2.2, atkMul:2.1, ultMul:1.6, desc:'황금 날개 볏과 3개의 반짝이는 수호 수정 위성이 도는 최종 진화!' }
+];
+function getEvoStage(lv) { let r = EVO_STAGES[0]; for (const e of EVO_STAGES) if (lv >= e.minLv) r = e; return r; }
+function expNeed(lv) { return 70 + (lv - 1) * 45; }
+
 const WEAPONS = [
-  { id:'w0', name:'거대한 고기 몽둥이', col:0xd9534f, tip:0xfff3e0, atk:28, rng:4.8, costM:0, costG:0 },
-  { id:'w1', name:'소시지 망치', col:0xe76f51, tip:0xffd166, atk:34, rng:5.1, costM:4, costG:0 },
-  { id:'w2', name:'햄버거 몽둥이', col:0xf4a261, tip:0x52b788, atk:38, rng:5.2, costM:7, costG:1 },
-  { id:'w3', name:'닭다리 곤봉', col:0xbc6c25, tip:0xffffff, atk:42, rng:5.4, costM:10, costG:2 },
-  { id:'w4', name:'황금 티라노 대검', col:0xffd166, tip:0xffffff, atk:58, rng:6.4, costM:18, costG:5 },
-  { id:'w5', name:'거대한 풀 몽둥이', col:0x52b788, tip:0xb7e4c7, atk:30, rng:5.0, costM:2, costG:0 },
-  { id:'w6', name:'거대한 당근 곤봉', col:0xf77f00, tip:0x38b000, atk:36, rng:5.5, costM:6, costG:1 },
-  { id:'w7', name:'호박 망치', col:0xff9f1c, tip:0x2d6a4f, atk:44, rng:5.6, costM:12, costG:2 },
-  { id:'w8', name:'바나나 몽둥이', col:0xffe066, tip:0x6f4e37, atk:48, rng:5.8, costM:14, costG:3 },
-  { id:'w9', name:'황금 해바라기 망치', col:0xffca3a, tip:0x8d5b34, atk:62, rng:6.6, costM:20, costG:6 }
+  { id:'w0', name:'거대한 고기 몽둥이', ico:'🍖', col:0xc64232, tip:0xffc4b8, atk:24, rng:4.8, costM:0, costG:0 },
+  { id:'w1', name:'소시지 망치', ico:'🌭', col:0xe76f51, tip:0xffd166, atk:30, rng:5.1, costM:4, costG:0 },
+  { id:'w2', name:'햄버거 몽둥이', ico:'🍔', col:0xf4a261, tip:0x52b788, atk:36, rng:5.2, costM:7, costG:1 },
+  { id:'w3', name:'닭다리 곤봉', ico:'🍗', col:0xbc6c25, tip:0xffffff, atk:42, rng:5.4, costM:10, costG:2 },
+  { id:'w4', name:'황금 티라노 대검', ico:'⚔️', col:0xffd166, tip:0xffffff, atk:58, rng:6.4, costM:18, costG:5 },
+  { id:'w5', name:'거대한 풀 몽둥이', ico:'🌿', col:0x52b788, tip:0xb7e4c7, atk:27, rng:5.0, costM:2, costG:0 },
+  { id:'w6', name:'거대한 당근 곤봉', ico:'🥕', col:0xf77f00, tip:0x38b000, atk:34, rng:5.5, costM:6, costG:1 },
+  { id:'w7', name:'호박 망치', ico:'🎃', col:0xff9f1c, tip:0x2d6a4f, atk:44, rng:5.6, costM:12, costG:2 },
+  { id:'w8', name:'바나나 몽둥이', ico:'🍌', col:0xffe066, tip:0x6f4e37, atk:48, rng:5.8, costM:14, costG:3 },
+  { id:'w9', name:'황금 해바라기 망치', ico:'🌻', col:0xffca3a, tip:0x8d5b34, atk:64, rng:6.6, costM:20, costG:6 }
 ];
 const HELMS = [
   { id:'h0', name:'기본 머리띠', col:0x8d99ae, hp:0, def:0, costM:0, costG:0 },
   { id:'h1', name:'가죽 사냥 투구', col:0xbc6c25, hp:30, def:4, costM:5, costG:0 },
   { id:'h2', name:'강철 기사 투구', col:0xadb5bd, hp:65, def:9, costM:10, costG:2 },
-  { id:'h3', name:'황금 용왕 투구', col:0xffd166, hp:120, def:16, costM:18, costG:5 }
+  { id:'h3', name:'황금 용왕 투구', col:0xffd166, hp:125, def:16, costM:18, costG:5 }
 ];
 const ARMORS = [
   { id:'a0', name:'기본 가죽 조끼', col:0x6c757d, hp:0, def:0, costM:0, costG:0 },
   { id:'a1', name:'정글 비늘 갑옷', col:0x2a9d8f, hp:40, def:6, costM:6, costG:0 },
   { id:'a2', name:'미스릴 판금 갑옷', col:0x4cc9f0, hp:85, def:12, costM:12, costG:3 },
-  { id:'a3', name:'황금 수호 갑옷', col:0xffca3a, hp:160, def:22, costM:22, costG:6 }
+  { id:'a3', name:'황금 수호 갑옷', col:0xffca3a, hp:165, def:22, costM:22, costG:6 }
 ];
 const ZONES = [
-  { id:'meadow', name:'바람 초원', stars:'★☆☆☆', sky:0x8ad8ff, fog:0xbbe8ff, g1:'#6ec468', g2:'#5eb558', jSky:0x1a1b3d, jFog:0x242052, jg1:'#2a245e', jg2:'#211c4c', boss:'거대 트리케라톱스', bSp:'triceratops', bCol:'#2ec4b6', bHp:360, fSp:'raptor', fCol:'#e63946', fHp:68 },
-  { id:'desert', name:'모래 사막', stars:'★★☆☆', sky:0xffdfa6, fog:0xffebc4, g1:'#e8c174', g2:'#dbb160', jSky:0x221d4a, jFog:0x2b245c, jg1:'#362d6e', jg2:'#2a2258', boss:'거대 스피노사우루스', bSp:'trex', bCol:'#0096c7', bHp:540, fSp:'raptor', fCol:'#d62828', fHp:98 },
-  { id:'volcano', name:'불꽃 화산', stars:'★★★☆', sky:0x541b1e, fog:0x752624, g1:'#59342d', g2:'#452520', jSky:0x2a1438, jFog:0x3c1c52, jg1:'#3e2057', jg2:'#2f1645', boss:'거대 티라노사우루스', bSp:'trex', bCol:'#ff4d6d', bHp:760, fSp:'stegosaurus', fCol:'#ff9f1c', fHp:135 },
-  { id:'city', name:'도시 공원', stars:'★★★★', sky:0x8ed4ff, fog:0xc6e9ff, g1:'#70b86a', g2:'#5fa859', jSky:0x161436, jFog:0x211d4a, jg1:'#28245a', jg2:'#1e1b46', boss:'강철 대왕 전차', bSp:'stegosaurus', bCol:'#495057', bHp:1050, fSp:'triceratops', fCol:'#457b9d', fHp:175 }
+  { id:'meadow', name:'바람 초원', stars:'★☆☆☆ 난이도', desc:'꽃과 나무가 가득한 평화로운 들판. 토끼·병아리·호박밭이 있어요!', hdr:'#6ebe56', sky:0x8bd8ee, fog:0xbbeeff, g1:'#85d664', g2:'#75c854', jSky:0x1d1c44, jFog:0x29245c, jg1:'#383173', jg2:'#2c255e', boss:'거대 트리케라톱스', mlv:1, bSp:'triceratops', bCol:'#69a84f', bHp:340, fSp:'raptor', fCol:'#e05344', fHp:62 },
+  { id:'desert', name:'모래 사막', stars:'★★☆☆ 난이도', desc:'모래바람이 부는 뜨거운 땅. 시원한 오아시스에서 체력을 회복해요!', hdr:'#e4bd73', sky:0xffdfa6, fog:0xffedc9, g1:'#edd08c', g2:'#e0bf75', jSky:0x261f52, jFog:0x322869, jg1:'#453885', jg2:'#372c6e', boss:'거대 스피노사우루스', mlv:3, bSp:'spino', bCol:'#3b76b8', bHp:520, fSp:'carno', fCol:'#d63a3a', fHp:94 },
+  { id:'volcano', name:'불꽃 화산', stars:'★★★☆ 난이도', desc:'용암이 흐르는 위험한 곳. 하늘에서 떨어지는 불돌을 조심해요!', hdr:'#69362b', sky:0x662724, fog:0x85342c, g1:'#6b3e34', g2:'#542f28', jSky:0x301742, jFog:0x44215e, jg1:'#4a2666', jg2:'#391b52', boss:'거대 티라노사우루스', mlv:6, bSp:'trex', bCol:'#c6532c', bHp:740, fSp:'stegosaurus', fCol:'#f08c2e', fHp:132 },
+  { id:'city', name:'도시 공원', stars:'★★★★ 난이도', desc:'63빌딩과 자유의 여신상이 보이는 도시! 트램펄린, 달리는 자동차, 보급 상자가 있어요!', hdr:'#8fd2f4', sky:0x8fd6f7, fog:0xc9eeff, g1:'#82cf67', g2:'#72be58', jSky:0x1b1840, jFog:0x262157, jg1:'#322d6e', jg2:'#272359', boss:'강철 대왕 전차', mlv:7, bSp:'tank', bCol:'#45505c', bHp:980, fSp:'triceratops', fCol:'#4a7fa8', fHp:168 }
 ];
-
-const EVO_STAGES = [
-  { stage:1, minLv:1, name:'아기 공룡', scale:0.86, hpMul:1.0, atkMul:1.0, ultMul:1.0, desc:'귀여운 아기 헌터 공룡! 사냥으로 경험치를 모아 진화하세요.' },
-  { stage:2, minLv:3, name:'성장 공룡', scale:1.04, hpMul:1.2, atkMul:1.2, ultMul:1.12, desc:'몸집이 커지고 등에 날카로운 진화 가시가 돋아났어요! (HP·ATK +20%)' },
-  { stage:3, minLv:5, name:'성체 헌터', scale:1.2, hpMul:1.45, atkMul:1.45, ultMul:1.25, desc:'황금 어깨 갑주와 강철 꼬리 가시 획득! (HP·ATK +45%, 궁극기 범위 ↑)' },
-  { stage:4, minLv:7, name:'제왕 공룡', scale:1.36, hpMul:1.75, atkMul:1.75, ultMul:1.4, desc:'황금 제왕 왕관과 발밑 빛의 오라 각성! (HP·ATK +75%, 궁극기 강화)' },
-  { stage:5, minLv:10, name:'전설 고대룡', scale:1.54, hpMul:2.2, atkMul:2.1, ultMul:1.6, desc:'황금 날개 볏과 3개의 수호 수정 위성이 회전하는 최종 전설 진화!' }
-];
-function getEvoStage(lv) { let r = EVO_STAGES[0]; for (const e of EVO_STAGES) if (lv >= e.minLv) r = e; return r; }
-function expNeed(lv) { return 70 + (lv - 1) * 45; }
 
 let SAVE = { theme:'original', lv:1, exp:0, meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, h0:true, a0:true } };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 if (typeof SAVE.exp !== 'number') SAVE.exp = 0;
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
-function dinoSVG(sp, col) {
-  const belly = '#fff3d6';
-  let body = '';
-  if (sp === 'trex') {
-    body = `<path d="M12 42 Q22 36 28 32 Q32 22 44 18 L60 15 Q68 15 68 23 Q68 28 58 29 L52 29 Q54 36 48 42 L51 54 L44 54 L42 44 L34 44 L33 54 L26 54 L27 42 Q18 45 8 44 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><path d="M35 30 Q43 32 45 41 L32 41 Z" fill="${belly}" opacity=".85"/><circle cx="57" cy="20" r="2.6" fill="#fff"/><circle cx="58" cy="20" r="1.4" fill="#111"/><path d="M56 26 L58 29 L60 26 L62 29" stroke="#fff" stroke-width="1.4" fill="none"/>`;
-  } else if (sp === 'raptor') {
-    body = `<path d="M6 34 Q18 32 28 34 Q36 24 48 20 L65 18 Q71 19 69 25 L56 27 Q54 35 46 39 L49 54 L43 54 L41 42 L34 42 L31 54 L25 54 L28 40 Q16 40 6 34 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 18 L39 10 L47 16 L44 9 L51 17" fill="#ffd166" stroke="#122" stroke-width="1.3"/><circle cx="58" cy="21" r="2.4" fill="#fff"/><circle cx="59" cy="21" r="1.3" fill="#111"/>`;
-  } else if (sp === 'triceratops') {
-    body = `<path d="M10 42 Q20 38 25 32 Q32 24 44 26 L50 18 Q58 17 59 26 L67 30 Q68 37 60 39 L53 40 L54 53 L47 53 L46 43 L34 43 L33 53 L26 53 L26 42 Q16 45 10 42 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><path d="M56 24 L68 17 L61 28 M62 29 L71 26 L64 33" fill="#fff8e6" stroke="#122" stroke-width="1.4"/><circle cx="56" cy="29" r="2.3" fill="#fff"/><circle cx="57" cy="29" r="1.2" fill="#111"/>`;
-  } else if (sp === 'stegosaurus') {
-    body = `<path d="M24 27 L29 17 L34 25 L40 14 L46 24 L52 17 L55 27" fill="#ffd166" stroke="#122" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 38 Q18 35 24 30 Q36 22 50 28 L64 33 Q68 36 64 40 L55 41 L54 53 L47 53 L46 43 L34 43 L33 53 L26 53 L26 41 Q15 43 8 38 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 36 L6 30 M15 35 L11 29" stroke="#fff8e6" stroke-width="2.2" stroke-linecap="round"/><circle cx="60" cy="35" r="2.1" fill="#fff"/><circle cx="61" cy="35" r="1.1" fill="#111"/>`;
-  } else if (sp === 'brachiosaurus') {
-    body = `<path d="M8 45 Q18 42 25 36 Q33 29 44 31 L52 11 Q56 7 63 11 Q66 15 60 18 L55 18 L51 37 L52 54 L45 54 L44 43 L34 43 L33 54 L26 54 L26 42 Q16 47 8 45 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><circle cx="59" cy="12.5" r="2.1" fill="#fff"/><circle cx="60" cy="12.5" r="1.1" fill="#111"/>`;
-  } else {
-    body = `<path d="M8 22 Q24 14 38 28 Q52 14 68 22 Q56 32 42 35 L46 43 L38 38 L30 43 L34 35 Q20 32 8 22 Z" fill="${col}" stroke="#122" stroke-width="2.2" stroke-linejoin="round"/><path d="M35 28 L42 15 L45 28 L56 32 L42 33 Z" fill="#ffd166" stroke="#122" stroke-width="1.4"/><circle cx="43" cy="27" r="2" fill="#111"/>`;
-  }
-  return `<svg class="svg-ico" viewBox="0 0 76 58" aria-hidden="true">${body}</svg>`;
-}
-
-function gearSVG(tab, it) {
-  const c = '#' + it.col.toString(16).padStart(6, '0');
-  const t = it.tip ? '#' + it.tip.toString(16).padStart(6, '0') : '#ffd166';
-  if (tab === 'wep') {
-    return `<svg class="svg-ico" viewBox="0 0 76 58"><rect x="14" y="38" width="26" height="7" rx="3" transform="rotate(-35 14 38)" fill="#8d5b34" stroke="#111" stroke-width="2"/><ellipse cx="48" cy="22" rx="16" ry="12" transform="rotate(-35 48 22)" fill="${c}" stroke="#111" stroke-width="2.2"/><circle cx="57" cy="15" r="5" fill="${t}" stroke="#111" stroke-width="1.6"/></svg>`;
-  } else if (tab === 'helm') {
-    return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M18 42 Q18 16 38 14 Q58 16 58 42 L50 45 L46 34 L30 34 L26 45 Z" fill="${c}" stroke="#111" stroke-width="2.2"/><path d="M28 16 L38 6 L48 16" fill="#ffd166" stroke="#111" stroke-width="1.8"/></svg>`;
-  }
-  return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M22 14 L32 18 L44 18 L54 14 L60 26 L53 32 L51 48 L25 48 L23 32 L16 26 Z" fill="${c}" stroke="#111" stroke-width="2.2"/><path d="M32 24 L38 30 L44 24 M30 37 L46 37" stroke="#ffd166" stroke-width="2.2" fill="none"/></svg>`;
-}
-
-/* ==================== 2. Web Audio 타격음 & SFX ==================== */
+/* ==================== 2. Web Audio 사운드 ==================== */
 const SFX = (() => {
   let ac = null;
   function play(f1, f2, dur, type = 'triangle', vol = 0.14) {
@@ -267,281 +450,221 @@ const SFX = (() => {
     } catch (e) {}
   }
   return {
-    swing: () => play(260, 110, 0.11, 'sine', 0.1),
-    hit: heavy => play(heavy ? 180 : 280, 55, heavy ? 0.18 : 0.1, 'sawtooth', heavy ? 0.18 : 0.12),
-    loot: () => play(580, 1080, 0.12, 'triangle', 0.13),
+    click: () => play(520, 740, 0.06, 'sine', 0.09),
+    swing: () => play(280, 120, 0.11, 'sine', 0.1),
+    hit: heavy => play(heavy ? 185 : 290, 58, heavy ? 0.17 : 0.1, 'sawtooth', heavy ? 0.17 : 0.12),
+    loot: () => play(580, 1120, 0.12, 'triangle', 0.13),
     ult: () => [220, 330, 440, 660].forEach((f, i) => setTimeout(() => play(f, f * 1.4, 0.2, 'sawtooth', 0.13), i * 55)),
-    jump: () => play(240, 620, 0.16, 'sine', 0.12),
-    boss: () => play(120, 48, 0.45, 'sawtooth', 0.2),
+    jump: () => play(250, 660, 0.16, 'sine', 0.12),
+    boss: () => play(125, 48, 0.45, 'sawtooth', 0.2),
     evo: () => [330, 440, 554, 659, 880].forEach((f, i) => setTimeout(() => play(f, f * 1.12, 0.24, 'triangle', 0.16), i * 80))
   };
 })();
 
-/* ==================== 3. 고퀄리티 Three.js 3D 렌더러 (소프트 섀도우 + ACES 톤매핑) ==================== */
-const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.2, 240);
-
-const hemi = new THREE.HemisphereLight(0xfffef5, 0x3b593f, 0.95);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff4cc, 1.35);
-sun.position.set(28, 48, 22);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 5; sun.shadow.camera.far = 140;
-const sd = 48; sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd; sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
-sun.shadow.bias = -0.0005;
-scene.add(sun);
-scene.add(sun.target);
-
-function makeRichGroundTex(c1, c2, mode) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const cx = c.getContext('2d');
-  cx.fillStyle = c1; cx.fillRect(0, 0, 512, 512);
-  // 부드러운 자연 패치
-  for (let i = 0; i < 45; i++) {
-    cx.fillStyle = c2; cx.globalAlpha = 0.35;
-    cx.beginPath(); cx.ellipse(Math.random()*512, Math.random()*512, 22+Math.random()*54, 14+Math.random()*36, Math.random()*3, 0, 6.28); cx.fill();
-  }
-  cx.globalAlpha = 1;
-  // 잔디 결 / 모래 물결 / 화산 균열
-  for (let i = 0; i < 180; i++) {
-    const x = Math.random()*512, y = Math.random()*512;
-    cx.fillStyle = mode === 'volcano' ? 'rgba(255,95,45,0.22)' : 'rgba(255,255,255,0.14)';
-    cx.fillRect(x, y, mode === 'desert' ? 14 : 3, mode === 'desert' ? 2 : 7);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16);
-  return t;
+/* ==================== 3. 초귀여운 장난감풍 3D 공룡 & 강철 탱크 빌더 ==================== */
+function makeMat(hex, jelly, shine = 25) {
+  const c = new THREE.Color(hex);
+  if (jelly) c.lerp(new THREE.Color(0xffd6ec), 0.3);
+  return new THREE.MeshLambertMaterial({ color: c });
 }
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-/* ==================== 4. 풍성한 3D 자연 환경 빌더 (나무·숲·풀·꽃·바위·오아시스·도시·화산) ==================== */
-let envGroup = new THREE.Group(); scene.add(envGroup);
-let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [];
-
-function makeTree(x, z, jelly, palm) {
-  const g = new THREE.Group();
-  const trunkMat = new THREE.MeshLambertMaterial({ color: palm ? 0x9c6644 : 0x7f4f24 });
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(palm ? 0.24 : 0.32, palm ? 0.42 : 0.52, palm ? 5.6 : 3.4, 8), trunkMat);
-  tr.position.y = palm ? 2.8 : 1.7; if (palm) tr.rotation.z = 0.14; tr.castShadow = true; tr.receiveShadow = true; g.add(tr);
-
-  if (palm) {
-    const leafMat = new THREE.MeshLambertMaterial({ color: jelly ? 0x8df0d4 : 0x38b000 });
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 6.28;
-      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.65, 3.2, 5), leafMat);
-      lf.position.set(0.4 + Math.cos(a) * 1.4, 5.5, Math.sin(a) * 1.4);
-      lf.rotation.z = Math.cos(a) * 1.2; lf.rotation.x = Math.sin(a) * 1.2; lf.castShadow = true; g.add(lf);
+function addCuteFace(parent, y, z, sep, jelly) {
+  [-1, 1].forEach(s => {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.18), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    w.position.set(s * sep, y, z);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.08), new THREE.MeshBasicMaterial({ color: 0x1a1310 }));
+    p.position.set(s * (sep + 0.02), y - 0.02, z + 0.08);
+    const hi = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    hi.position.set(s * (sep - 0.02), y + 0.04, z + 0.11);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.22), new THREE.MeshLambertMaterial({ color: jelly ? 0x9b5de5 : 0x6b2f18 }));
+    brow.position.set(s * sep, y + 0.18, z - 0.02);
+    parent.add(w, p, hi, brow);
+    if (jelly) {
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8fab }));
+      bl.scale.set(1.2, 0.6, 0.4); bl.position.set(s * (sep + 0.08), y - 0.16, z + 0.05); parent.add(bl);
     }
-    // 코코넛
-    for (let k = 0; k < 3; k++) {
-      const co = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshLambertMaterial({ color: 0x5c3a21 }));
-      co.position.set(0.35 + Math.cos(k * 2.1) * 0.35, 5.15, Math.sin(k * 2.1) * 0.35); g.add(co);
-    }
-  } else {
-    const cols = jelly ? [0xffb3d1, 0xffd6ec, 0x8df0d4] : [0x2d936c, 0x40916c, 0x52b788, 0x74c69d];
-    const baseC = cols[Math.floor(Math.random() * cols.length)];
-    const lm = new THREE.MeshLambertMaterial({ color: baseC });
-    // 다층 풍성한 나무 수관 (구 4개 조합)
-    [[0, 4.1, 0, 1.85], [-1.05, 3.45, 0.5, 1.25], [1.05, 3.5, -0.4, 1.2], [0.2, 5.15, 0.1, 1.1]].forEach(([ox, oy, oz, r]) => {
-      const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lm);
-      lf.position.set(ox, oy, oz); lf.castShadow = true; lf.receiveShadow = true; g.add(lf);
+  });
+}
+
+function addCuteLeg(parent, mat, x, y, z, h, w) {
+  const piv = new THREE.Group(); piv.position.set(x, y, z);
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 1.05), mat); leg.position.y = -h * 0.45; leg.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(w * 1.12, w * 0.55, w * 1.38), mat); foot.position.set(0, -h * 0.88, w * 0.2); foot.castShadow = true;
+  const toeMat = new THREE.MeshLambertMaterial({ color: 0xfff8e6 });
+  for (let t = -1; t <= 1; t++) {
+    const toe = new THREE.Mesh(new THREE.BoxGeometry(w * 0.26, w * 0.26, w * 0.26), toeMat);
+    toe.position.set(t * w * 0.34, -h * 0.94, w * 0.9); piv.add(toe);
+  }
+  piv.add(leg, foot); parent.add(piv); return piv;
+}
+
+function makeCuteDino(species, hex, jelly) {
+  const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
+  const mMain = makeMat(hex, jelly);
+  const mBelly = makeMat('#f8e4bc', jelly);
+  const darkCol = new THREE.Color(hex).multiplyScalar(0.62);
+  const mDark = new THREE.MeshLambertMaterial({ color: darkCol });
+  const mAcc = makeMat(jelly ? '#ffd6ec' : '#ff9f43', jelly);
+  const mIvory = new THREE.MeshLambertMaterial({ color: 0xfff8e6 });
+  const anim = { rig, legs: [], arms: [], tail: null, head: null };
+
+  if (species === 'tank') {
+    // 원작 도시 공원 보스: 눈 달린 귀여운 강철 대왕 전차!
+    const treadMat = new THREE.MeshLambertMaterial({ color: 0x2d3436 });
+    [-0.95, 0.95].forEach(tx => {
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 2.3), treadMat); tr.position.set(tx, 0.35, 0); tr.castShadow = true; rig.add(tr);
     });
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 2.05), new THREE.MeshLambertMaterial({ color: 0x3b444f })); hull.position.set(0, 0.62, 0); hull.castShadow = true; rig.add(hull);
+    const topDeck = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 1.85), new THREE.MeshLambertMaterial({ color: 0xe63946 })); topDeck.position.set(0, 0.98, 0); rig.add(topDeck);
+    const turret = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 1.15), new THREE.MeshLambertMaterial({ color: 0x4f5b66 })); turret.position.set(0, 1.38, -0.05); turret.castShadow = true; rig.add(turret);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.55, 10), new THREE.MeshLambertMaterial({ color: 0xffd166 }));
+    barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.4, 1.15); rig.add(barrel);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), treadMat); pole.position.set(-0.45, 2.0, -0.4); rig.add(pole);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), new THREE.MeshBasicMaterial({ color: 0xe63946 })); flag.position.set(-0.3, 2.35, -0.4); rig.add(flag);
+    addCuteFace(rig, 0.68, 1.02, 0.42, jelly);
+    root.userData.anim = anim; return root;
   }
-  g.position.set(x, 0, z);
-  return g;
-}
 
-function makeGrassTuft(x, z, jelly) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshLambertMaterial({ color: jelly ? 0x8df0d4 : 0x40916c, side: THREE.DoubleSide });
-  for (let i = 0; i < 3; i++) {
-    const bl = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.75 + Math.random() * 0.4, 4), mat);
-    bl.position.set((Math.random() - 0.5) * 0.35, 0.38, (Math.random() - 0.5) * 0.35);
-    bl.rotation.set((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4);
-    g.add(bl);
+  const isQuad = species === 'triceratops' || species === 'stegosaurus' || species === 'ankylo' || species === 'brachiosaurus';
+  const body = new THREE.Mesh(new THREE.BoxGeometry(isQuad ? 1.24 : 1.16, isQuad ? 0.92 : 0.98, isQuad ? 1.65 : 1.38), mMain);
+  body.position.set(0, isQuad ? 0.98 : 1.12, 0); body.castShadow = true; rig.add(body);
+  const belly = new THREE.Mesh(new THREE.BoxGeometry(isQuad ? 1.02 : 0.96, 0.36, isQuad ? 1.3 : 1.05), mBelly);
+  belly.position.set(0, isQuad ? 0.64 : 0.82, 0.16); rig.add(belly);
+  // 귀여운 등 줄무늬 3개
+  for (let s = 0; s < 3; s++) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.1, 0.16), mDark);
+    st.position.set(0, (isQuad ? 1.44 : 1.62), 0.35 - s * 0.34); rig.add(st);
   }
-  g.position.set(x, 0, z); return g;
-}
 
-function makeFlowerPatch(x, z, jelly) {
-  const g = new THREE.Group();
-  const cols = jelly ? [0xffb3d1, 0x8cd3ff, 0xffe47a, 0xffffff] : [0xff595e, 0xffca3a, 0xff8fa3, 0xffffff, 0x9b5de5];
-  const stemMat = new THREE.MeshLambertMaterial({ color: 0x38b000 });
-  const centerMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
-  for (let f = 0; f < 3; f++) {
-    const fx = (Math.random() - 0.5) * 1.1, fz = (Math.random() - 0.5) * 1.1;
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.45, 5), stemMat); st.position.set(fx, 0.22, fz); g.add(st);
-    const petMat = new THREE.MeshLambertMaterial({ color: cols[Math.floor(Math.random() * cols.length)] });
+  // 꼬리
+  const tailPiv = new THREE.Group(); tailPiv.position.set(0, isQuad ? 0.95 : 1.05, isQuad ? -0.82 : -0.68); rig.add(tailPiv);
+  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.72), mMain); t1.position.z = -0.34; t1.castShadow = true;
+  const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.85, 6), mMain); t2.rotation.x = -Math.PI / 2; t2.position.z = -1.02;
+  tailPiv.add(t1, t2); anim.tail = tailPiv;
+  if (species === 'ankylo') {
+    const club = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), mIvory); club.position.z = -1.38; tailPiv.add(club);
+  } else if (species === 'stegosaurus') {
+    [-0.2, 0.2].forEach(sx => { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45, 5), mIvory); sp.rotation.z = sx * -2.8; sp.position.set(sx, 0.18, -1.05); tailPiv.add(sp); });
+  }
+
+  // 머리 그룹
+  const headG = new THREE.Group();
+  headG.position.set(0, species === 'brachiosaurus' ? 2.65 : (isQuad ? 1.32 : 1.98), species === 'brachiosaurus' ? 0.95 : (isQuad ? 0.96 : 0.62));
+  rig.add(headG); anim.head = headG;
+
+  if (species === 'brachiosaurus') {
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.65, 0.48), mMain); neck.rotation.x = 0.2; neck.position.set(0, 1.95, 0.78); neck.castShadow = true; rig.add(neck);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.54, 0.88), mMain); hd.castShadow = true; headG.add(hd);
+    addCuteFace(headG, 0.12, 0.36, 0.28, jelly);
+  } else {
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.76, 1.15), mMain); hd.castShadow = true; headG.add(hd);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 1.02), mBelly); jaw.position.set(0, -0.34, 0.08); headG.add(jaw);
+    // 콧구멍 2개 + 귀여운 송곳니
+    [-0.18, 0.18].forEach(nx => {
+      const nos = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), new THREE.MeshBasicMaterial({ color: 0x2a180d }));
+      nos.position.set(nx, 0.08, 0.58); headG.add(nos);
+    });
+    if (!isQuad) {
+      [-0.32, 0.32].forEach(tx => {
+        const th = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 4), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.22, 0.42); headG.add(th);
+      });
+    }
+    addCuteFace(headG, 0.24, 0.32, 0.36, jelly);
+  }
+
+  // 종별 특징 파츠
+  if (species === 'spino') {
+    for (let i = 0; i < 5; i++) {
+      const sail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55 + Math.sin(i * 0.8) * 0.45, 0.24), mAcc);
+      sail.position.set(0, 1.72 + Math.sin(i * 0.8) * 0.18, 0.45 - i * 0.26); rig.add(sail);
+    }
+  } else if (species === 'carno') {
+    [-0.34, 0.34].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.44, 6), mIvory); h.position.set(hx, 0.54, 0.08); headG.add(h); });
+  } else if (species === 'raptor') {
+    for (let f = 0; f < 3; f++) { const fe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.14), mAcc); fe.position.set(0, 0.48 - f * 0.06, -0.35 - f * 0.14); fe.rotation.x = -0.5; headG.add(fe); }
+  } else if (species === 'triceratops') {
+    const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.16, 12), mAcc); fr.rotation.x = Math.PI / 2 - 0.25; fr.position.set(0, 0.24, -0.34); headG.add(fr);
+    [-0.3, 0.3].forEach(hx => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.7, 6), mIvory); h.rotation.x = 1.25; h.position.set(hx, 0.32, 0.58); headG.add(h); });
+    const nh = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.38, 6), mIvory); nh.rotation.x = 0.7; nh.position.set(0, 0.14, 0.74); headG.add(nh);
+  } else if (species === 'stegosaurus') {
     for (let p = 0; p < 5; p++) {
-      const a = (p / 5) * 6.28;
-      const pet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 6), petMat);
-      pet.scale.set(1, 0.4, 1); pet.position.set(fx + Math.cos(a) * 0.16, 0.46, fz + Math.sin(a) * 0.16); g.add(pet);
+      [-0.24, 0.24].forEach(px => {
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.44 + (p === 2 ? 0.16 : 0), 0.28), mAcc);
+        pl.position.set(px, 1.62 - Math.abs(p - 2) * 0.08, 0.52 - p * 0.32); rig.add(pl);
+      });
     }
-    const cen = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), centerMat); cen.position.set(fx, 0.48, fz); g.add(cen);
-  }
-  g.position.set(x, 0, z); return g;
-}
-
-function makeRock(x, z, col, s = 1) {
-  const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 * s, 0), new THREE.MeshLambertMaterial({ color: col }));
-  m.scale.set(1.25, 0.72, 1.05); m.position.set(x, 0.5 * s, z); m.rotation.y = Math.random() * 6;
-  m.castShadow = true; m.receiveShadow = true; return m;
-}
-
-function buildBiome(z, jelly) {
-  scene.remove(envGroup); envGroup = new THREE.Group(); scene.add(envGroup);
-  oasisPos = null; trampolines = []; cars = []; fireballs = []; supplies = [];
-
-  scene.background = new THREE.Color(jelly ? z.jSky : z.sky);
-  scene.fog = new THREE.Fog(jelly ? z.jFog : z.fog, 36, 128);
-  ground.material.map = makeRichGroundTex(jelly ? z.jg1 : z.g1, jelly ? z.jg2 : z.g2, z.id);
-  ground.material.needsUpdate = true;
-
-  // 먼 산맥 / 언덕 지평선
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * 6.28, dist = 88 + (i % 3) * 10, h = 14 + (i % 4) * 5;
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(16 + (i % 3) * 4, h, 7), new THREE.MeshLambertMaterial({ color: jelly ? 0x2d245e : (z.id === 'desert' ? 0xd9ae68 : z.id === 'volcano' ? 0x3b2020 : 0x56a360) }));
-    hill.position.set(Math.cos(a) * dist, h * 0.45, Math.sin(a) * dist); envGroup.add(hill);
-  }
-  // 하늘 뭉게구름
-  for (let i = 0; i < 16; i++) {
-    const cg = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: jelly ? 0xffd6ec : 0xffffff, transparent: true, opacity: 0.78 });
-    for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(2.4 + (k === 1 ? 0.9 : 0), 10, 8), cm); s.position.set((k - 1) * 2.2, k === 1 ? 0.5 : 0, 0); cg.add(s); }
-    cg.position.set((Math.random() - 0.5) * 150, 22 + Math.random() * 8, (Math.random() - 0.5) * 150);
-    envGroup.add(cg);
+  } else if (species === 'para') {
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.78), mAcc); cr.rotation.x = 0.55; cr.position.set(0, 0.48, -0.36); headG.add(cr);
   }
 
-  if (z.id === 'meadow') {
-    // 시냇물 + 징검다리
-    const stream = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 160), new THREE.MeshPhongMaterial({ color: 0x4cc9f0, shininess: 100, transparent: true, opacity: 0.85 }));
-    stream.rotation.x = -Math.PI / 2; stream.position.set(18, 0.08, 0); envGroup.add(stream);
-    for (let sz = -20; sz <= 20; sz += 8) envGroup.add(makeRock(18 + Math.sin(sz) * 1.2, sz, 0xd8d2c5, 0.85));
-    // 숲 나무 48그루 + 풀숲 90개 + 꽃밭 55개 + 바위 18개
-    for (let i = 0; i < 48; i++) { const x = (Math.random()-0.5)*135, zz = (Math.random()-0.5)*135; if (Math.hypot(x,zz)<10 || Math.abs(x-18)<6) continue; envGroup.add(makeTree(x, zz, jelly, false)); }
-    for (let i = 0; i < 90; i++) { const x = (Math.random()-0.5)*125, zz = (Math.random()-0.5)*125; if (Math.abs(x-18)<5) continue; envGroup.add(makeGrassTuft(x, zz, jelly)); }
-    for (let i = 0; i < 55; i++) { const x = (Math.random()-0.5)*120, zz = (Math.random()-0.5)*120; if (Math.abs(x-18)<5) continue; envGroup.add(makeFlowerPatch(x, zz, jelly)); }
-    for (let i = 0; i < 18; i++) { const x = (Math.random()-0.5)*120, zz = (Math.random()-0.5)*120; if (Math.hypot(x,zz)<9) continue; envGroup.add(makeRock(x, zz, 0x8d99ae, 0.9 + Math.random()*0.7)); }
-  } else if (z.id === 'desert') {
-    oasisPos = { x: 12, z: -12 };
-    // 오아시스 연못 + 주변 초록 풀밭 + 야자수 5그루 + 꽃
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.8, 0.14, 28), new THREE.MeshLambertMaterial({ color: 0x52b788 }));
-    ring.position.set(12, 0.07, -12); ring.receiveShadow = true; envGroup.add(ring);
-    const pond = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 0.22, 28), new THREE.MeshPhongMaterial({ color: 0x38c9f0, shininess: 110 }));
-    pond.position.set(12, 0.12, -12); envGroup.add(pond);
-    for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.28; envGroup.add(makeTree(12 + Math.cos(a)*8.2, -12 + Math.sin(a)*8.2, jelly, true)); envGroup.add(makeFlowerPatch(12 + Math.cos(a+0.4)*7.8, -12 + Math.sin(a+0.4)*7.8, jelly)); }
-    // 대피라미드 2개
-    [[-30,-36,12,13],[-14,-44,8,9]].forEach(([px,pz,r,h]) => { const p = new THREE.Mesh(new THREE.ConeGeometry(r,h,4), new THREE.MeshLambertMaterial({color:0xd4a373})); p.position.set(px,h/2,pz); p.rotation.y=Math.PI/4; p.castShadow=true; envGroup.add(p); });
-    // 선인장 42개 + 사막 풀/바위
-    for (let i = 0; i < 42; i++) {
-      const x = (Math.random()-0.5)*130, zz = (Math.random()-0.5)*130; if (Math.hypot(x,zz)<8 || Math.hypot(x-12,zz+12)<11) continue;
-      const cac = new THREE.Group(), cm = new THREE.MeshLambertMaterial({ color: 0x2d936c });
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 3.4, 8), cm); st.position.y = 1.7; st.castShadow = true;
-      const a1 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.3, 6), cm); a1.rotation.z = Math.PI / 2; a1.position.set(0.55, 2.0, 0);
-      const a2 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.2, 6), cm); a2.position.set(1.1, 2.5, 0);
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff8fa3 })); fl.position.set(0, 3.5, 0);
-      cac.add(st, a1, a2, fl); cac.position.set(x, 0, zz); envGroup.add(cac);
-    }
-    for (let i = 0; i < 30; i++) { const x = (Math.random()-0.5)*125, zz = (Math.random()-0.5)*125; if (Math.hypot(x,zz)<8) continue; envGroup.add(makeRock(x, zz, 0xb08968, 0.9+Math.random()*0.9)); }
-  } else if (z.id === 'volcano') {
-    // 거대 화산 2봉우리 + 빛나는 용암 웅덩이 + 현무암 기둥
-    [[-28,-35,15,18],[32,-38,11,13]].forEach(([vx,vz,r,h]) => {
-      const v = new THREE.Mesh(new THREE.ConeGeometry(r,h,9), new THREE.MeshLambertMaterial({color:0x382020})); v.position.set(vx,h/2,vz); v.castShadow=true; envGroup.add(v);
-      const cr = new THREE.Mesh(new THREE.CylinderGeometry(r*0.25,r*0.3,0.4,10), new THREE.MeshBasicMaterial({color:0xff595e})); cr.position.set(vx,h-0.2,vz); envGroup.add(cr);
-    });
-    for (let i = 0; i < 24; i++) { const x = (Math.random()-0.5)*120, zz = (Math.random()-0.5)*120; if (Math.hypot(x,zz)<10) continue; const lv = new THREE.Mesh(new THREE.CylinderGeometry(2.2+Math.random()*2, 2.6+Math.random()*2, 0.16, 14), new THREE.MeshBasicMaterial({color:0xff595e})); lv.position.set(x,0.08,zz); envGroup.add(lv); }
-    for (let i = 0; i < 36; i++) { const x = (Math.random()-0.5)*125, zz = (Math.random()-0.5)*125; if (Math.hypot(x,zz)<9) continue; envGroup.add(makeRock(x, zz, 0x2b1d1d, 1.1+Math.random()*0.8)); }
+  // 다리
+  if (isQuad) {
+    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, 0.54, 0.62, 0.32));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, 0.54, 0.62, 0.32));
+    anim.legs.push(addCuteLeg(rig, mMain, -0.46, 0.62, -0.54, 0.62, 0.32));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.46, 0.62, -0.54, 0.62, 0.32));
   } else {
-    // 도시 공원: 도로 + 63빌딩 + 자유의 여신상 + 빌딩 숲 + 공원 나무/꽃 + 트램펄린 + 달리는 자동차!
-    const roadX = new THREE.Mesh(new THREE.PlaneGeometry(160, 10), new THREE.MeshLambertMaterial({ color: 0x3b424c })); roadX.rotation.x = -Math.PI/2; roadX.position.set(0, 0.06, -20); envGroup.add(roadX);
-    const b63 = new THREE.Mesh(new THREE.BoxGeometry(8, 32, 6), new THREE.MeshPhongMaterial({ color: 0xf4c430, shininess: 100 })); b63.position.set(-22, 16, -34); b63.castShadow = true; envGroup.add(b63);
-    const liberty = new THREE.Group();
-    const ped = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 5), new THREE.MeshLambertMaterial({ color: 0xd8d2c5 })); ped.position.y = 2.5;
-    const stat = new THREE.Mesh(new THREE.ConeGeometry(2.2, 11, 8), new THREE.MeshPhongMaterial({ color: 0x64dfdf })); stat.position.y = 10.5;
-    liberty.add(ped, stat); liberty.position.set(26, 0, -34); envGroup.add(liberty);
-    for (let i = 0; i < 24; i++) { const a = (i/24)*6.28, d = 38+(i%3)*10, h = 10+(i%5)*5; const b = new THREE.Mesh(new THREE.BoxGeometry(6,h,6), new THREE.MeshLambertMaterial({color:i%2?0x5c6bc0:0x78909c})); b.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d); b.castShadow=true; envGroup.add(b); }
-    for (let i = 0; i < 32; i++) { const x = (Math.random()-0.5)*70, zz = -10 + Math.random()*55; if (Math.hypot(x,zz)<8) continue; envGroup.add(makeTree(x, zz, jelly, false)); }
-    for (let i = 0; i < 45; i++) { const x = (Math.random()-0.5)*70, zz = -10 + Math.random()*55; envGroup.add(makeFlowerPatch(x, zz, jelly)); envGroup.add(makeGrassTuft(x+1.5, zz-1, jelly)); }
-    // 점프 트램펄린 2개
-    [[-10, 8], [12, 10]].forEach(([tx, tz]) => {
-      const tm = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.45, 18), new THREE.MeshPhongMaterial({ color: 0xff595e }));
-      tm.position.set(tx, 0.22, tz); envGroup.add(tm); trampolines.push({ x: tx, z: tz });
+    anim.legs.push(addCuteLeg(rig, mMain, -0.42, 0.78, -0.04, 0.78, 0.38));
+    anim.legs.push(addCuteLeg(rig, mMain, 0.42, 0.78, -0.04, 0.78, 0.38));
+    [-0.58, 0.58].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.24), mMain); arm.position.set(ax, 1.15, 0.52); arm.rotation.x = -0.5; rig.add(arm); anim.arms.push(arm);
     });
-    // 달리는 자동차 3대
-    for (let i = 0; i < 3; i++) {
-      const cm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 1.8), new THREE.MeshPhongMaterial({ color: [0xe63946, 0xffd166, 0x4cc9f0][i] }));
-      cm.position.set(-40 + i * 35, 0.8, -20 + (i % 2 ? 2.2 : -2.2)); cm.castShadow = true; envGroup.add(cm);
-      cars.push({ mesh: cm, dir: i % 2 ? 1 : -1 });
-    }
   }
+  root.userData.anim = anim;
+  return root;
 }
 
-/* ==================== 5. 헌터 공룡 (5단계 진화 외형 + 무기·투구·갑옷 3D 장착) ==================== */
-function buildHunter(forceStage) {
-  const d = DINOS[SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], a = ARMORS[SAVE.armor];
+function animateCuteDino(root, t, moving) {
+  const a = root.userData.anim; if (!a) return;
+  const spd = moving ? 10 : 2.6, amp = moving ? 0.52 : 0.04;
+  a.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * spd + (i % 2 ? Math.PI : 0)) * amp; });
+  a.rig.position.y = moving ? Math.abs(Math.sin(t * spd)) * 0.14 : Math.sin(t * 2.6) * 0.04;
+  if (a.tail) a.tail.rotation.y = Math.sin(t * (moving ? 7 : 3)) * 0.26;
+  if (a.head) a.head.rotation.x = Math.sin(t * 2.5) * 0.06;
+}
+
+function buildHunter(dinoIdx, forceStage) {
+  const d = DINOS[dinoIdx ?? SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor];
   const evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
   const jelly = SAVE.theme === 'jelly';
-  const g = window.Dino3D.create({ species: d[1], color: d[2], jelly });
-  const rig = g.userData.dinoAnim.rig;
+  const g = makeCuteDino(d[1], d[3], jelly);
+  const rig = g.userData.anim.rig;
   rig.scale.setScalar(evo.scale);
 
-  // 3D 투구
-  if (SAVE.helm > 0) {
-    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), new THREE.MeshPhongMaterial({ color: h.col, shininess: 95 }));
-    hm.scale.set(1.05, 0.62, 1.15); hm.position.set(0, 2.38, 0.72); hm.castShadow = true; rig.add(hm);
+  // 투구 & 갑옷
+  if (SAVE.helm > 0 && g.userData.anim.head) {
+    const hm = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.38, 1.18), new THREE.MeshPhongMaterial({ color: h.col, shininess: 90 }));
+    hm.position.set(0, 0.42, 0); g.userData.anim.head.add(hm);
   }
-  // 3D 갑옷
   if (SAVE.armor > 0) {
-    const am = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.85, 12), new THREE.MeshPhongMaterial({ color: a.col, shininess: 90 }));
-    am.position.set(0, 1.15, 0); am.castShadow = true; rig.add(am);
+    const am = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.65, 1.05), new THREE.MeshPhongMaterial({ color: ar.col, shininess: 90 }));
+    am.position.set(0, 1.12, 0.05); rig.add(am);
   }
-  // 진화 2단계+: 등 진화 가시
+  // 5단계 진화 외형
   if (evo.stage >= 2) {
-    const spMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, emissive: jelly ? 0x661144 : 0x553300, shininess: 100 });
+    const spMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, emissive: 0x553300, shininess: 100 });
     for (let s = 0; s < 4; s++) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 5), spMat);
-      sp.position.set(0, 1.78 - s * 0.14, 0.35 - s * 0.38); sp.rotation.x = -0.35; rig.add(sp);
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.44, 5), spMat);
+      sp.position.set(0, 1.72 - s * 0.1, 0.38 - s * 0.36); sp.rotation.x = -0.3; rig.add(sp);
     }
   }
-  // 진화 3단계+: 황금 어깨 갑주
   if (evo.stage >= 3) {
     const paMat = new THREE.MeshPhongMaterial({ color: jelly ? 0x8df0d4 : 0xffca3a, shininess: 120 });
-    [-0.78, 0.78].forEach(sx => {
-      const pa = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), paMat);
-      pa.scale.set(1.1, 0.65, 1.25); pa.position.set(sx, 1.5, 0.2); rig.add(pa);
-    });
+    [-0.78, 0.78].forEach(sx => { const pa = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), paMat); pa.position.set(sx, 1.48, 0.2); rig.add(pa); });
   }
-  // 진화 4단계+: 제왕의 왕관 + 발밑 빛의 오라 링
   let aura = null, orbs = null;
-  if (evo.stage >= 4) {
-    const crown = new THREE.Group(); crown.position.set(0, 2.52, 0.78);
+  if (evo.stage >= 4 && g.userData.anim.head) {
+    const crown = new THREE.Group(); crown.position.set(0, 0.56, 0.05);
     const crMat = new THREE.MeshPhongMaterial({ color: 0xffd166, emissive: 0x664400, shininess: 140 });
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), crMat); band.rotation.x = Math.PI / 2; crown.add(band);
-    for (let c = 0; c < 5; c++) {
-      const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), crMat);
-      pt.position.set(Math.cos(ca) * 0.32, 0.16, Math.sin(ca) * 0.32); crown.add(pt);
-    }
-    rig.add(crown);
-    aura = new THREE.Mesh(new THREE.RingGeometry(1.15 * evo.scale, 1.48 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, side: THREE.DoubleSide, transparent: true, opacity: 0.68 }));
+    for (let c = 0; c < 5; c++) { const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), crMat); pt.position.set(Math.cos(ca) * 0.32, 0.16, Math.sin(ca) * 0.32); crown.add(pt); }
+    g.userData.anim.head.add(crown);
+    aura = new THREE.Mesh(new THREE.RingGeometry(1.15 * evo.scale, 1.48 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: jelly ? 0xffb3d1 : 0xffd166, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
     aura.rotation.x = -Math.PI / 2; aura.position.y = 0.09; g.add(aura);
   }
-  // 진화 5단계: 전설 날개 볏 + 3개 회전 수정 위성
   if (evo.stage >= 5) {
-    const wMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xc77dff : 0xff9f1c, emissive: jelly ? 0x441188 : 0x772200, shininess: 130, side: THREE.DoubleSide });
-    [-1, 1].forEach(side => {
-      const wg = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.7, 4), wMat);
-      wg.position.set(side * 0.95, 1.85, -0.15); wg.rotation.z = side * -0.95; wg.rotation.x = -0.3; rig.add(wg);
-    });
+    const wMat = new THREE.MeshPhongMaterial({ color: jelly ? 0xc77dff : 0xff9f1c, emissive: 0x662200, shininess: 130, side: THREE.DoubleSide });
+    [-1, 1].forEach(side => { const wg = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.65, 4), wMat); wg.position.set(side * 0.92, 1.78, -0.15); wg.rotation.z = side * -0.95; rig.add(wg); });
     orbs = new THREE.Group(); orbs.position.y = 1.6 * evo.scale;
     for (let o = 0; o < 3; o++) {
       const oa = (o / 3) * 6.28;
@@ -550,135 +673,317 @@ function buildHunter(forceStage) {
     }
     g.add(orbs);
   }
-  // 3D 무기
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.92, 1.25, 0.5);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 8), new THREE.MeshLambertMaterial({ color: 0x8d5b34 }));
-  handle.rotation.x = Math.PI / 2; handle.position.z = 0.65;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 80 }));
-  head.scale.set(0.92, 0.92, 1.48); head.position.z = 1.75; head.castShadow = true;
-  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.6, 8), new THREE.MeshLambertMaterial({ color: w.tip }));
-  tip.rotation.x = Math.PI / 2; tip.position.z = 2.5;
-  wepPivot.add(handle, head, tip); rig.add(wepPivot); g.userData.wep = wepPivot; g.userData.aura = aura; g.userData.orbs = orbs;
+
+  // 원작 스타일 뼈다귀 고기 몽둥이 (장착 무기)
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.86, 1.18, 0.45);
+  const boneMat = new THREE.MeshLambertMaterial({ color: 0xfff3d6 });
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.25, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.55;
+  [-0.14, 0.14].forEach(bx => { const kn = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), boneMat); kn.position.set(bx, 0, -0.05); wepPivot.add(kn); });
+  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 50 }));
+  meat.scale.set(0.95, 0.95, 1.38); meat.position.z = 1.55; meat.castShadow = true;
+  const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip }));
+  cut.rotation.x = Math.PI / 2; cut.position.z = 2.3;
+  const mar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), boneMat); mar.rotation.x = Math.PI / 2; mar.position.z = 2.32;
+  wepPivot.add(handle, meat, cut, mar); rig.add(wepPivot);
+  g.userData.wep = wepPivot; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
 }
 
-/* ==================== 5-B. 선택 화면 실시간 3D 공룡 프리뷰 ==================== */
-const pvRenderer = new THREE.WebGLRenderer({ canvas: document.getElementById('preview-gl'), antialias: true, alpha: true });
-pvRenderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-pvRenderer.setSize(320, 220, false);
-const pvScene = new THREE.Scene();
-const pvCam = new THREE.PerspectiveCamera(40, 320 / 220, 0.1, 60);
-pvCam.position.set(0, 2.5, 6.2); pvCam.lookAt(0, 1.25, 0);
-pvScene.add(new THREE.HemisphereLight(0xffffff, 0x2b3a67, 1.15));
-const pvSun = new THREE.DirectionalLight(0xfff4cc, 1.35); pvSun.position.set(5, 8, 6); pvScene.add(pvSun);
-const pvPed = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.15, 0.36, 28), new THREE.MeshPhongMaterial({ color: 0x2a4575, shininess: 90 }));
-pvPed.position.y = -0.18; pvScene.add(pvPed);
-let pvMesh = null, pvStagePreview = getEvoStage(SAVE.lv).stage;
-function refreshPreview() {
-  if (pvMesh) pvScene.remove(pvMesh);
-  pvMesh = buildHunter(pvStagePreview);
-  pvScene.add(pvMesh);
-  const d = DINOS[SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor];
-  const evo = EVO_STAGES[pvStagePreview - 1];
-  const hp = Math.round((d[3] + h.hp + ar.hp + (SAVE.lv - 1) * 10) * evo.hpMul);
-  const atk = Math.round((w.atk + d[4] + (SAVE.lv - 1) * 3) * evo.atkMul);
-  document.getElementById('pv-name').textContent = d[0];
-  document.getElementById('pv-evo').textContent = `${evo.stage}단계 ${evo.name}`;
-  document.getElementById('pv-stat').textContent = `HP ${hp} · ATK ${atk} · DEF ${d[5] + h.def + ar.def} · 궁극기: ${d[6]}`;
-  const curStage = getEvoStage(SAVE.lv).stage;
-  document.getElementById('evo-pills').innerHTML = EVO_STAGES.map(e =>
-    `<button class="evo-pill ${e.stage === pvStagePreview ? 'on' : ''} ${e.stage > curStage ? 'locked' : ''}" data-st="${e.stage}">${e.stage}단계 ${e.name.split(' ')[0]}${e.stage > curStage ? ` (Lv.${e.minLv})` : ''}</button>`
-  ).join('');
-  document.querySelectorAll('#evo-pills .evo-pill').forEach(b => b.onclick = () => { pvStagePreview = +b.dataset.st; refreshPreview(); });
+/* ==================== 4. 20종 공룡 & 4보스 실제 3D 썸네일 자동 촬영기 ==================== */
+const DINO_THUMBS = [], BOSS_THUMBS = [];
+function bake3DThumbs() {
+  const cv = document.createElement('canvas'); cv.width = 160; cv.height = 136;
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(160, 136, false);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x779988, 1.2));
+  const dl = new THREE.DirectionalLight(0xfff5d6, 1.15); dl.position.set(4, 7, 6); sc.add(dl);
+  const cm = new THREE.PerspectiveCamera(36, 160 / 136, 0.1, 40);
+  cm.position.set(2.5, 2.25, 4.3); cm.lookAt(0, 1.15, 0);
+  DINOS.forEach((d, i) => {
+    const m = makeCuteDino(d[1], d[3], false);
+    m.rotation.y = 0.25; sc.add(m); r.render(sc, cm);
+    DINO_THUMBS[i] = cv.toDataURL('image/png'); sc.remove(m);
+  });
+  ZONES.forEach((z, i) => {
+    const m = makeCuteDino(z.bSp, z.bCol, false);
+    m.rotation.y = 0.35; sc.add(m); r.render(sc, cm);
+    BOSS_THUMBS[i] = cv.toDataURL('image/png'); sc.remove(m);
+  });
+  r.dispose();
 }
 
-/* ==================== 6. 전투 & 루프 ==================== */
-let playing = false, keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], ptcs = [];
+function gearSVG(tab, it) {
+  const c = '#' + it.col.toString(16).padStart(6, '0'), t = it.tip ? '#' + it.tip.toString(16).padStart(6, '0') : '#ffd166';
+  if (tab === 'wep') return `<svg class="svg-ico" viewBox="0 0 76 58"><rect x="14" y="38" width="26" height="8" rx="4" transform="rotate(-35 14 38)" fill="#fff3d6" stroke="#3a2414" stroke-width="2.5"/><ellipse cx="48" cy="22" rx="16" ry="12" transform="rotate(-35 48 22)" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><circle cx="57" cy="15" r="5.5" fill="${t}" stroke="#3a2414" stroke-width="1.8"/></svg>`;
+  if (tab === 'helm') return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M18 42 Q18 16 38 14 Q58 16 58 42 L50 45 L46 34 L30 34 L26 45 Z" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><path d="M28 16 L38 6 L48 16" fill="#ffd166" stroke="#3a2414" stroke-width="2"/></svg>`;
+  return `<svg class="svg-ico" viewBox="0 0 76 58"><path d="M22 14 L32 18 L44 18 L54 14 L60 26 L53 32 L51 48 L25 48 L23 32 L16 26 Z" fill="${c}" stroke="#3a2414" stroke-width="2.5"/><path d="M32 24 L38 30 L44 24 M30 37 L46 37" stroke="#ffd166" stroke-width="2.5" fill="none"/></svg>`;
+}
+
+/* ==================== 5. 메인 3D 씬 & 아기자기한 자연 생태계 ==================== */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 240);
+scene.add(new THREE.HemisphereLight(0xfffef8, 0x52804a, 1.05));
+const sun = new THREE.DirectionalLight(0xfff6d6, 1.2);
+sun.position.set(24, 42, 20); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sd = 44; sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd; sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target);
+
+function makeGroundTex(c1, c2) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const cx = c.getContext('2d'); cx.fillStyle = c1; cx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 42; i++) { cx.fillStyle = c2; cx.globalAlpha = 0.36; cx.fillRect(Math.random()*460, Math.random()*460, 45+Math.random()*70, 45+Math.random()*70); }
+  cx.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// 타이틀/선택 화면용 나무 그루터기 받침대
+const stumpGroup = new THREE.Group();
+const stumpBark = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 3.05, 0.55, 22), new THREE.MeshLambertMaterial({ color: 0x7c5132 }));
+stumpBark.position.y = 0.28; stumpBark.receiveShadow = true; stumpBark.castShadow = true;
+const stumpTop = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 0.08, 22), new THREE.MeshLambertMaterial({ color: 0xf4dca8 }));
+stumpTop.position.y = 0.56; stumpTop.receiveShadow = true;
+stumpGroup.add(stumpBark, stumpTop); scene.add(stumpGroup);
+
+let envGroup = new THREE.Group(); scene.add(envGroup);
+let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [];
+
+function makeTree(x, z, jelly, kind) {
+  const g = new THREE.Group();
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.44, kind === 'palm' ? 4.8 : 3.2, 8), new THREE.MeshLambertMaterial({ color: 0x8d6346 }));
+  tr.position.y = kind === 'palm' ? 2.4 : 1.6; tr.castShadow = true; g.add(tr);
+  if (kind === 'palm') {
+    const lm = new THREE.MeshLambertMaterial({ color: jelly ? 0x8df0d4 : 0x52b758 });
+    for (let k = 0; k < 5; k++) { const a = (k/5)*6.28, lf = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 2.4), lm); lf.position.set(Math.cos(a)*1.1, 4.7, Math.sin(a)*1.1); lf.rotation.y = -a + 1.57; lf.rotation.x = 0.28; lf.castShadow = true; g.add(lf); }
+    for (let b = 0; b < 3; b++) { const ba = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.18), new THREE.MeshLambertMaterial({ color: 0xffe066 })); ba.position.set(Math.cos(b*2)*0.45, 4.2, Math.sin(b*2)*0.45); g.add(ba); }
+  } else if (kind === 'pine') {
+    const lm = new THREE.MeshLambertMaterial({ color: jelly ? 0xb8a3ff : 0x439c57 });
+    [0, 1, 2].forEach(k => { const c = new THREE.Mesh(new THREE.ConeGeometry(1.7 - k*0.35, 1.9, 7), lm); c.position.y = 2.6 + k*1.1; c.castShadow = true; g.add(c); });
+  } else {
+    const cols = jelly ? [0xffb3d1, 0x8df0d4, 0xffd6ec] : [0x58b957, 0x6ec95f, 0x4ca64c];
+    const lm = new THREE.MeshLambertMaterial({ color: cols[Math.floor(Math.random()*cols.length)] });
+    [[0,3.8,0,1.65],[-0.95,3.2,0.4,1.15],[0.95,3.3,-0.3,1.1]].forEach(([ox,oy,oz,r]) => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(r,1), lm); s.position.set(ox,oy,oz); s.castShadow = true; g.add(s); });
+  }
+  g.position.set(x, 0, z); return g;
+}
+
+function makeFlower(x, z, jelly) {
+  const g = new THREE.Group();
+  const cols = jelly ? [0xffb3d1, 0x9ae3ff, 0xffe47a] : [0xff6b8b, 0xffd23f, 0xffffff, 0x9b5de5];
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 5), new THREE.MeshLambertMaterial({ color: 0x3da34d })); st.position.y = 0.25; g.add(st);
+  const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 7), new THREE.MeshLambertMaterial({ color: cols[Math.floor(Math.random()*cols.length)] })); fl.position.y = 0.52; g.add(fl);
+  const cn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 })); cn.position.y = 0.56; g.add(cn);
+  g.position.set(x, 0, z); return g;
+}
+
+function makePumpkin(x, z) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf47c20 })); b.scale.set(1.15, 0.85, 1.15); b.position.y = 0.5; b.castShadow = true;
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.35, 6), new THREE.MeshLambertMaterial({ color: 0x4b8f38 })); s.position.y = 1.02;
+  g.add(b, s); g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
+}
+
+function makeCritter(type, x, z) {
+  const g = new THREE.Group();
+  if (type === 'bunny') {
+    const bm = new THREE.MeshLambertMaterial({ color: 0xfff8ee });
+    const bd = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), bm); bd.scale.set(0.95, 0.85, 1.2); bd.position.y = 0.38; bd.castShadow = true; g.add(bd);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), bm); hd.position.set(0, 0.65, 0.36); g.add(hd);
+    [-0.12, 0.12].forEach(ex => { const er = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.1), bm); er.position.set(ex, 1.0, 0.32); g.add(er); });
+    const tl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), bm); tl.position.set(0, 0.36, -0.5); g.add(tl);
+  } else {
+    const cm = new THREE.MeshLambertMaterial({ color: 0xffd84d });
+    const bd = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), cm); bd.position.y = 0.34; bd.castShadow = true; g.add(bd);
+    const bk = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 5), new THREE.MeshLambertMaterial({ color: 0xf47c20 })); bk.rotation.x = Math.PI / 2; bk.position.set(0, 0.38, 0.38); g.add(bk);
+    const cb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.18), new THREE.MeshBasicMaterial({ color: 0xe63946 })); cb.position.set(0, 0.68, 0.06); g.add(cb);
+  }
+  g.position.set(x, 0, z); envGroup.add(g);
+  critters.push({ mesh: g, x, z, a: Math.random() * 6.28, spd: type === 'bunny' ? 2.6 : 1.8, hop: Math.random() * 6 });
+}
+
+function buildBiome(z, jelly) {
+  scene.remove(envGroup); envGroup = new THREE.Group(); scene.add(envGroup);
+  oasisPos = null; trampolines = []; cars = []; fireballs = []; supplies = []; props = []; critters = [];
+  scene.background = new THREE.Color(jelly ? z.jSky : z.sky);
+  scene.fog = new THREE.Fog(jelly ? z.jFog : z.fog, 42, 138);
+  ground.material.map = makeGroundTex(jelly ? z.jg1 : z.g1, jelly ? z.jg2 : z.g2);
+  ground.material.needsUpdate = true;
+
+  // 타이틀 배경을 예쁘게 채워주는 근경 나무·꽃
+  envGroup.add(makeTree(4.6, -4.4, jelly, 'round'), makeTree(7.4, -5.8, jelly, 'pine'), makeTree(8.6, -2.5, jelly, 'palm'), makeTree(-5.2, -5.2, jelly, 'pine'));
+  for (let i = 0; i < 8; i++) envGroup.add(makeFlower(3.2 + Math.random()*3.4, 0.5 + Math.random()*2.5, jelly));
+
+  if (z.id === 'meadow') {
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(8, 160), new THREE.MeshPhongMaterial({ color: 0x5cccf5, shininess: 90 }));
+    river.rotation.x = -Math.PI / 2; river.position.set(-22, 0.06, 0); envGroup.add(river);
+    for (let i = 0; i < 42; i++) { const x = (Math.random()-0.5)*130, zz = (Math.random()-0.5)*130; if (Math.hypot(x,zz)<11 || Math.abs(x+22)<6) continue; envGroup.add(makeTree(x, zz, jelly, i%4===0?'palm':(i%3===0?'pine':'round'))); }
+    for (let i = 0; i < 55; i++) { const x = (Math.random()-0.5)*120, zz = (Math.random()-0.5)*120; if (Math.hypot(x,zz)<5) continue; envGroup.add(makeFlower(x, zz, jelly)); }
+    for (let i = 0; i < 16; i++) { const x = (Math.random()-0.5)*95, zz = (Math.random()-0.5)*95; if (Math.hypot(x,zz)<7) continue; makePumpkin(x, zz); }
+    for (let i = 0; i < 8; i++) makeCritter(i % 2 ? 'bunny' : 'chick', (Math.random()-0.5)*48, (Math.random()-0.5)*48);
+  } else if (z.id === 'desert') {
+    oasisPos = { x: 14, z: -12 };
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.8, 0.14, 24), new THREE.MeshLambertMaterial({ color: 0x6ec95f })); ring.position.set(14, 0.07, -12); envGroup.add(ring);
+    const pond = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 0.22, 24), new THREE.MeshPhongMaterial({ color: 0x4cc9f0, shininess: 100 })); pond.position.set(14, 0.12, -12); envGroup.add(pond);
+    for (let k = 0; k < 4; k++) { const a = (k/4)*6.28; envGroup.add(makeTree(14+Math.cos(a)*8, -12+Math.sin(a)*8, jelly, 'palm')); }
+    for (let i = 0; i < 36; i++) {
+      const x = (Math.random()-0.5)*125, zz = (Math.random()-0.5)*125; if (Math.hypot(x,zz)<10 || Math.hypot(x-14,zz+12)<11) continue;
+      const cac = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 3.2, 7), new THREE.MeshLambertMaterial({ color: 0x3da35d })); cac.position.set(x, 1.6, zz); cac.castShadow = true; envGroup.add(cac);
+    }
+    for (let i = 0; i < 10; i++) makePumpkin((Math.random()-0.5)*85, (Math.random()-0.5)*85);
+  } else if (z.id === 'volcano') {
+    [[-26,-34,14,17],[30,-36,11,13]].forEach(([vx,vz,r,h]) => {
+      const v = new THREE.Mesh(new THREE.ConeGeometry(r,h,8), new THREE.MeshLambertMaterial({ color: 0x422320 })); v.position.set(vx, h/2, vz); envGroup.add(v);
+      const cr = new THREE.Mesh(new THREE.CylinderGeometry(r*0.24, r*0.3, 0.4, 10), new THREE.MeshBasicMaterial({ color: 0xff595e })); cr.position.set(vx, h-0.2, vz); envGroup.add(cr);
+    });
+    for (let i = 0; i < 22; i++) { const x = (Math.random()-0.5)*115, zz = (Math.random()-0.5)*115; if (Math.hypot(x,zz)<10) continue; const lv = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 0.16, 12), new THREE.MeshBasicMaterial({ color: 0xff595e })); lv.position.set(x, 0.08, zz); envGroup.add(lv); }
+  } else {
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(160, 10), new THREE.MeshLambertMaterial({ color: 0x454e59 })); road.rotation.x = -Math.PI/2; road.position.set(0, 0.06, -20); envGroup.add(road);
+    const b63 = new THREE.Mesh(new THREE.BoxGeometry(8, 32, 6), new THREE.MeshPhongMaterial({ color: 0xf4c430, shininess: 90 })); b63.position.set(-22, 16, -34); b63.castShadow = true; envGroup.add(b63);
+    const lib = new THREE.Mesh(new THREE.ConeGeometry(2.4, 12, 8), new THREE.MeshPhongMaterial({ color: 0x64dfdf })); lib.position.set(24, 6, -34); envGroup.add(lib);
+    for (let i = 0; i < 24; i++) { const x = (Math.random()-0.5)*75, zz = -8+Math.random()*50; if (Math.hypot(x,zz)<10) continue; envGroup.add(makeTree(x, zz, jelly, 'round')); }
+    [[-10, 8], [12, 10]].forEach(([tx, tz]) => { const tm = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.45, 16), new THREE.MeshPhongMaterial({ color: 0xff595e })); tm.position.set(tx, 0.22, tz); envGroup.add(tm); trampolines.push({ x: tx, z: tz }); });
+    for (let i = 0; i < 3; i++) { const cm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 1.8), new THREE.MeshPhongMaterial({ color: [0xe63946, 0xffd166, 0x4cc9f0][i] })); cm.position.set(-40+i*35, 0.8, -20+(i%2?2.2:-2.2)); cm.castShadow = true; envGroup.add(cm); cars.push({ mesh: cm, dir: i%2?1:-1 }); }
+  }
+}
+
+/* ==================== 6. 화면 상태 & 쇼케이스 공룡 ==================== */
+let mode = 'title'; // 'title' | 'dino' | 'zone' | 'play'
+let showcaseMesh = null, previewStage = getEvoStage(SAVE.lv).stage, dietFilter = 'all';
+
+function showScreen(m) {
+  mode = m;
+  ['title', 'dino', 'zone'].forEach(k => document.getElementById('scr-' + k).classList.toggle('on', m === k));
+  document.getElementById('hud').classList.toggle('on', m === 'play');
+  stumpGroup.visible = m !== 'play';
+  if (m !== 'play') {
+    if (pMesh) { scene.remove(pMesh); pMesh = null; }
+    buildBiome(ZONES[0], SAVE.theme === 'jelly');
+    refreshShowcase();
+    refreshAllUI();
+  }
+}
+
+function refreshShowcase() {
+  if (showcaseMesh) scene.remove(showcaseMesh);
+  showcaseMesh = buildHunter(SAVE.dino, previewStage);
+  showcaseMesh.position.set(0, 0.6, 0);
+  scene.add(showcaseMesh);
+}
+
+/* ==================== 7. 전투 & 5단계 진화 루프 ==================== */
+let keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], ptcs = [];
 let kills = 0, bossSpawned = false, score = 0, shake = 0, fbCd = 3, supCd = 14;
 
 function showBanner(txt) {
   const b = document.getElementById('banner'); b.textContent = txt; b.classList.add('on');
   clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 2200);
 }
-function clearAll() {
+function clearBattle() {
   if (pMesh) scene.remove(pMesh);
+  if (showcaseMesh) { scene.remove(showcaseMesh); showcaseMesh = null; }
   [foes, loots, swings, ptcs, fireballs, supplies].forEach(arr => { arr.forEach(x => scene.remove(x.mesh)); arr.length = 0; });
   floats = [];
 }
-function spawnFoe(z, isBoss) {
-  const a = Math.random() * 6.28, d = isBoss ? 19 : 12 + Math.random() * 28;
-  const m = window.Dino3D.create({ species: isBoss ? z.bSp : z.fSp, color: isBoss ? z.bCol : z.fCol, jelly: SAVE.theme === 'jelly' });
-  m.scale.setScalar(isBoss ? 2.25 : 0.96);
-  const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
-  foes.push({ x, z:zz, hp:isBoss?z.bHp:z.fHp, maxHp:isBoss?z.bHp:z.fHp, boss:isBoss, r:isBoss?3.1:1.4, spd:isBoss?7.5:6.0, mesh:m });
-  if (isBoss) { SFX.boss(); showBanner(`BOSS 출현! ${z.boss}`); }
+function calcStats() {
+  const d = DINOS[SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor], evo = getEvoStage(SAVE.lv);
+  return {
+    maxHp: Math.round((d[4] + h.hp + ar.hp + (SAVE.lv - 1) * 10) * evo.hpMul),
+    atk: Math.round((w.atk + d[5] + (SAVE.lv - 1) * 3) * evo.atkMul),
+    def: d[6] + h.def + ar.def + (evo.stage - 1) * 3,
+    spd: 9.5 + d[7] * 0.9,
+    rng: w.rng * evo.ultMul,
+    evo
+  };
 }
 function burst3D(x, y, z, col, n = 8) {
   for (let i = 0; i < n && ptcs.length < 90; i++) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), new THREE.MeshBasicMaterial({ color: col }));
     m.position.set(x, y, z); scene.add(m);
-    ptcs.push({ mesh:m, vx:(Math.random()-0.5)*12, vy:4+Math.random()*7, vz:(Math.random()-0.5)*12, life:0.55 });
+    ptcs.push({ mesh: m, vx: (Math.random()-0.5)*11, vy: 4+Math.random()*6, vz: (Math.random()-0.5)*11, life: 0.55 });
   }
 }
-
-function calcPlayerStats() {
-  const d = DINOS[SAVE.dino], w = WEAPONS[SAVE.wep], h = HELMS[SAVE.helm], ar = ARMORS[SAVE.armor], evo = getEvoStage(SAVE.lv);
-  return {
-    maxHp: Math.round((d[3] + h.hp + ar.hp + (SAVE.lv - 1) * 10) * evo.hpMul),
-    atk: Math.round((w.atk + d[4] + (SAVE.lv - 1) * 3) * evo.atkMul),
-    def: d[5] + h.def + ar.def + (evo.stage - 1) * 3,
-    rng: w.rng * evo.ultMul,
-    evo
-  };
+function spawnFoe(z, isBoss) {
+  const a = Math.random() * 6.28, d = isBoss ? 19 : 13 + Math.random() * 24;
+  const m = makeCuteDino(isBoss ? z.bSp : z.fSp, isBoss ? z.bCol : z.fCol, SAVE.theme === 'jelly');
+  m.scale.setScalar(isBoss ? 2.15 : 0.96);
+  const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
+  foes.push({ x, z: zz, hp: isBoss ? z.bHp : z.fHp, maxHp: isBoss ? z.bHp : z.fHp, boss: isBoss, r: isBoss ? 3.1 : 1.35, spd: isBoss ? 7.2 : 5.6, mesh: m });
+  if (isBoss) { SFX.boss(); showBanner(`BOSS 출현! ${z.boss}`); }
 }
 
 function gainExp(amt) {
-  const prevStage = getEvoStage(SAVE.lv).stage;
-  SAVE.exp += amt;
-  let leveled = false;
-  while (SAVE.exp >= expNeed(SAVE.lv)) {
-    SAVE.exp -= expNeed(SAVE.lv);
-    SAVE.lv++;
-    leveled = true;
-  }
+  const prev = getEvoStage(SAVE.lv).stage;
+  SAVE.exp += amt; let leveled = false;
+  while (SAVE.exp >= expNeed(SAVE.lv)) { SAVE.exp -= expNeed(SAVE.lv); SAVE.lv++; leveled = true; }
   persist();
   if (leveled && player) {
-    const st = calcPlayerStats();
+    const st = calcStats();
     player.maxHp = st.maxHp; player.hp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng;
-    const newEvo = st.evo;
-    if (newEvo.stage > prevStage) {
-      SFX.evo();
-      scene.remove(pMesh); pMesh = buildHunter(); pMesh.position.set(player.x, player.y, player.z); scene.add(pMesh);
+    if (st.evo.stage > prev) {
+      SFX.evo(); previewStage = st.evo.stage;
+      scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); pMesh.position.set(player.x, player.y, player.z); scene.add(pMesh);
       burst3D(player.x, 2, player.z, 0xffd166, 22);
-      document.getElementById('evo-m-title').textContent = `${newEvo.stage}단계 ${newEvo.name} 진화!`;
-      document.getElementById('evo-m-desc').textContent = `${player.name}가 Lv.${SAVE.lv}에 도달해 진화했습니다!\n${newEvo.desc}`;
-      document.getElementById('scr-evo').classList.add('on');
-    } else {
-      SFX.loot(); showBanner(`⬆ LEVEL UP! 헌터 Lv.${SAVE.lv}`);
-    }
+      document.getElementById('evo-m-title').textContent = `${st.evo.stage}단계 ${st.evo.name} 진화!`;
+      document.getElementById('evo-m-desc').textContent = `${player.name}가 Lv.${SAVE.lv}에 도달해 진화했어요! ${st.evo.desc}`;
+      document.getElementById('mod-evo').classList.add('on');
+    } else { SFX.loot(); showBanner(`⬆ LEVEL UP! 헌터 Lv.${SAVE.lv}`); }
   }
   updateHUD();
 }
 
-function startHunt() {
-  clearAll();
-  const z = ZONES[SAVE.zone], d = DINOS[SAVE.dino], st = calcPlayerStats();
+function startHunt(zoneIdx) {
+  SAVE.zone = zoneIdx; persist();
+  clearBattle();
+  const z = ZONES[SAVE.zone], d = DINOS[SAVE.dino], st = calcStats();
   buildBiome(z, SAVE.theme === 'jelly');
-  player = { x:0, y:0, z:0, vy:0, rot:0, hp:st.maxHp, maxHp:st.maxHp, atk:st.atk, def:st.def, rng:st.rng, cd:0, ultCd:0, inv:0, swingT:0, ultName:d[6], name:d[0] };
-  pMesh = buildHunter(); scene.add(pMesh);
+  player = { x: 0, y: 0, z: 0, vy: 0, rot: 0, hp: st.maxHp, maxHp: st.maxHp, atk: st.atk, def: st.def, spd: st.spd, rng: st.rng, cd: 0, ultCd: 0, inv: 0, swingT: 0, ultName: d[8], name: d[0] };
+  pMesh = buildHunter(SAVE.dino); scene.add(pMesh);
   kills = 0; bossSpawned = false; score = 0; fbCd = 3; supCd = 12;
   for (let i = 0; i < 8; i++) spawnFoe(z, false);
-  playing = true; document.getElementById('scr-title').classList.remove('on'); document.getElementById('hud').classList.add('on');
+  showScreen('play');
+  document.getElementById('hud-img').src = DINO_THUMBS[SAVE.dino] || '';
+  document.getElementById('a-ult-nm').textContent = d[8].slice(0, 6);
   updateHUD();
+}
+
+function doPickup() {
+  if (mode !== 'play') return;
+  let got = 0;
+  for (let i = loots.length - 1; i >= 0; i--) {
+    if (Math.hypot(loots[i].x - player.x, loots[i].z - player.z) < 9.5) {
+      if (loots[i].boss) SAVE.gem += 2; else SAVE.meat += 1;
+      scene.remove(loots[i].mesh); loots.splice(i, 1); got++;
+    }
+  }
+  if (got > 0) { persist(); SFX.loot(); showBanner(`재료 ${got}개 줍기 완료!`); updateHUD(); }
 }
 
 function doAttack(mult, radius, col, isUlt = false) {
-  if (!playing || player.cd > 0) return;
-  player.cd = mult > 1.8 ? 0.65 : 0.28; player.swingT = 0.25;
-  if (isUlt) { SFX.ult(); showBanner(`${player.ultName}!`); shake = 0.7; } else SFX.swing();
-  const rm = new THREE.Mesh(new THREE.RingGeometry(radius * 0.5, radius, 28), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }));
-  rm.rotation.x = -Math.PI / 2; rm.position.set(player.x, 0.35, player.z); scene.add(rm);
-  swings.push({ mesh:rm, t:0.26 });
+  if (mode !== 'play' || player.cd > 0) return;
+  player.cd = mult > 1.8 ? 0.62 : 0.26; player.swingT = 0.25;
+  if (isUlt) { SFX.ult(); showBanner(`⭐ ${player.ultName}!`); shake = 0.65; } else SFX.swing();
+  const rm = new THREE.Mesh(new THREE.RingGeometry(radius * 0.45, radius, 26), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
+  rm.rotation.x = -Math.PI / 2; rm.position.set(player.x, 0.35, player.z); scene.add(rm); swings.push({ mesh: rm, t: 0.25 });
+
+  // 호박 부수기 (회복 + EXP + 고기)
+  for (let i = props.length - 1; i >= 0; i--) {
+    const pr = props[i];
+    if (Math.hypot(pr.x - player.x, pr.z - player.z) < radius + 1.1) {
+      burst3D(pr.x, 1, pr.z, 0xf47c20, 8); envGroup.remove(pr.mesh); props.splice(i, 1);
+      player.hp = Math.min(player.maxHp, player.hp + 25); SAVE.meat += 1; gainExp(12);
+      floats.push({ x: pr.x, y: 1.8, z: pr.z, txt: '+HP 25 · 🥩1', col: '#7ee07e', t: 0.8 });
+    }
+  }
+
   const dmg = Math.round(player.atk * mult);
   let hitAny = false;
   for (let i = foes.length - 1; i >= 0; i--) {
@@ -686,16 +991,15 @@ function doAttack(mult, radius, col, isUlt = false) {
     if (Math.hypot(f.x - player.x, f.z - player.z) < radius + f.r) {
       hitAny = true; f.hp -= dmg;
       burst3D(f.x, 1.4, f.z, col, 6);
-      floats.push({ x:f.x, y:2.6, z:f.z, txt:`-${dmg}`, col:mult > 1.5 ? '#ffd166' : '#fff', t:0.65 });
+      floats.push({ x: f.x, y: 2.5, z: f.z, txt: `-${dmg}`, col: mult > 1.5 ? '#ffd859' : '#fff', t: 0.65 });
       if (f.hp <= 0) {
-        const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.68), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff595e, shininess: 100 }));
-        lm.position.set(f.x, 0.85, f.z); scene.add(lm); loots.push({ x:f.x, z:f.z, boss:f.boss, mesh:lm });
-        burst3D(f.x, 1.8, f.z, 0xffd166, 14);
+        const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.65), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff6b57, shininess: 100 }));
+        lm.position.set(f.x, 0.8, f.z); scene.add(lm); loots.push({ x: f.x, z: f.z, boss: f.boss, mesh: lm });
+        burst3D(f.x, 1.7, f.z, 0xffd859, 14);
         score += f.boss ? 500 : 80; const wasB = f.boss; scene.remove(f.mesh); foes.splice(i, 1);
         if (wasB) {
           SAVE.gem += 3; SAVE.meat += 6; persist();
-          showBanner(`🏆 ${ZONES[SAVE.zone].boss} 격파! 보석 +3 · EXP +140`);
-          gainExp(140);
+          showBanner(`🏆 ${ZONES[SAVE.zone].boss} 격파! 보석 +3 · EXP +140`); gainExp(140);
           kills = 0; bossSpawned = false; for (let k = 0; k < 8; k++) spawnFoe(ZONES[SAVE.zone], false);
         } else {
           kills++; gainExp(30);
@@ -705,21 +1009,22 @@ function doAttack(mult, radius, col, isUlt = false) {
       }
     }
   }
-  if (hitAny) { SFX.hit(mult > 1.5); shake = Math.max(shake, mult > 1.5 ? 0.45 : 0.22); }
+  if (hitAny) { SFX.hit(mult > 1.5); shake = Math.max(shake, mult > 1.5 ? 0.42 : 0.2); }
 }
 
 function updateHUD() {
-  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep], evo = getEvoStage(SAVE.lv);
-  const nextEvo = EVO_STAGES.find(e => e.stage === evo.stage + 1);
+  if (!player) return;
+  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep], evo = getEvoStage(SAVE.lv), next = EVO_STAGES.find(e => e.stage === evo.stage + 1);
   document.getElementById('h-name').textContent = `Lv.${SAVE.lv} [${evo.stage}단계] ${player.name}`;
-  document.getElementById('h-hp').textContent = `HP ${Math.ceil(player.hp)}/${player.maxHp} · 방어 ${player.def} · 🥩${SAVE.meat} 💠${SAVE.gem}`;
+  document.getElementById('hp-t').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
   document.getElementById('hp-f').style.width = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
   document.getElementById('exp-f').style.width = `${Math.min(100, SAVE.exp / expNeed(SAVE.lv) * 100)}%`;
-  document.getElementById('h-evo').textContent = nextEvo
-    ? `${evo.name} · EXP ${SAVE.exp}/${expNeed(SAVE.lv)} · 다음 진화 Lv.${nextEvo.minLv}`
-    : `✨ 최종 진화: ${evo.name} (MAX)`;
-  document.getElementById('h-wep').textContent = `${w.name} (ATK ${player.atk})`;
-  document.getElementById('h-goal').textContent = bossSpawned ? `BOSS 전투 중: ${z.boss}` : `${z.name} · 공룡 사냥 ${kills} / 8`;
+  document.getElementById('h-evo').textContent = next ? `${evo.name} · EXP ${SAVE.exp}/${expNeed(SAVE.lv)} (Lv.${next.minLv} 진화)` : `✨ 최종 진화 ${evo.name} (MAX)`;
+  document.getElementById('h-zone').textContent = z.name;
+  document.getElementById('h-goal').textContent = bossSpawned ? `BOSS: ${z.boss}` : `공룡 사냥 ${kills} / 8`;
+  document.getElementById('h-wep-ico').textContent = w.ico;
+  document.getElementById('h-wep').textContent = w.name;
+  document.getElementById('h-mat').textContent = `ATK ${player.atk} · 🥩${SAVE.meat} · 💠${SAVE.gem}`;
   document.getElementById('h-sc').textContent = `${score}점`;
   const boss = foes.find(f => f.boss);
   document.getElementById('boss-bar').classList.toggle('on', !!boss);
@@ -730,88 +1035,65 @@ const ov2d = document.getElementById('ov2d'), _v = new THREE.Vector3();
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (playing) {
+  const t = now / 1000;
+  if (mode === 'play') {
     let ix = 0, iz = 0;
     if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
     const m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
-    player.x = Math.max(-68, Math.min(68, player.x + ix * 14.5 * dt));
-    player.z = Math.max(-68, Math.min(68, player.z + iz * 14.5 * dt));
+    player.x = Math.max(-65, Math.min(65, player.x + ix * player.spd * dt));
+    player.z = Math.max(-65, Math.min(65, player.z + iz * player.spd * dt));
     if (m > 0.1) player.rot = Math.atan2(ix, iz);
     if (player.y > 0 || player.vy > 0) { player.y += player.vy * dt; player.vy -= 36 * dt; if (player.y < 0) { player.y = 0; player.vy = 0; } }
     if (player.cd > 0) player.cd -= dt; if (player.ultCd > 0) player.ultCd -= dt; if (player.inv > 0) player.inv -= dt; if (player.swingT > 0) player.swingT -= dt;
     if (shake > 0) shake = Math.max(0, shake - dt * 2.5);
 
-    // 바이옴 기믹: 오아시스 회복 / 도시 트램펄린 & 자동차 / 화산 낙하 화구
-    if (oasisPos && Math.hypot(player.x - oasisPos.x, player.z - oasisPos.z) < 6.8 && player.hp < player.maxHp) {
-      player.hp = Math.min(player.maxHp, player.hp + 22 * dt); updateHUD();
-    }
+    if (oasisPos && Math.hypot(player.x - oasisPos.x, player.z - oasisPos.z) < 6.8 && player.hp < player.maxHp) { player.hp = Math.min(player.maxHp, player.hp + 24 * dt); updateHUD(); }
     for (const tr of trampolines) if (player.y === 0 && Math.hypot(player.x - tr.x, player.z - tr.z) < 2.2) { player.vy = 18; SFX.jump(); }
     for (const c of cars) { c.mesh.position.x += c.dir * 16 * dt; if (c.mesh.position.x > 65) c.mesh.position.x = -65; if (c.mesh.position.x < -65) c.mesh.position.x = 65; }
+    for (const cr of critters) {
+      cr.hop += dt * 7; cr.a += (Math.random() - 0.5) * 0.08;
+      cr.x = Math.max(-45, Math.min(45, cr.x + Math.cos(cr.a) * cr.spd * dt));
+      cr.z = Math.max(-45, Math.min(45, cr.z + Math.sin(cr.a) * cr.spd * dt));
+      cr.mesh.position.set(cr.x, Math.abs(Math.sin(cr.hop)) * 0.42, cr.z); cr.mesh.rotation.y = Math.atan2(Math.cos(cr.a), Math.sin(cr.a));
+    }
     if (ZONES[SAVE.zone].id === 'volcano') {
       fbCd -= dt;
-      if (fbCd <= 0) {
-        fbCd = 2.8;
-        const fm = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff595e }));
-        const fx = player.x + (Math.random() - 0.5) * 16, fz = player.z + (Math.random() - 0.5) * 16;
-        fm.position.set(fx, 18, fz); scene.add(fm); fireballs.push({ mesh: fm, x: fx, z: fz });
-      }
-      for (let i = fireballs.length - 1; i >= 0; i--) {
-        const fb = fireballs[i]; fb.mesh.position.y -= 18 * dt;
-        if (fb.mesh.position.y <= 0.6) {
-          burst3D(fb.x, 1, fb.z, 0xff595e, 10);
-          if (Math.hypot(player.x - fb.x, player.z - fb.z) < 3.2 && player.inv <= 0) { player.hp -= 18; player.inv = 0.8; updateHUD(); }
-          scene.remove(fb.mesh); fireballs.splice(i, 1);
-        }
-      }
+      if (fbCd <= 0) { fbCd = 2.8; const fm = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff595e })); const fx = player.x + (Math.random()-0.5)*16, fz = player.z + (Math.random()-0.5)*16; fm.position.set(fx, 18, fz); scene.add(fm); fireballs.push({ mesh: fm, x: fx, z: fz }); }
+      for (let i = fireballs.length - 1; i >= 0; i--) { const fb = fireballs[i]; fb.mesh.position.y -= 18 * dt; if (fb.mesh.position.y <= 0.6) { burst3D(fb.x, 1, fb.z, 0xff595e, 10); if (Math.hypot(player.x - fb.x, player.z - fb.z) < 3.2 && player.inv <= 0) { player.hp -= 16; player.inv = 0.8; updateHUD(); } scene.remove(fb.mesh); fireballs.splice(i, 1); } }
     }
     if (ZONES[SAVE.zone].id === 'city') {
       supCd -= dt;
-      if (supCd <= 0 && supplies.length < 2) {
-        supCd = 16;
-        const sm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshPhongMaterial({ color: 0xffd166 }));
-        const sx = (Math.random() - 0.5) * 40, sz = (Math.random() - 0.5) * 30; sm.position.set(sx, 16, sz); scene.add(sm);
-        supplies.push({ mesh: sm, x: sx, z: sz });
-      }
-      for (let i = supplies.length - 1; i >= 0; i--) {
-        const sp = supplies[i]; if (sp.mesh.position.y > 0.7) sp.mesh.position.y -= 5 * dt;
-        if (Math.hypot(player.x - sp.x, player.z - sp.z) < 2.5 && sp.mesh.position.y <= 1.2) {
-          player.hp = player.maxHp; SAVE.meat += 3; persist(); SFX.loot(); showBanner('보급 상자 획득! HP 100% + 고기 3');
-          scene.remove(sp.mesh); supplies.splice(i, 1); updateHUD();
-        }
-      }
+      if (supCd <= 0 && supplies.length < 2) { supCd = 15; const sm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshPhongMaterial({ color: 0xffd859 })); const sx = (Math.random()-0.5)*36, sz = (Math.random()-0.5)*28; sm.position.set(sx, 16, sz); scene.add(sm); supplies.push({ mesh: sm, x: sx, z: sz }); }
+      for (let i = supplies.length - 1; i >= 0; i--) { const sp = supplies[i]; if (sp.mesh.position.y > 0.7) sp.mesh.position.y -= 5 * dt; if (Math.hypot(player.x - sp.x, player.z - sp.z) < 2.5 && sp.mesh.position.y <= 1.2) { player.hp = player.maxHp; SAVE.meat += 3; persist(); SFX.loot(); showBanner('📦 보급 상자! HP 100% + 고기 3'); scene.remove(sp.mesh); supplies.splice(i, 1); updateHUD(); } }
     }
 
     pMesh.position.set(player.x, player.y, player.z); pMesh.rotation.y = player.rot;
-    pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.6 : 0;
-    if (pMesh.userData.aura) pMesh.userData.aura.rotation.z = now / 900;
-    if (pMesh.userData.orbs) pMesh.userData.orbs.rotation.y = now / 650;
-    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, biting: player.swingT > 0 });
+    pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.65 : 0;
+    if (pMesh.userData.aura) pMesh.userData.aura.rotation.z = t * 1.1;
+    if (pMesh.userData.orbs) pMesh.userData.orbs.rotation.y = t * 1.6;
+    animateCuteDino(pMesh, t, m > 0.1);
 
-    // 그림자 조명도 플레이어를 따라 이동
-    sun.position.set(player.x + 24, 42, player.z + 18); sun.target.position.set(player.x, 0, player.z);
-    camera.position.lerp(new THREE.Vector3(player.x, 12.5 + player.y * 0.4, player.z + 18.5), Math.min(1, dt * 6));
-    if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake; }
-    camera.lookAt(player.x, 1.8, player.z - 2.2);
+    sun.position.set(player.x + 22, 38, player.z + 18); sun.target.position.set(player.x, 0, player.z);
+    camera.position.lerp(new THREE.Vector3(player.x, 14.5 + player.y * 0.4, player.z + 16.5), Math.min(1, dt * 6));
+    if (shake > 0) { camera.position.x += (Math.random()-0.5)*shake; camera.position.y += (Math.random()-0.5)*shake; }
+    camera.lookAt(player.x, 1.2, player.z - 1.5);
 
     let html = '';
     for (let fi = 0; fi < foes.length; fi++) {
-      const f = foes[fi];
-      const dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz), minGap = f.r + 1.4, mv = d < 28 && d > minGap;
+      const f = foes[fi], dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz), gap = f.r + 1.45, mv = d < 26 && d > gap;
       if (mv) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.rotation.y = Math.atan2(dx, dz); }
-      // 적끼리 & 플레이어와 겹침 방지
       for (let fj = 0; fj < foes.length; fj++) {
         if (fi === fj) continue;
-        const o = foes[fj], ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz), sep = f.r + o.r + 0.6;
+        const o = foes[fj], ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz), sep = f.r + o.r + 0.65;
         if (od > 0.01 && od < sep) { f.x += (ox / od) * (sep - od) * 3 * dt; f.z += (oz / od) * (sep - od) * 3 * dt; }
       }
-      f.mesh.position.set(f.x, 0, f.z);
-      window.Dino3D.animate(f.mesh, now / 1000 + f.maxHp, { moving: mv });
-      if (d < f.r + 1.55 && player.inv <= 0) {
-        player.hp -= Math.max(4, (f.boss ? 28 : 14) - Math.floor(player.def * 0.4)); player.inv = 0.85; shake = 0.35; SFX.hit(false);
+      f.mesh.position.set(f.x, 0, f.z); animateCuteDino(f.mesh, t + f.maxHp, mv);
+      if (d < f.r + 1.6 && player.inv <= 0) {
+        player.hp -= Math.max(4, (f.boss ? 26 : 13) - Math.floor(player.def * 0.4)); player.inv = 0.85; shake = 0.35; SFX.hit(false);
         if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();
       }
-      _v.set(f.x, f.boss ? 5.5 : 2.6, f.z).project(camera);
+      _v.set(f.x, f.boss ? 5.4 : 2.6, f.z).project(camera);
       if (_v.z < 1) html += `<div class="foe-hp ${f.boss ? 'boss' : ''}" style="left:${(_v.x*0.5+0.5)*window.innerWidth}px;top:${(-_v.y*0.5+0.5)*window.innerHeight}px"><div style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></div></div>`;
     }
     for (let i = floats.length - 1; i >= 0; i--) {
@@ -830,89 +1112,130 @@ function loop(now) {
     for (let i = swings.length - 1; i >= 0; i--) { swings[i].t -= dt; swings[i].mesh.material.opacity = Math.max(0, swings[i].t * 3); if (swings[i].t <= 0) { scene.remove(swings[i].mesh); swings.splice(i, 1); } }
     for (let i = ptcs.length - 1; i >= 0; i--) { const p = ptcs[i]; p.vy -= 20 * dt; p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.life -= dt; if (p.life <= 0) { scene.remove(p.mesh); ptcs.splice(i, 1); } }
   } else {
-    camera.position.set(Math.sin(now / 3000) * 28, 13, Math.cos(now / 3000) * 28); camera.lookAt(0, 2, 0);
-    if (pvMesh) {
-      pvMesh.rotation.y = now / 1400;
-      if (pvMesh.userData.aura) pvMesh.userData.aura.rotation.z = now / 900;
-      if (pvMesh.userData.orbs) pvMesh.userData.orbs.rotation.y = now / 650;
-      window.Dino3D.animate(pvMesh, now / 1000, { moving: true });
-      pvRenderer.render(pvScene, pvCam);
+    // 타이틀 & 선택 화면: 나무 그루터기 위 귀여운 공룡 클로즈업!
+    const camX = mode === 'dino' ? -2.2 : (mode === 'title' ? -1.4 : 0);
+    camera.position.lerp(new THREE.Vector3(camX, 2.75, 7.2), Math.min(1, dt * 6));
+    camera.lookAt(camX * 0.45, 1.55, 0);
+    if (showcaseMesh) {
+      showcaseMesh.rotation.y = Math.sin(t * 0.7) * 0.55 + 0.35;
+      if (showcaseMesh.userData.aura) showcaseMesh.userData.aura.rotation.z = t * 1.1;
+      if (showcaseMesh.userData.orbs) showcaseMesh.userData.orbs.rotation.y = t * 1.6;
+      animateCuteDino(showcaseMesh, t, false);
     }
   }
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 
-/* ==================== 7. 메뉴 & 장비 도감 ==================== */
+/* ==================== 8. UI 렌더링 ==================== */
 let gearTab = 'wep';
 function renderGear() {
-  document.getElementById('gear-mat').textContent = `보유 재료: 고기 ${SAVE.meat} · 크리스탈 ${SAVE.gem}`;
-  document.querySelectorAll('#gear-tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.t === gearTab));
+  document.getElementById('gear-mat').textContent = `보유 재료: 🥩 고기 ${SAVE.meat} · 💠 크리스탈 ${SAVE.gem}`;
+  document.querySelectorAll('#gear-tabs .dtab').forEach(b => b.classList.toggle('on', b.dataset.t === gearTab));
   const list = gearTab === 'wep' ? WEAPONS : gearTab === 'helm' ? HELMS : ARMORS;
   const curIdx = gearTab === 'wep' ? SAVE.wep : gearTab === 'helm' ? SAVE.helm : SAVE.armor;
   const g = document.getElementById('gear-grid');
   g.innerHTML = list.map((it, idx) => {
-    const owned = !!SAVE.owned[it.id];
-    const stat = gearTab === 'wep' ? `ATK ${it.atk}` : `HP+${it.hp} 방어+${it.def}`;
-    const label = idx === curIdx ? '장착 중' : (owned ? '장착하기' : `제작: 고기${it.costM}${it.costG ? `·보석${it.costG}` : ''}`);
-    return `<div class="card ${idx === curIdx ? 'on' : ''}" data-i="${idx}">
-      ${gearSVG(gearTab, it)}
-      <b>${it.name}</b><div style="opacity:.8">${stat}</div>
-      <div style="color:${owned ? 'var(--mint)' : 'var(--accent)'}">${label}</div>
-    </div>`;
+    const owned = !!SAVE.owned[it.id], stat = gearTab === 'wep' ? `공격력 ${it.atk}` : `HP+${it.hp} 방어+${it.def}`;
+    const label = idx === curIdx ? '장착 중' : (owned ? '장착하기' : `제작: 🥩${it.costM}${it.costG ? ` 💠${it.costG}` : ''}`);
+    return `<div class="gcard ${idx === curIdx ? 'on' : ''}" data-i="${idx}">${gearSVG(gearTab, it)}<b>${it.name}</b><div style="opacity:.8">${stat}</div><div style="color:${owned ? '#2d8a47' : '#b85d00'}">${label}</div></div>`;
   }).join('');
-  g.querySelectorAll('.card').forEach(el => el.onclick = () => {
+  g.querySelectorAll('.gcard').forEach(el => el.onclick = () => {
     const idx = +el.dataset.i, it = list[idx];
-    if (!SAVE.owned[it.id]) {
-      if (SAVE.meat < it.costM || SAVE.gem < it.costG) return alert('사냥으로 재료를 더 모아주세요!');
-      SAVE.meat -= it.costM; SAVE.gem -= it.costG; SAVE.owned[it.id] = true; SFX.loot();
-    }
+    if (!SAVE.owned[it.id]) { if (SAVE.meat < it.costM || SAVE.gem < it.costG) return alert('사냥으로 고기와 크리스탈을 더 모아주세요!'); SAVE.meat -= it.costM; SAVE.gem -= it.costG; SAVE.owned[it.id] = true; SFX.loot(); }
     if (gearTab === 'wep') SAVE.wep = idx; else if (gearTab === 'helm') SAVE.helm = idx; else SAVE.armor = idx;
-    persist(); renderGear(); renderMenu();
-    if (playing) { const st = calcPlayerStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(); scene.add(pMesh); updateHUD(); }
+    persist(); SFX.click(); renderGear(); refreshShowcase();
+    if (mode === 'play') { const st = calcStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); scene.add(pMesh); updateHUD(); }
   });
 }
 
-function renderMenu() {
+function refreshAllUI() {
   const j = SAVE.theme === 'jelly', evo = getEvoStage(SAVE.lv);
   document.body.classList.toggle('theme-jelly', j);
-  buildBiome(ZONES[SAVE.zone], j);
-  document.getElementById('t-h1').textContent = j ? 'STARLIGHT HUNTER WORLD' : 'DINOSAUR HUNTER WORLD';
-  document.getElementById('btn-theme').textContent = j ? '테마: 젤리마을 3D' : '테마: 헌터 월드 3D';
-  document.getElementById('h-meta').textContent = `헌터 Lv.${SAVE.lv} (${evo.stage}단계 ${evo.name}) · 무기: ${WEAPONS[SAVE.wep].name} · 고기 ${SAVE.meat} · 크리스탈 ${SAVE.gem}`;
-  document.getElementById('dino-grid').innerHTML = DINOS.map((d, i) => `<div class="card ${i === SAVE.dino ? 'on' : ''}" data-i="${i}">${dinoSVG(d[1], d[2])}<b>${d[0]}</b><span style="font-size:10px;opacity:.8">${d[6]}</span></div>`).join('');
-  document.querySelectorAll('#dino-grid .card').forEach(el => el.onclick = () => { SAVE.dino = +el.dataset.i; persist(); renderMenu(); });
-  document.getElementById('z-row').innerHTML = ZONES.map((z, i) => `<div class="card ${i === SAVE.zone ? 'on' : ''}" data-i="${i}"><b>${z.name}</b><div style="color:var(--accent)">${z.stars}</div><div style="font-size:11px;opacity:.8">${z.boss}</div></div>`).join('');
-  document.querySelectorAll('#z-row .card').forEach(el => el.onclick = () => { SAVE.zone = +el.dataset.i; persist(); renderMenu(); });
-  refreshPreview();
+  document.getElementById('t-logo').innerHTML = j ? 'STARLIGHT<span class="l2">HUNTER</span><span class="l3">WORLD</span>' : 'DINOSAUR<span class="l2">HUNTER</span><span class="l3">WORLD</span>';
+  document.getElementById('btn-theme').textContent = j ? '✨ 테마: 젤리마을 3D' : '✨ 테마: 헌터 월드 3D';
+  document.getElementById('t-lv').textContent = `헌터 레벨 ${SAVE.lv} · ${evo.stage}단계 ${evo.name}`;
+  document.getElementById('d-lv').textContent = `헌터 Lv.${SAVE.lv}`;
+  document.getElementById('z-lv').textContent = `헌터 Lv.${SAVE.lv}`;
+
+  // 20종 공룡 카드 (실제 3D 썸네일!)
+  const filtered = DINOS.map((d, i) => ({ d, i })).filter(x => dietFilter === 'all' || x.d[2] === dietFilter);
+  document.getElementById('dino-grid').innerHTML = filtered.map(({ d, i }) => `
+    <div class="dcard ${i === SAVE.dino ? 'on' : ''}" data-i="${i}">
+      <img src="${DINO_THUMBS[i]}" alt="${d[0]}">
+      <div class="dn">${d[0]}</div>
+      <span class="diet-tag ${d[2]}">${d[2] === 'meat' ? '육식' : '초식'}</span>
+      <div class="ds">공격 ${d[5]} 방어 ${d[6]} 속도 ${d[7].toFixed(1)}</div>
+      <div class="du">★ ${d[8]}</div>
+    </div>`).join('');
+  document.querySelectorAll('#dino-grid .dcard').forEach(el => el.onclick = () => { SAVE.dino = +el.dataset.i; persist(); SFX.click(); refreshShowcase(); refreshAllUI(); });
+
+  // 선택 공룡 상세 능력치 & 5단계 진화 미리보기
+  const d = DINOS[SAVE.dino], pEvo = EVO_STAGES[previewStage - 1];
+  document.getElementById('st-name').textContent = d[0];
+  const dtEl = document.getElementById('st-diet'); dtEl.textContent = d[2] === 'meat' ? '육식' : '초식'; dtEl.className = 'diet-tag ' + d[2];
+  document.getElementById('st-evo').textContent = `${pEvo.stage}단계 ${pEvo.name}`;
+  const hpV = Math.round(d[4] * pEvo.hpMul), atkV = Math.round(d[5] * pEvo.atkMul);
+  document.getElementById('st-bars').innerHTML = [
+    ['체력', hpV, 420], ['공격력', atkV, 42], ['방어력', d[6] + (pEvo.stage - 1) * 3, 30], ['이동 속도', d[7].toFixed(1), 8]
+  ].map(([k, v, mx]) => `<div class="srow"><span>${k}</span><div class="sbar"><div style="width:${Math.min(100, v/mx*100)}%"></div></div><span style="text-align:right">${v}</span></div>`).join('');
+  document.getElementById('st-ult').textContent = `★ ${d[8]} · ${d[9]}`;
+  document.getElementById('evo-strip').innerHTML = EVO_STAGES.map(e => `<button class="epill ${e.stage === previewStage ? 'on' : ''}" data-st="${e.stage}">${e.stage}단계 ${e.name.split(' ')[0]}</button>`).join('');
+  document.querySelectorAll('#evo-strip .epill').forEach(b => b.onclick = () => { previewStage = +b.dataset.st; SFX.click(); refreshShowcase(); refreshAllUI(); });
+
+  // 사냥터 4카드 (실제 3D 보스 썸네일!)
+  document.getElementById('zone-wrap').innerHTML = ZONES.map((z, i) => `
+    <div class="zcard" data-z="${i}">
+      <div class="zhead" style="background:${z.hdr}"><img src="${BOSS_THUMBS[i]}" alt="${z.boss}"></div>
+      <div class="zbody">
+        <h3>${z.name}</h3>
+        <div class="zstars">${z.stars}</div>
+        <div class="zdesc">${z.desc}</div>
+        <div class="zboss">보스: ${z.boss}<br>몬스터 레벨 ${z.mlv}</div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#zone-wrap .zcard').forEach(el => el.onclick = () => { SFX.click(); startHunt(+el.dataset.z); });
 }
 
-document.getElementById('evo-m-ok').onclick = () => document.getElementById('scr-evo').classList.remove('on');
+/* ==================== 9. 이벤트 연결 ==================== */
+document.getElementById('btn-start').onclick = () => { SFX.click(); showScreen('dino'); };
+document.getElementById('btn-pick-direct').onclick = () => { SFX.click(); showScreen('dino'); };
+document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); SFX.click(); showScreen(mode); };
+document.getElementById('btn-evo-cycle').onclick = () => { previewStage = (previewStage % 5) + 1; SFX.evo(); refreshShowcase(); showBanner(`✨ ${previewStage}단계 ${EVO_STAGES[previewStage - 1].name} 미리보기!`); };
+document.getElementById('d-back').onclick = () => { SFX.click(); showScreen('title'); };
+document.getElementById('z-back').onclick = () => { SFX.click(); showScreen('dino'); };
+document.getElementById('btn-to-zone').onclick = () => { SFX.click(); showScreen('zone'); };
+document.querySelectorAll('#diet-tabs .dtab').forEach(b => b.onclick = () => { dietFilter = b.dataset.d; document.querySelectorAll('#diet-tabs .dtab').forEach(x => x.classList.toggle('on', x === b)); refreshAllUI(); });
 
-document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); renderMenu(); };
-document.getElementById('btn-go').onclick = startHunt;
-document.getElementById('btn-gear-open').onclick = () => { renderGear(); document.getElementById('scr-gear').classList.add('on'); };
-document.getElementById('btn-bag').onclick = () => { renderGear(); document.getElementById('scr-gear').classList.add('on'); };
-document.getElementById('gear-close').onclick = () => document.getElementById('scr-gear').classList.remove('on');
-document.querySelectorAll('#gear-tabs .tab').forEach(b => b.onclick = () => { gearTab = b.dataset.t; renderGear(); });
-document.getElementById('btn-home').onclick = () => { playing = false; ov2d.innerHTML = ''; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); renderMenu(); };
-document.getElementById('a-light').onclick = () => doAttack(1.0, player.rng, 0xffd166);
+document.getElementById('btn-gear-open').onclick = () => { SFX.click(); renderGear(); document.getElementById('mod-gear').classList.add('on'); };
+document.getElementById('btn-gear-from-dino').onclick = () => { SFX.click(); renderGear(); document.getElementById('mod-gear').classList.add('on'); };
+document.getElementById('btn-bag').onclick = () => { SFX.click(); renderGear(); document.getElementById('mod-gear').classList.add('on'); };
+document.getElementById('gear-close').onclick = () => document.getElementById('mod-gear').classList.remove('on');
+document.querySelectorAll('#gear-tabs .dtab').forEach(b => b.onclick = () => { gearTab = b.dataset.t; renderGear(); });
+document.getElementById('evo-m-ok').onclick = () => document.getElementById('mod-evo').classList.remove('on');
+document.getElementById('btn-home').onclick = () => { ov2d.innerHTML = ''; showScreen('title'); };
+
+document.getElementById('a-light').onclick = () => doAttack(1.0, player.rng, 0xffd859);
 document.getElementById('a-heavy').onclick = () => doAttack(1.7, player.rng + 1.3, 0xff9f1c);
 document.getElementById('a-spin').onclick = () => doAttack(1.4, player.rng + 2.5, 0x4cc9f0);
-document.getElementById('a-ult').onclick = () => { if (player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10.5, 0xff4d6d, true); } };
-document.getElementById('gl').addEventListener('mousedown', e => { if (!playing) return; if (e.button === 2) doAttack(1.7, player.rng + 1.3, 0xff9f1c); else doAttack(1.0, player.rng, 0xffd166); });
+document.getElementById('a-ult').onclick = () => { if (player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10.5, 0xff595e, true); } };
+document.getElementById('a-pick').onclick = doPickup;
+document.getElementById('gl').addEventListener('mousedown', e => { if (mode !== 'play') return; if (e.button === 2) doAttack(1.7, player.rng + 1.3, 0xff9f1c); else doAttack(1.0, player.rng, 0xffd859); });
 document.getElementById('gl').addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 window.addEventListener('keydown', e => {
-  keys[e.code] = true; if (!playing) return;
-  if (e.code === 'KeyJ') doAttack(1.0, player.rng, 0xffd166);
+  keys[e.code] = true; if (mode !== 'play') return;
+  if (e.code === 'KeyJ') doAttack(1.0, player.rng, 0xffd859);
   if (e.code === 'KeyK') doAttack(1.7, player.rng + 1.3, 0xff9f1c);
   if (e.code === 'Space') { e.preventDefault(); doAttack(1.4, player.rng + 2.5, 0x4cc9f0); }
-  if (e.code === 'KeyQ' && player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10.5, 0xff4d6d, true); }
+  if (e.code === 'KeyQ' && player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10.5, 0xff595e, true); }
+  if (e.code === 'KeyE') doPickup();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-renderMenu(); requestAnimationFrame(loop);
+bake3DThumbs();
+showScreen('title');
+requestAnimationFrame(loop);
 })();
 </script>
 </body>
