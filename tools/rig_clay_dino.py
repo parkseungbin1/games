@@ -4,12 +4,13 @@ import math
 import sys
 from mathutils import Vector
 
-# Usage: blender -b --python rig_clay_dino.py -- <input.glb> <output.glb>
+# Usage: blender -b --python rig_clay_dino.py -- <input.glb> <output.glb> [biped|quad|tank]
 argv = sys.argv
 args = argv[argv.index("--") + 1:] if "--" in argv else []
 if len(args) < 2:
-    raise SystemExit("Need <input.glb> <output.glb>")
+    raise SystemExit("Need <input.glb> <output.glb> [biped|quad|tank]")
 src_glb, dst_glb = args[0], args[1]
+rig_mode = args[2] if len(args) > 2 else "biped"
 
 # 1. Clean scene & import GLB
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -160,80 +161,83 @@ def make_action(name, build_fn):
     arm_obj.animation_data.action = act
     reset_pose()
     build_fn()
-    # Push to NLA strip so glTF exports all clips
     track = arm_obj.animation_data.nla_tracks.new()
     track.name = name
     track.strips.new(name, int(act.frame_range[0]), act)
     arm_obj.animation_data.action = None
 
 pb = arm_obj.pose.bones
+is_quad = (rig_mode == "quad")
+is_tank = (rig_mode == "tank")
 
 def anim_idle():
     for f, s in [(1, 0.0), (16, 1.0), (31, 0.0), (46, -1.0), (61, 0.0)]:
         reset_pose()
-        pb["hips"].location.z = s * H * 0.018
-        pb["spine"].rotation_euler.x = s * 0.06
+        pb["hips"].location.z = s * H * (0.012 if is_tank else 0.018)
+        pb["spine"].rotation_euler.x = s * (0.03 if is_tank else 0.06)
         pb["head"].rotation_euler.x = -s * 0.05
-        pb["tail1"].rotation_euler.z = s * 0.16
-        pb["tail2"].rotation_euler.z = s * 0.22
-        pb["armL"].rotation_euler.x = s * 0.08
-        pb["armR"].rotation_euler.x = s * 0.08
+        if not is_tank:
+            pb["tail1"].rotation_euler.z = s * 0.16
+            pb["tail2"].rotation_euler.z = s * 0.22
+            pb["armL"].rotation_euler.x = s * 0.08
+            pb["armR"].rotation_euler.x = s * 0.08
         key_all(f)
 
 def anim_run():
-    # Energetic alternating left/right stride + tail wag + cute waddle!
     steps = [
-        (1,   0.58, -0.58,  0.04,  0.22,  0.08),
-        (7,   0.00,  0.00,  0.10,  0.00,  0.00),
-        (13, -0.58,  0.58,  0.04, -0.22, -0.08),
-        (19,  0.00,  0.00,  0.10,  0.00,  0.00),
-        (25,  0.58, -0.58,  0.04,  0.22,  0.08),
+        (1,   0.55, -0.55,  0.04,  0.22,  0.07),
+        (7,   0.00,  0.00,  0.09,  0.00,  0.00),
+        (13, -0.55,  0.55,  0.04, -0.22, -0.07),
+        (19,  0.00,  0.00,  0.09,  0.00,  0.00),
+        (25,  0.55, -0.55,  0.04,  0.22,  0.07),
     ]
     for f, l_rot, r_rot, hop, twag, wad in steps:
         reset_pose()
-        pb["hips"].location.z = hop * H
-        pb["hips"].rotation_euler.y = wad
-        pb["spine"].rotation_euler.x = 0.14
-        pb["head"].rotation_euler.x = -0.08
-        pb["legL"].rotation_euler.x = l_rot
-        pb["legR"].rotation_euler.x = r_rot
-        pb["armL"].rotation_euler.x = r_rot * 0.35
-        pb["armR"].rotation_euler.x = l_rot * 0.35
-        pb["tail1"].rotation_euler.z = twag
-        pb["tail2"].rotation_euler.z = twag * 1.4
+        pb["hips"].location.z = hop * H * (0.35 if is_tank else 1.0)
+        pb["hips"].rotation_euler.y = wad * (0.4 if is_tank else 1.0)
+        pb["spine"].rotation_euler.x = 0.06 if is_tank else 0.14
+        pb["head"].rotation_euler.x = -0.06
+        if not is_tank:
+            pb["legL"].rotation_euler.x = l_rot
+            pb["legR"].rotation_euler.x = r_rot
+            pb["armL"].rotation_euler.x = (r_rot if is_quad else r_rot * 0.38)
+            pb["armR"].rotation_euler.x = (l_rot if is_quad else l_rot * 0.38)
+            pb["tail1"].rotation_euler.z = twag
+            pb["tail2"].rotation_euler.z = twag * 1.4
         key_all(f)
 
 def anim_attack():
-    # Wind-up back -> fierce chomp/club slam forward -> recover
     reset_pose(); key_all(1)
     reset_pose()
     pb["hips"].location.z = H * 0.05
-    pb["spine"].rotation_euler.x = -0.28
+    pb["spine"].rotation_euler.x = -0.26
     pb["head"].rotation_euler.x = -0.22
-    pb["armL"].rotation_euler.x = -0.55
-    pb["armR"].rotation_euler.x = -0.55
-    pb["tail1"].rotation_euler.x = 0.22
+    if not is_tank:
+        pb["armL"].rotation_euler.x = -0.55
+        pb["armR"].rotation_euler.x = -0.55
+        pb["tail1"].rotation_euler.x = 0.22
     key_all(7)
     reset_pose()
-    pb["hips"].location.y = -D * 0.08
+    pb["hips"].location.y = -D * 0.09
     pb["spine"].rotation_euler.x = 0.42
     pb["head"].rotation_euler.x = 0.25
-    pb["armL"].rotation_euler.x = 0.65
-    pb["armR"].rotation_euler.x = 0.65
-    pb["tail1"].rotation_euler.x = -0.25
+    if not is_tank:
+        pb["armL"].rotation_euler.x = 0.65
+        pb["armR"].rotation_euler.x = 0.65
+        pb["tail1"].rotation_euler.x = -0.25
     key_all(14)
     reset_pose(); key_all(24)
 
 def anim_jump():
     reset_pose(); key_all(1)
-    reset_pose(); pb["hips"].location.z = -H * 0.06; pb["legL"].rotation_euler.x = 0.3; pb["legR"].rotation_euler.x = 0.3; key_all(5)
-    reset_pose(); pb["hips"].location.z = H * 0.22; pb["legL"].rotation_euler.x = -0.45; pb["legR"].rotation_euler.x = -0.45; pb["tail1"].rotation_euler.x = -0.25; key_all(13)
+    reset_pose(); pb["hips"].location.z = -H * 0.06; pb["legL"].rotation_euler.x = 0.28; pb["legR"].rotation_euler.x = 0.28; key_all(5)
+    reset_pose(); pb["hips"].location.z = H * 0.20; pb["legL"].rotation_euler.x = -0.42; pb["legR"].rotation_euler.x = -0.42; key_all(13)
     reset_pose(); key_all(22)
 
-make_action("TRex_Idle", anim_idle)
-make_action("TRex_Run", anim_run)
-make_action("TRex_Attack", anim_attack)
-make_action("TRex_Jump", anim_jump)
+make_action("Dino_Idle", anim_idle)
+make_action("Dino_Run", anim_run)
+make_action("Dino_Attack", anim_attack)
+make_action("Dino_Jump", anim_jump)
 
 bpy.ops.object.mode_set(mode='OBJECT')
 
