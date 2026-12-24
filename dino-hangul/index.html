@@ -3,35 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>공룡한글 · 별빛 아케이드</title>
+<title>공룡한글 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--bg:#e9f8ee;--card:#fffdf7;--ink:#2d3436;--accent:#ff9f1c;--mint:#2ec4b6;--line:#c9e4d2}
+:root{--bg:#dff5e1;--card:#fffdf7;--ink:#2d3436;--accent:#ff9f1c;--mint:#2ec4b6;--line:#c9e4d2}
 body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f5f0ff;--accent:#ffb3d1;--mint:#8df0d4;--line:#463f85}
 html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;overflow-y:auto}
 .scr.on{display:flex}
-.panel{background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;box-shadow:0 12px 36px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
-.btn{border:none;border-radius:14px;padding:11px 18px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
-.btn:active{transform:scale(.96)}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;box-shadow:0 12px 36px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
+.btn{border:none;border-radius:14px;padding:11px 18px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-main{background:linear-gradient(180deg,#ffd166,#f4a261);color:#3b2000}
 .btn-mint{background:var(--mint);color:#0f2e2b}
 .btn-dark{background:rgba(120,130,160,.2);color:var(--ink);border:1.5px solid var(--line)}
-
-.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;max-height:200px;overflow-y:auto}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:190px;overflow-y:auto}
 .rc{background:rgba(120,140,160,.1);border:2px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center;cursor:pointer;font-size:11.5px;font-weight:800}
-.rc.on{border-color:var(--accent);background:rgba(255,159,28,.18)}
+.rc.on{border-color:var(--accent);background:rgba(255,159,28,.2)}
+.dot{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;border:2px solid rgba(0,0,0,.2)}
 .v-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .vc{background:rgba(120,140,160,.1);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:900}
 .vc.on{border-color:var(--mint);background:rgba(46,196,182,.2)}
 
-/* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
 #hud.on{display:block}
-.h-tl{position:fixed;top:12px;left:12px;background:rgba(20,28,42,.82);color:#fff;padding:8px 13px;border-radius:16px;font-size:12.5px;font-weight:800;border:1.5px solid rgba(255,255,255,.2)}
-.h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#222;padding:9px 18px;border-radius:999px;font-size:17px;font-weight:900;border:2.5px solid #ff9f1c;pointer-events:auto;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap}
+.h-tl{position:fixed;top:12px;left:12px;background:rgba(20,28,42,.84);color:#fff;padding:8px 13px;border-radius:16px;font-size:12.5px;font-weight:800;border:1.5px solid rgba(255,255,255,.2)}
+.h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#222;padding:9px 20px;border-radius:999px;font-size:17px;font-weight:900;border:2.5px solid #ff9f1c;pointer-events:auto;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .h-tr{position:fixed;top:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:auto}
 #mini{width:92px;height:92px;border-radius:50%;border:2.5px solid rgba(255,255,255,.65);background:rgba(15,30,45,.75)}
 .h-bc{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(340px,76vw);display:flex;flex-direction:column;gap:5px}
@@ -39,65 +38,53 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 .bar>div{height:100%;transition:width .15s}
 .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#fff}
 .h-br{position:fixed;right:16px;bottom:18px;display:flex;gap:10px;pointer-events:auto}
-.act-btn{width:62px;height:62px;border-radius:50%;border:2.5px solid #fff;font-weight:900;font-size:13px;color:#fff;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.act-btn{width:62px;height:62px;border-radius:50%;border:2.5px solid #fff;font-weight:900;font-size:13px;color:#fff;cursor:pointer}
 .dex-grid{display:flex;flex-wrap:wrap;gap:6px;max-height:280px;overflow-y:auto}
 .dex-ch{padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);font-weight:900;font-size:14px;opacity:.4}
 .dex-ch.got{opacity:1;background:var(--accent);color:#2b1600}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
-
+<canvas id="gl"></canvas>
 <div id="scr-title" class="scr on">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
-      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🦕 테마: 공룡한글</button>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">테마: 공룡한글 3D</button>
     </div>
     <div style="text-align:center">
-      <div style="font-size:13px;font-weight:800;opacity:.8">글자를 먹고 쑥쑥 자라요</div>
-      <h1 id="t-h1" style="font-size:30px;font-weight:900;margin-top:2px">🦕 공룡 한글</h1>
+      <div style="font-size:13px;font-weight:800;opacity:.8">3D 마을에서 글자를 먹고 쑥쑥 자라요</div>
+      <h1 id="t-h1" style="font-size:30px;font-weight:900">공룡 한글 3D</h1>
     </div>
-    <div style="font-size:12.5px;font-weight:900">1. 공룡 선택 (20종 · Lv.1→10→20→30→40 5단 진화)</div>
+    <div style="font-size:12.5px;font-weight:900">1. 3D 공룡 선택 (20종 · Lv.1→10→20→30→40 5단 진화)</div>
     <div class="roster" id="roster"></div>
     <div style="font-size:12.5px;font-weight:900">2. 마을 선택</div>
-    <div class="v-row" id="v-row">
-      <div class="vc on" data-v="hangul">🌸 한글 마을<div style="font-size:11px;opacity:.8">가나다·ㄱㄴㄷ·낱말</div></div>
-      <div class="vc" data-v="number">🔢 숫자 마을<div style="font-size:11px;opacity:.8">1~20·더하기</div></div>
-      <div class="vc" data-v="english">🔤 ABC 마을<div style="font-size:11px;opacity:.8">ABC·영단어</div></div>
+    <div class="v-row">
+      <div class="vc on" data-v="hangul">한글 마을<div style="font-size:11px;opacity:.8">가나다·ㄱㄴㄷ·낱말</div></div>
+      <div class="vc" data-v="number">숫자 마을<div style="font-size:11px;opacity:.8">1~20·더하기</div></div>
+      <div class="vc" data-v="english">ABC 마을<div style="font-size:11px;opacity:.8">ABC·영단어</div></div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-main" id="btn-go" style="flex:2;font-size:16px">▶ 게임 시작 (친구 봇과 함께)</button>
-      <button class="btn btn-mint" id="btn-dex" style="flex:1">📖 글자 도감</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-main" id="btn-go" style="flex:2;font-size:16px">▶ 3D 마을 출발</button>
+      <button class="btn btn-mint" id="btn-dex" style="flex:1">글자 도감</button>
     </div>
   </div>
 </div>
-
 <div id="scr-dex" class="scr">
   <div class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2>📖 글자 도감</h2>
-      <button class="btn btn-dark" id="dex-close" style="padding:7px 14px">닫기</button>
-    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>글자 도감</h2><button class="btn btn-dark" id="dex-close" style="padding:7px 14px">닫기</button></div>
     <div id="dex-cnt" style="font-size:13px;font-weight:800"></div>
     <div class="dex-grid" id="dex-grid"></div>
   </div>
 </div>
-
 <div id="hud">
-  <div class="h-tl">
-    <div id="h-name">Lv.1 렉시 (아기)</div>
-    <div id="h-next" style="font-size:11px;color:#ffd166">다음 진화: Lv.10 형</div>
-  </div>
-  <div class="h-tc" id="h-mission" title="클릭하거나 R키로 다시 듣기">[가] 를 찾으세요! 🔊</div>
-  <div class="h-tr">
-    <canvas id="mini" width="92" height="92"></canvas>
-    <button class="btn btn-dark" id="btn-home" style="padding:8px 12px;background:rgba(20,28,42,.85);color:#fff">🏠</button>
-  </div>
+  <div class="h-tl"><div id="h-name">Lv.1 렉시 (아기)</div><div id="h-next" style="font-size:11px;color:#ffd166">다음 진화: Lv.10 형</div></div>
+  <div class="h-tc" id="h-mission">[가] 를 찾으세요! (클릭/R 듣기)</div>
+  <div class="h-tr"><canvas id="mini" width="92" height="92"></canvas><button class="btn btn-dark" id="btn-home" style="padding:8px 12px;background:rgba(20,28,42,.85);color:#fff">홈</button></div>
   <div class="h-bc">
     <div class="bar"><div id="hp-f" style="width:100%;background:#ff5964"></div><span id="hp-t">HP 110/110</span></div>
     <div class="bar"><div id="xp-f" style="width:0%;background:#4cc9f0"></div><span id="xp-t">EXP 0 / 36</span></div>
-    <div style="text-align:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000">WASD 이동 · Shift 달리기 · Space 점프 · Q 포효 스킬 · R 소리 다시듣기</div>
+    <div style="text-align:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000">WASD 이동 · Shift 달리기 · Space 점프 · Q 포효 · R 다시듣기</div>
   </div>
   <div class="h-br">
     <button class="act-btn" id="b-q" style="background:linear-gradient(180deg,#ff9f1c,#e76f51)">Q<br>스킬</button>
@@ -110,260 +97,230 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 'use strict';
 const SAVE_KEY = 'dino_hangul_v1';
 const ROSTER = [
-  ['렉시','🦖','#52b788','대지의 포효'],['스윕','🦎','#4ea8de','질풍 대시'],['트리톤','🦕','#2ec4b6','삼뿔 돌진'],['가시로','🐊','#f4a261','가시 방어'],['롱이','🦒','#90be6d','하늘 박치기'],
-  ['스파이크','🐉','#e76f51','꼬리 강타'],['철퇴','🐢','#6d597a','갑옷 충격'],['윙고','🦅','#48bfe3','날개 폭풍'],['고르돈','🦖','#e63946','화염 숨결'],['쿵가','🐘','#bc6c25','대지 진동'],
-  ['이그니스','🔥','#ff595e','용암 파동'],['맘모','🦣','#8d99ae','빙하 돌격'],['송곳니','🐅','#ff9f1c','번개 도약'],['루나','🐺','#9b5de5','달빛 울음'],['크로코','🐊','#38b000','물보라'],
-  ['꼬북대왕','🐢','#0096c7','파도 방패'],['볼카노','🌋','#d90429','화산 폭발'],['프로스트','❄️','#4cc9f0','얼음 고리'],['썬더','⚡','#ffd166','천둥 벼락'],['뮤톤','🌟','#f72585','별빛 파동']
+  ['렉시','#52b788'],['스윕','#4ea8de'],['트리톤','#2ec4b6'],['가시로','#f4a261'],['롱이','#90be6d'],
+  ['스파이크','#e76f51'],['철퇴','#6d597a'],['윙고','#48bfe3'],['고르돈','#e63946'],['쿵가','#bc6c25'],
+  ['이그니스','#ff595e'],['맘모','#8d99ae'],['송곳니','#ff9f1c'],['루나','#9b5de5'],['크로코','#38b000'],
+  ['꼬북대왕','#0096c7'],['볼카노','#d90429'],['프로스트','#4cc9f0'],['썬더','#ffd166'],['뮤톤','#f72585']
 ];
-const EVO_NAMES = ['아기','형','어른','왕','신'];
+const EVOS = ['아기','형','어른','왕','신'];
 const POOLS = {
-  hangul: ['가','나','다','라','마','바','사','아','자','차','카','타','파','하','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','공룡','사과','별빛','바다','구름'],
-  number: ['1','2','3','4','5','6','7','8','9','10','11','12','15','20','1+1=2','2+2=4','3+2=5','4+3=7','5+5=10'],
-  english: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','CAT','DOG','DINO','STAR','SUN']
+  hangul:['가','나','다','라','마','바','사','아','자','차','카','타','파','하','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','공룡','사과','별빛','바다'],
+  number:['1','2','3','4','5','6','7','8','9','10','12','15','20','1+1','2+2','3+2','4+3','5+5'],
+  english:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','CAT','DOG','DINO','STAR']
 };
-
 let SAVE = { theme:'original', dino:0, village:'hangul', dex:{} };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+function speak(txt) { try { if (!window.speechSynthesis) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = SAVE.village === 'english' ? 'en-US' : 'ko-KR'; window.speechSynthesis.speak(u); } catch (e) {} }
 
-function speak(txt) {
-  try {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = SAVE.village === 'english' ? 'en-US' : 'ko-KR';
-    u.rate = 0.95;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
+/* Three.js 3D 씬 */
+const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbce8ff);
+scene.fog = new THREE.Fog(0xbce8ff, 35, 115);
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.2, 180);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3b6e4c, 1.15));
+const sun = new THREE.DirectionalLight(0xfff5cc, 1.2); sun.position.set(30, 50, 20); scene.add(sun);
+
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x8fd694 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat);
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+// 3D 한옥 지붕 & 벚꽃 나무 & 버섯 장식
+const propsG = new THREE.Group(); scene.add(propsG);
+for (let i = 0; i < 36; i++) {
+  const x = (Math.random() - 0.5) * 140, z = (Math.random() - 0.5) * 140;
+  if (Math.hypot(x, z) < 12) continue;
+  if (i % 4 === 0) {
+    // 3D 한옥 집
+    const h = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 4), new THREE.MeshLambertMaterial({ color: 0xfff3e0 })); wall.position.y = 1.5;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.3, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0x455a64 })); roof.position.y = 4.1; roof.rotation.y = Math.PI / 4;
+    h.add(wall, roof); h.position.set(x, 0, z); propsG.add(h);
+  } else {
+    // 3D 벚꽃 나무
+    const tr = new THREE.Group();
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.2, 6), new THREE.MeshLambertMaterial({ color: 0x7f4f24 })); st.position.y = 1.6;
+    const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1), new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0xffb3c6 : 0x6ab04c })); lf.position.y = 4.2;
+    tr.add(st, lf); tr.position.set(x, 0, z); propsG.add(tr);
+  }
 }
 
-const WORLD = 900;
-let playing = false, keys = {}, cam = { x: 0, y: 0 };
-let player, bots = [], blocks = [], props = [], rings = [], mission = '가';
+function buildDino3D(hex) {
+  const g = new THREE.Group(), mat = new THREE.MeshPhongMaterial({ color: hex, shininess: 40 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 1.7), mat); body.position.y = 1.1; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 1.05), mat); head.position.set(0, 2.0, 0.85); g.add(head);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.4, 6), mat); tail.rotation.x = -Math.PI / 2; tail.position.set(0, 1.1, -1.4); g.add(tail);
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.75, 0.4), mat); legL.position.set(-0.35, 0.38, 0.2);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.75, 0.4), mat); legR.position.set(0.35, 0.38, 0.2);
+  g.add(legL, legR); g.userData = { legL, legR, tail };
+  [-0.3, 0.3].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0x16152c }));
+    eye.position.set(ex, 2.18, 1.38); g.add(eye);
+  });
+  return g;
+}
 
+function makeCubeMesh(ch, isTarget) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const cx = c.getContext('2d');
+  cx.fillStyle = isTarget ? '#ffd166' : '#ffffff'; cx.fillRect(0, 0, 128, 128);
+  cx.strokeStyle = isTarget ? '#ff595e' : '#4cc9f0'; cx.lineWidth = 12; cx.strokeRect(6, 6, 116, 116);
+  cx.fillStyle = '#1b1b2f'; cx.font = '900 54px "Malgun Gothic",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(ch, 64, 68);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), new THREE.MeshLambertMaterial({ map: tex }));
+  m.position.y = 1.3; return m;
+}
+
+const BOUND = 65;
+let playing = false, keys = {}, player = null, pMesh = null, bots = [], blocks = [], rings = [], mission = '가';
 function evoStage(lv) { return lv >= 40 ? 4 : lv >= 30 ? 3 : lv >= 20 ? 2 : lv >= 10 ? 1 : 0; }
 function needExp(lv) { return 36 + (lv - 1) * 18; }
 
+function clearWorld() {
+  if (pMesh) scene.remove(pMesh);
+  bots.forEach(b => scene.remove(b.mesh));
+  blocks.forEach(b => scene.remove(b.mesh));
+  rings.forEach(r => scene.remove(r.mesh));
+  bots = []; blocks = []; rings = [];
+}
+
 function startPlay() {
+  clearWorld();
   const d = ROSTER[SAVE.dino];
-  player = { x: 0, y: 0, vx: 0, vy: 0, z: 0, vz: 0, lv: 1, exp: 0, hp: 110, maxHp: 110, qCd: 0, name: d[0], em: d[1], c: d[2], skill: d[3] };
-  bots = Array.from({ length: 4 }, (_, i) => {
-    const bd = ROSTER[(SAVE.dino + i * 3 + 2) % ROSTER.length];
-    return { x: (Math.random() - 0.5) * 600, y: (Math.random() - 0.5) * 600, vx: 0, vy: 0, em: bd[1], name: bd[0], c: bd[2], tx: 0, ty: 0, cd: 0 };
-  });
-  props = Array.from({ length: 40 }, (_, i) => ({
-    x: (Math.random() - 0.5) * WORLD * 1.7, y: (Math.random() - 0.5) * WORLD * 1.7,
-    em: i % 4 === 0 ? '🏯' : i % 4 === 1 ? '🌸' : i % 4 === 2 ? '🍄' : '🐑'
-  }));
-  blocks = []; rings = [];
-  spawnBlocks();
-  pickMission();
-  playing = true;
-  document.getElementById('scr-title').classList.remove('on');
-  document.getElementById('hud').classList.add('on');
-  updateHUD();
+  player = { x:0, z:0, y:0, vy:0, rot:0, lv:1, exp:0, hp:110, maxHp:110, qCd:0, name:d[0], c:d[1] };
+  pMesh = buildDino3D(d[1]); scene.add(pMesh);
+  for (let i = 0; i < 4; i++) {
+    const bd = ROSTER[(SAVE.dino + i * 3 + 2) % ROSTER.length], m = buildDino3D(bd[1]);
+    const bx = (Math.random() - 0.5) * 50, bz = (Math.random() - 0.5) * 50; m.position.set(bx, 0, bz); scene.add(m);
+    bots.push({ x:bx, z:bz, tx:bx, tz:bz, cd:1, mesh:m });
+  }
+  spawnBlocks(); pickMission();
+  playing = true; document.getElementById('scr-title').classList.remove('on'); document.getElementById('hud').classList.add('on'); updateHUD();
 }
 
 function spawnBlocks() {
   const pool = POOLS[SAVE.village];
   while (blocks.length < 22) {
     const ch = pool[Math.floor(Math.random() * pool.length)];
-    blocks.push({
-      x: (Math.random() - 0.5) * WORLD * 1.5, y: (Math.random() - 0.5) * WORLD * 1.5,
-      ch, c: `hsl(${Math.random() * 360},78%,62%)`
-    });
+    const x = (Math.random() - 0.5) * 95, z = (Math.random() - 0.5) * 95;
+    const mesh = makeCubeMesh(ch, ch === mission); mesh.position.set(x, 1.3, z); scene.add(mesh);
+    blocks.push({ x, z, ch, mesh });
   }
 }
-
 function pickMission() {
-  const pool = POOLS[SAVE.village];
-  mission = pool[Math.floor(Math.random() * pool.length)];
+  const pool = POOLS[SAVE.village]; mission = pool[Math.floor(Math.random() * pool.length)];
   if (!blocks.some(b => b.ch === mission)) {
-    blocks[0].ch = mission;
-    blocks[0].x = player.x + (Math.random() - 0.5) * 340;
-    blocks[0].y = player.y + (Math.random() - 0.5) * 340;
+    scene.remove(blocks[0].mesh);
+    blocks[0].ch = mission; blocks[0].x = player.x + (Math.random() - 0.5) * 24; blocks[0].z = player.z + (Math.random() - 0.5) * 24;
+    blocks[0].mesh = makeCubeMesh(mission, true); blocks[0].mesh.position.set(blocks[0].x, 1.3, blocks[0].z); scene.add(blocks[0].mesh);
+  } else {
+    blocks.forEach(b => { scene.remove(b.mesh); b.mesh = makeCubeMesh(b.ch, b.ch === mission); b.mesh.position.set(b.x, 1.3, b.z); scene.add(b.mesh); });
   }
-  document.getElementById('h-mission').textContent = `[${mission}] 를 찾으세요! 🔊`;
+  document.getElementById('h-mission').textContent = `[${mission}] 를 찾으세요! (클릭/R 듣기)`;
   speak(mission);
 }
-
 function castQ() {
-  if (!playing || player.qCd > 0) return;
-  player.qCd = 4;
-  rings.push({ x: player.x, y: player.y, r: 20, max: 190, c: player.c });
-  // 주변 정답 블록 자동 끌어당기기
-  for (const b of blocks) {
-    if (b.ch === mission && Math.hypot(b.x - player.x, b.y - player.y) < 220) {
-      b.x = player.x; b.y = player.y;
-    }
-  }
+  if (!playing || player.qCd > 0) return; player.qCd = 4;
+  const rm = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.4, 24), new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide, transparent: true }));
+  rm.rotation.x = -Math.PI / 2; rm.position.set(player.x, 0.3, player.z); scene.add(rm);
+  rings.push({ mesh:rm, s:1 });
+  for (const b of blocks) if (b.ch === mission && Math.hypot(b.x - player.x, b.z - player.z) < 22) { b.x = player.x; b.z = player.z; }
 }
-
 function updateHUD() {
   const st = evoStage(player.lv);
-  document.getElementById('h-name').textContent = `Lv.${player.lv} ${player.name} (${EVO_NAMES[st]})`;
-  document.getElementById('h-next').textContent = st < 4 ? `다음 진화: Lv.${(st + 1) * 10} ${EVO_NAMES[st + 1]}` : '👑 최종 신 단계 달성!';
+  document.getElementById('h-name').textContent = `Lv.${player.lv} ${player.name} (${EVOS[st]})`;
+  document.getElementById('h-next').textContent = st < 4 ? `다음 진화: Lv.${(st + 1) * 10} ${EVOS[st + 1]}` : '최종 신 단계!';
   document.getElementById('hp-f').style.width = `${player.hp / player.maxHp * 100}%`;
   document.getElementById('hp-t').textContent = `HP ${player.hp}/${player.maxHp}`;
-  const ne = needExp(player.lv);
-  document.getElementById('xp-f').style.width = `${Math.min(100, player.exp / ne * 100)}%`;
+  const ne = needExp(player.lv); document.getElementById('xp-f').style.width = `${Math.min(100, player.exp / ne * 100)}%`;
   document.getElementById('xp-t').textContent = `EXP ${player.exp} / ${ne}`;
 }
 
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const mcv = document.getElementById('mini'), mctx = mcv.getContext('2d');
-let W = 0, H = 0;
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-window.addEventListener('resize', resize); resize();
-
+const mctx = document.getElementById('mini').getContext('2d');
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const jelly = SAVE.theme === 'jelly';
-  ctx.fillStyle = jelly ? '#1b1a42' : '#a8e6a3';
-  ctx.fillRect(0, 0, W, H);
-
   if (playing) {
-    // 플레이어 이동
-    let ix = 0, iy = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
-    const mag = Math.hypot(ix, iy); if (mag > 1) { ix /= mag; iy /= mag; }
-    const spd = (keys['ShiftLeft'] || keys['ShiftRight'] ? 330 : 210);
-    player.x = Math.max(-WORLD, Math.min(WORLD, player.x + ix * spd * dt));
-    player.y = Math.max(-WORLD, Math.min(WORLD, player.y + iy * spd * dt));
-    if (player.z > 0 || player.vz > 0) { player.z += player.vz * dt; player.vz -= 780 * dt; if (player.z < 0) { player.z = 0; player.vz = 0; } }
-    if (player.qCd > 0) player.qCd = Math.max(0, player.qCd - dt);
-    cam.x += (player.x - cam.x) * Math.min(1, dt * 6);
-    cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
+    let ix = 0, iz = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+    const m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
+    const spd = (keys['ShiftLeft'] ? 22 : 14);
+    player.x = Math.max(-BOUND, Math.min(BOUND, player.x + ix * spd * dt));
+    player.z = Math.max(-BOUND, Math.min(BOUND, player.z + iz * spd * dt));
+    if (m > 0.1) player.rot = Math.atan2(ix, iz);
+    if (player.y > 0 || player.vy > 0) { player.y += player.vy * dt; player.vy -= 38 * dt; if (player.y < 0) { player.y = 0; player.vy = 0; } }
+    if (player.qCd > 0) player.qCd -= dt;
 
-    // 봇 이동
+    const sc = 0.9 + evoStage(player.lv) * 0.35;
+    pMesh.scale.setScalar(sc); pMesh.position.set(player.x, player.y, player.z); pMesh.rotation.y = player.rot;
+    const sw = m > 0.1 ? Math.sin(now / 90) * 0.6 : 0;
+    pMesh.userData.legL.rotation.x = sw; pMesh.userData.legR.rotation.x = -sw; pMesh.userData.tail.rotation.y = Math.sin(now / 140) * 0.3;
+
+    camera.position.lerp(new THREE.Vector3(player.x, 12 + sc * 3.5, player.z + 15 + sc * 4), Math.min(1, dt * 6));
+    camera.lookAt(player.x, 1.5, player.z);
+
     for (const b of bots) {
-      b.cd -= dt;
-      if (b.cd <= 0) { b.cd = 2.5 + Math.random() * 2; b.tx = (Math.random() - 0.5) * 1000; b.ty = (Math.random() - 0.5) * 1000; }
-      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy);
-      if (d > 10) { b.x += dx / d * 120 * dt; b.y += dy / d * 120 * dt; }
+      b.cd -= dt; if (b.cd <= 0) { b.cd = 3; b.tx = (Math.random() - 0.5) * 80; b.tz = (Math.random() - 0.5) * 80; }
+      const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz);
+      if (d > 1) { b.x += dx / d * 7 * dt; b.z += dz / d * 7 * dt; b.mesh.position.set(b.x, 0, b.z); b.mesh.rotation.y = Math.atan2(dx, dz); }
     }
-
-    // 블록 섭취
-    const pRad = 24 + evoStage(player.lv) * 9;
     for (let i = blocks.length - 1; i >= 0; i--) {
-      const bl = blocks[i];
-      if (Math.hypot(bl.x - player.x, bl.y - player.y) < pRad + 26) {
-        if (bl.ch === mission) {
-          player.exp += 24;
-          SAVE.dex[bl.ch] = true; persist();
-          while (player.exp >= needExp(player.lv)) {
-            player.exp -= needExp(player.lv); player.lv++;
-            player.maxHp = 110 + (player.lv - 1) * 10; player.hp = player.maxHp;
-            rings.push({ x: player.x, y: player.y, r: 15, max: 150, c: '#ffd166' });
-          }
-          blocks.splice(i, 1);
-          spawnBlocks(); pickMission(); updateHUD();
-        }
+      const bl = blocks[i]; bl.mesh.rotation.y += dt * 1.4; bl.mesh.position.y = 1.4 + Math.sin(now / 350 + i) * 0.25;
+      if (Math.hypot(bl.x - player.x, bl.z - player.z) < 2.1 + sc * 0.8 && bl.ch === mission) {
+        player.exp += 24; SAVE.dex[bl.ch] = true; persist();
+        while (player.exp >= needExp(player.lv)) { player.exp -= needExp(player.lv); player.lv++; player.maxHp = 110 + (player.lv - 1) * 10; player.hp = player.maxHp; }
+        scene.remove(bl.mesh); blocks.splice(i, 1); spawnBlocks(); pickMission(); updateHUD();
       }
     }
-
-    // 월드 렌더
-    ctx.save();
-    ctx.translate(W / 2 - cam.x, H / 2 - cam.y);
-    // 격자 길
-    ctx.strokeStyle = jelly ? 'rgba(255,179,209,.12)' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 2;
-    for (let x = -WORLD; x <= WORLD; x += 120) { ctx.beginPath(); ctx.moveTo(x, -WORLD); ctx.lineTo(x, WORLD); ctx.stroke(); }
-    for (let y = -WORLD; y <= WORLD; y += 120) { ctx.beginPath(); ctx.moveTo(-WORLD, y); ctx.lineTo(WORLD, y); ctx.stroke(); }
-
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const pr of props) { ctx.font = '34px sans-serif'; ctx.fillText(pr.em, pr.x, pr.y); }
-
-    // 글자 큐브
-    for (const bl of blocks) {
-      const isTarget = bl.ch === mission;
-      ctx.fillStyle = isTarget ? '#ffd166' : bl.c;
-      ctx.strokeStyle = isTarget ? '#fff' : '#222'; ctx.lineWidth = isTarget ? 4 : 2.5;
-      ctx.beginPath(); ctx.roundRect(bl.x - 24, bl.y - 24, 48, 48, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1b1b2f'; ctx.font = '900 18px "Malgun Gothic",sans-serif';
-      ctx.fillText(bl.ch, bl.x, bl.y);
-    }
-
-    // 스킬 파동
     for (let i = rings.length - 1; i >= 0; i--) {
-      const rg = rings[i]; rg.r += 320 * dt;
-      ctx.strokeStyle = rg.c; ctx.lineWidth = 5; ctx.globalAlpha = Math.max(0, 1 - rg.r / rg.max);
-      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1;
-      if (rg.r >= rg.max) rings.splice(i, 1);
+      const rg = rings[i]; rg.s += dt * 18; rg.mesh.scale.setScalar(rg.s); rg.mesh.material.opacity = Math.max(0, 1 - rg.s / 14);
+      if (rg.s >= 14) { scene.remove(rg.mesh); rings.splice(i, 1); }
     }
-
-    // 친구 봇
-    for (const b of bots) {
-      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(b.x, b.y + 18, 16, 7, 0, 0, 6.28); ctx.fill();
-      ctx.font = '32px sans-serif'; ctx.fillText(b.em, b.x, b.y);
-      ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(b.name, b.x, b.y - 26);
-    }
-
-    // 플레이어
-    ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.beginPath(); ctx.ellipse(player.x, player.y + pRad * 0.7, pRad * 0.8, pRad * 0.32, 0, 0, 6.28); ctx.fill();
-    ctx.font = `${Math.round(pRad * 1.7)}px sans-serif`;
-    ctx.fillText(jelly ? '🌟' : player.em, player.x, player.y - player.z);
-    ctx.restore();
-
-    // 미니맵
     mctx.clearRect(0, 0, 92, 92);
-    for (const bl of blocks) {
-      const mx = 46 + (bl.x - player.x) / 16, my = 46 + (bl.y - player.y) / 16;
-      if (Math.hypot(mx - 46, my - 46) < 42) {
-        mctx.fillStyle = bl.ch === mission ? '#ffd166' : '#8ef0ff';
-        mctx.beginPath(); mctx.arc(mx, my, bl.ch === mission ? 4.5 : 2.2, 0, 6.28); mctx.fill();
-      }
-    }
+    blocks.forEach(bl => { const mx = 46 + (bl.x - player.x) * 0.7, my = 46 + (bl.z - player.z) * 0.7; if (Math.hypot(mx - 46, my - 46) < 42) { mctx.fillStyle = bl.ch === mission ? '#ffd166' : '#8ef0ff'; mctx.beginPath(); mctx.arc(mx, my, bl.ch === mission ? 4.5 : 2.2, 0, 6.28); mctx.fill(); } });
     mctx.fillStyle = '#ff5964'; mctx.beginPath(); mctx.arc(46, 46, 4, 0, 6.28); mctx.fill();
+  } else {
+    camera.position.set(Math.sin(now / 2600) * 28, 16, Math.cos(now / 2600) * 28); camera.lookAt(0, 2, 0);
   }
+  renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 
 function renderTitle() {
   const jelly = SAVE.theme === 'jelly';
   document.body.classList.toggle('theme-jelly', jelly);
-  document.getElementById('t-h1').textContent = jelly ? '🌟 별빛 공룡 한글' : '🦕 공룡 한글';
-  document.getElementById('btn-theme').textContent = jelly ? '✨ 테마: 젤리마을' : '🦕 테마: 공룡한글';
-  document.getElementById('roster').innerHTML = ROSTER.map((r, i) =>
-    `<div class="rc ${i === SAVE.dino ? 'on' : ''}" data-i="${i}"><div style="font-size:24px">${r[1]}</div><div>${r[0]}</div></div>`
-  ).join('');
+  scene.background.setHex(jelly ? 0x1a1b3d : 0xbce8ff);
+  scene.fog.color.setHex(jelly ? 0x1a1b3d : 0xbce8ff);
+  groundMat.color.setHex(jelly ? 0x262154 : 0x8fd694);
+  document.getElementById('t-h1').textContent = jelly ? '별빛 공룡 한글 3D' : '공룡 한글 3D';
+  document.getElementById('btn-theme').textContent = jelly ? '테마: 젤리마을 3D' : '테마: 공룡한글 3D';
+  document.getElementById('roster').innerHTML = ROSTER.map((r, i) => `<div class="rc ${i === SAVE.dino ? 'on' : ''}" data-i="${i}"><div class="dot" style="background:${r[1]}"></div>${r[0]}</div>`).join('');
   document.querySelectorAll('.rc').forEach(el => el.onclick = () => { SAVE.dino = +el.dataset.i; persist(); renderTitle(); });
-  document.querySelectorAll('.vc').forEach(el => {
-    el.classList.toggle('on', el.dataset.v === SAVE.village);
-    el.onclick = () => { SAVE.village = el.dataset.v; persist(); renderTitle(); };
-  });
+  document.querySelectorAll('.vc').forEach(el => { el.classList.toggle('on', el.dataset.v === SAVE.village); el.onclick = () => { SAVE.village = el.dataset.v; persist(); renderTitle(); }; });
 }
-
 document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); renderTitle(); };
 document.getElementById('btn-go').onclick = startPlay;
 document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
 document.getElementById('h-mission').onclick = () => speak(mission);
 document.getElementById('b-q').onclick = castQ;
-document.getElementById('b-sp').onclick = () => { if (playing && player.z === 0) player.vz = 320; };
+document.getElementById('b-sp').onclick = () => { if (playing && player.y === 0) player.vy = 16; };
 document.getElementById('btn-dex').onclick = () => {
   const all = [...POOLS.hangul, ...POOLS.number, ...POOLS.english];
-  const got = all.filter(c => SAVE.dex[c]).length;
-  document.getElementById('dex-cnt').textContent = `수집한 글자: ${got} / ${all.length}`;
+  document.getElementById('dex-cnt').textContent = `수집한 글자: ${all.filter(c => SAVE.dex[c]).length} / ${all.length}`;
   document.getElementById('dex-grid').innerHTML = all.map(c => `<div class="dex-ch ${SAVE.dex[c] ? 'got' : ''}">${c}</div>`).join('');
-  document.getElementById('scr-title').classList.remove('on');
-  document.getElementById('scr-dex').classList.add('on');
+  document.getElementById('scr-title').classList.remove('on'); document.getElementById('scr-dex').classList.add('on');
 };
 document.getElementById('dex-close').onclick = () => { document.getElementById('scr-dex').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); };
-
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (!playing) return;
-  if (e.code === 'Space' && player.z === 0) { e.preventDefault(); player.vz = 320; }
-  if (e.code === 'KeyQ') castQ();
-  if (e.code === 'KeyR') speak(mission);
-});
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.addEventListener('keydown', e => { keys[e.code] = true; if (!playing) return; if (e.code === 'Space' && player.y === 0) { e.preventDefault(); player.vy = 16; } if (e.code === 'KeyQ') castQ(); if (e.code === 'KeyR') speak(mission); });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-renderTitle();
-requestAnimationFrame(loop);
+renderTitle(); requestAnimationFrame(loop);
 })();
 </script>
 </body>
