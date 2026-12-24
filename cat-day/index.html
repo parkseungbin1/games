@@ -19,57 +19,41 @@ body.theme-jelly{
   color:#f5f1ff;
 }
 html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--outer);color:var(--ink);display:flex;justify-content:center;align-items:center}
-#app{width:100%;max-width:520px;height:100dvh;max-height:920px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(60,30,10,.18)}
+#app{width:100%;max-width:520px;height:100dvh;max-height:920px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(60,30,10,.2)}
 @media(min-width:540px){#app{border-radius:26px;height:96dvh;border:3px solid var(--shadow)}}
-
 .scr{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
 .scr.on{display:flex}
-.btn{border:2.5px solid var(--ink);border-radius:16px;font-family:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);background:var(--card)}
+.btn{border:2.5px solid var(--ink);border-radius:16px;font-family:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);background:var(--card);text-decoration:none}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.btn-pink{background:var(--pink);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn-pink{background:var(--pink);color:#fff}
 body.theme-jelly .btn-pink{color:#2c1438}
 .btn-yel{background:var(--yellow);color:#4a3000}
 .btn-mint{background:var(--mint);color:#174238}
 .pill{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:900;display:inline-flex;align-items:center;gap:4px}
 
-/* 타이틀 */
-#scr-title{padding:18px;align-items:center;justify-content:space-between;background:radial-gradient(circle at 50% 25%,rgba(255,217,184,.45),transparent 65%)}
-body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(255,179,209,.18),transparent 65%)}
+#scr-title{padding:18px;align-items:center;justify-content:space-between;background:radial-gradient(circle at 50% 25%,rgba(255,217,184,.48),transparent 65%)}
 .t-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .t-mid{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .t-tag{background:var(--peach);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:900}
-.t-mid h1{font-size:34px;font-weight:900;letter-spacing:-.02em}
-.bubble{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:8px 16px;font-size:14px;font-weight:800;position:relative;box-shadow:0 3px 0 var(--shadow)}
+.t-mid h1{font-size:34px;font-weight:900}
+.bubble{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:8px 16px;font-size:14px;font-weight:800;box-shadow:0 3px 0 var(--shadow)}
 .t-cat{width:170px;height:175px;animation:catBob 2.4s ease-in-out infinite}
 @keyframes catBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .t-btns{width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
 .t-btns .btn{padding:13px;font-size:16px}
 .t-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-/* 월드 / 챕터 선택 */
 .topbar{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--shadow);background:var(--card)}
 .topbar h2{font-size:17px;font-weight:900;flex:1}
 .scroll-area{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-.w-card{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:16px;cursor:pointer;box-shadow:0 5px 0 var(--shadow);display:flex;align-items:center;gap:14px;transition:transform .12s}
-.w-card:active{transform:scale(.98)}
-.w-ico{font-size:40px;width:64px;height:64px;border-radius:16px;background:var(--peach);display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);flex-shrink:0}
-.ch-card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:12px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);display:flex;gap:12px;align-items:center}
-.ch-thumb{width:76px;height:90px;border-radius:12px;border:2px solid var(--ink);overflow:hidden;flex-shrink:0;background:var(--peach)}
-.ch-info{flex:1;display:flex;flex-direction:column;gap:4px}
-.ch-badge{font-size:11px;font-weight:900;color:var(--pink-d)}
-.ch-title{font-size:15.5px;font-weight:900}
-.ch-meta{font-size:12px;opacity:.8;display:flex;justify-content:space-between;align-items:center}
-
-/* 스토리 인트로 */
-#scr-intro{background:var(--bg)}
+.w-card,.ch-card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);display:flex;align-items:center;gap:12px}
+.ch-thumb{width:76px;height:86px;border-radius:12px;border:2px solid var(--ink);overflow:hidden;flex-shrink:0;background:var(--peach)}
 .intro-body{flex:1;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-.intro-lines{min-height:92px;display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:800;line-height:1.5}
-.intro-line{opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.intro-line{opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;font-size:15px;font-weight:800;line-height:1.5}
 .intro-line.show{opacity:1;transform:none}
-.intro-items{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:380px}
-.mini-chip{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:800}
+.intro-items{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:400px}
+.mini-chip{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:3px 7px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
 
-/* 플레이 화면 */
 #scr-play{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 12px,rgba(236,210,185,.25) 12px,rgba(236,210,185,.25) 24px)}
 .play-top{padding:8px 10px;display:flex;align-items:center;gap:7px;background:var(--card);border-bottom:2.5px solid var(--ink);z-index:5}
 .meter-wrap{flex:1;display:flex;flex-direction:column;gap:3px}
@@ -77,8 +61,7 @@ body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(25
 .meter-bar{height:10px;border-radius:999px;background:rgba(0,0,0,.1);border:1.5px solid var(--ink);overflow:hidden}
 .meter-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));transition:width .25s}
 .timer-pill{font-size:13px;font-weight:900;padding:4px 9px;border-radius:12px;background:var(--peach);border:2px solid var(--ink)}
-.timer-pill.low{background:#ff5c77;color:#fff;animation:pulse .55s infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.timer-pill.low{background:#ff5c77;color:#fff}
 
 .board-wrap{flex:1;position:relative;overflow:hidden;touch-action:none}
 .board-wrap.shake{animation:shake .28s}
@@ -86,57 +69,47 @@ body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(25
 #board{position:absolute;left:0;top:0;transform-origin:0 0;cursor:pointer}
 .zoom-ctrls{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;z-index:6}
 .zoom-ctrls button{width:36px;height:36px;border-radius:12px;font-size:18px}
-#combo-banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#422800;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:900;display:none;z-index:6;box-shadow:0 3px 0 var(--ink)}
+#combo-banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#422800;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:900;display:none;z-index:6}
 #combo-banner.on{display:block}
 #fx-layer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
-.fx-float{position:absolute;font-weight:900;font-size:16px;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;animation:floatUp .9s forwards;white-space:nowrap}
-@keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.85)}30%{transform:translate(-50%,-16px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
+.fx-float{position:absolute;font-weight:900;font-size:17px;text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;animation:floatUp .9s forwards;white-space:nowrap}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.85)}30%{transform:translate(-50%,-16px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 
-/* 하단 트레이 */
-.tray{background:var(--card);border-top:2.5px solid var(--ink);padding:8px;display:flex;align-items:center;gap:7px;z-index:5;position:relative}
-#cat-quote{position:absolute;left:10px;top:-34px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:800;max-width:290px;display:none;box-shadow:0 2px 0 var(--shadow)}
+.tray{background:var(--card);border-top:2.5px solid var(--ink);padding:7px;display:flex;align-items:center;gap:7px;z-index:5;position:relative}
+#cat-quote{position:absolute;left:10px;top:-34px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:800;display:none;box-shadow:0 2px 0 var(--shadow)}
 #cat-quote.on{display:block}
-.tray-cat{width:64px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform .3s}
+.tray-cat{width:62px;height:66px;flex-shrink:0}
 .chip-grid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .chip-grid.six{grid-template-columns:repeat(6,1fr)}
-.chip{background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9.5px;font-weight:800;text-align:center;line-height:1.1;transition:opacity .2s,transform .2s}
-.chip .ic{font-size:16px;line-height:1.1}
-.chip.done{opacity:.32;text-decoration:line-through;background:var(--mint)}
+.chip{background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;font-weight:800;text-align:center;line-height:1.1}
+.chip svg{width:24px;height:24px}
+.chip.done{opacity:.3;text-decoration:line-through;background:var(--mint)}
 .chip.hinted{background:var(--yellow);transform:scale(1.08);box-shadow:0 0 10px #ffd166}
-.hint-btn{width:54px;height:68px;flex-direction:column;font-size:11px;padding:4px;line-height:1.2;flex-shrink:0}
+.hint-btn{width:54px;height:66px;flex-direction:column;font-size:11px;padding:4px;line-height:1.2;flex-shrink:0}
 
-/* 모달 */
 .modal-bg{position:absolute;inset:0;background:rgba(28,18,12,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
 .modal-bg.on{display:flex}
 .modal{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:20px;width:100%;max-width:400px;max-height:85%;overflow-y:auto;text-align:center;display:flex;flex-direction:column;gap:11px;box-shadow:0 8px 0 var(--ink)}
-.modal h3{font-size:21px;font-weight:900}
-.stars-big{font-size:34px;letter-spacing:6px;color:#ffd166;text-shadow:0 2px 0 var(--ink)}
 .stat-box{background:var(--bg);border:2px solid var(--shadow);border-radius:14px;padding:10px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
-.dex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
-.dex-c{background:var(--bg);border:2px solid var(--shadow);border-radius:12px;padding:8px 4px;font-size:11.5px;font-weight:800;cursor:pointer}
+.dex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.dex-c{background:var(--bg);border:2px solid var(--shadow);border-radius:12px;padding:8px 4px;font-size:11px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .dex-c.got{border-color:var(--pink-d);background:var(--card)}
 .set-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1.5px solid var(--shadow);font-size:14px;font-weight:800}
-
-/* 숨은 아이템 애니메이션 */
-@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.alive-item{animation:wiggle 1.8s ease-in-out infinite}
-@keyframes hintRing{0%{r:18;opacity:1}100%{r:52;opacity:0}}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.alive-item{animation:wiggle 1.6s ease-in-out infinite}
+@keyframes hintRing{0%{r:18;opacity:1}100%{r:56;opacity:0}}
 .hint-ring{animation:hintRing 1s ease-out infinite}
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- 1. 타이틀 -->
   <div id="scr-title" class="scr on">
     <div class="t-top">
-      <a class="btn" href="../index.html" style="padding:6px 11px;font-size:12px;text-decoration:none">← 아케이드</a>
-      <div style="display:flex;gap:6px">
-        <div class="pill" id="t-stars">★ 0</div>
-        <div class="pill" id="t-coins">💰 50</div>
-      </div>
+      <a class="btn" href="../index.html" style="padding:6px 11px;font-size:12px">← 아케이드</a>
+      <div style="display:flex;gap:6px"><div class="pill" id="t-stars">★ 0</div><div class="pill" id="t-coins">코인 50</div></div>
     </div>
     <div class="t-mid">
-      <div class="t-tag" id="t-tag">숨은그림찾기</div>
+      <div class="t-tag">숨은그림찾기 · 일러스트 에디션</div>
       <h1 id="t-title">고양이의 하루</h1>
       <div class="bubble" id="t-speech">오늘은 무슨 일이 생길까옹?</div>
       <div class="t-cat" id="title-cat"></div>
@@ -144,66 +117,47 @@ body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(25
     <div class="t-btns">
       <button class="btn btn-pink" id="btn-play">▶ 시작하기</button>
       <div class="t-row">
-        <button class="btn btn-mint" id="btn-dex">📖 도감</button>
-        <button class="btn btn-yel" id="btn-set">⚙️ 설정</button>
+        <button class="btn btn-mint" id="btn-dex">도감</button>
+        <button class="btn btn-yel" id="btn-set">설정</button>
       </div>
-      <button class="btn" id="btn-theme-t" style="padding:9px;font-size:13px">🐱 테마: 고양이의 하루</button>
+      <button class="btn" id="btn-theme-t" style="padding:9px;font-size:13px">테마: 고양이의 하루</button>
     </div>
   </div>
 
-  <!-- 2. 월드 선택 -->
   <div id="scr-world" class="scr">
-    <div class="topbar">
-      <button class="btn" id="w-back" style="padding:6px 12px;font-size:13px">←</button>
-      <h2>어디로 갈까요?</h2>
-      <div class="pill" id="w-coins">💰 50</div>
-    </div>
+    <div class="topbar"><button class="btn" id="w-back" style="padding:6px 12px;font-size:13px">←</button><h2>어디로 갈까요?</h2><div class="pill" id="w-coins">코인 50</div></div>
     <div class="scroll-area" id="world-list"></div>
   </div>
 
-  <!-- 3. 챕터 선택 -->
   <div id="scr-chap" class="scr">
-    <div class="topbar">
-      <button class="btn" id="c-back" style="padding:6px 12px;font-size:13px">←</button>
-      <h2 id="c-world-title">🏠 우리 집</h2>
-      <div class="pill" id="c-stars">★ 0/9</div>
-    </div>
+    <div class="topbar"><button class="btn" id="c-back" style="padding:6px 12px;font-size:13px">←</button><h2 id="c-world-title">우리 집</h2><div class="pill" id="c-stars">★ 0/9</div></div>
     <div class="scroll-area" id="chap-list"></div>
   </div>
 
-  <!-- 4. 스토리 인트로 -->
   <div id="scr-intro" class="scr">
-    <div class="topbar">
-      <button class="btn" id="i-back" style="padding:6px 12px;font-size:13px">←</button>
-      <h2 id="i-badge">CHAPTER 1</h2>
-      <button class="btn" id="i-skip" style="padding:6px 12px;font-size:12px">건너뛰기</button>
-    </div>
+    <div class="topbar"><button class="btn" id="i-back" style="padding:6px 12px;font-size:13px">←</button><h2 id="i-badge">CHAPTER 1</h2><button class="btn" id="i-skip" style="padding:6px 12px;font-size:12px">건너뛰기</button></div>
     <div class="intro-body">
       <div id="intro-cat" style="width:140px;height:145px"></div>
       <h3 id="i-title" style="font-size:20px;font-weight:900"></h3>
-      <div class="intro-lines" id="i-lines"></div>
+      <div id="i-lines" style="min-height:84px;display:flex;flex-direction:column;gap:5px"></div>
       <div class="intro-items" id="i-items"></div>
-      <button class="btn btn-pink" id="i-go" style="padding:13px 34px;font-size:16px;margin-top:6px">찾으러 가기!</button>
+      <button class="btn btn-pink" id="i-go" style="padding:13px 34px;font-size:16px">찾으러 가기!</button>
     </div>
   </div>
 
-  <!-- 5. 플레이 -->
   <div id="scr-play" class="scr">
     <div class="play-top">
       <button class="btn" id="p-pause" style="width:36px;height:36px;padding:0;font-size:14px">⏸</button>
       <div class="meter-wrap">
-        <div class="meter-lbl"><span id="p-meter-lbl">🍗 배부름 0/10</span><span id="p-score">0점</span></div>
+        <div class="meter-lbl"><span id="p-meter-lbl">배부름 0/10</span><span id="p-score">0점</span></div>
         <div class="meter-bar"><div class="meter-fill" id="p-meter-fill" style="width:0%"></div></div>
       </div>
       <div class="timer-pill" id="p-timer">4:00</div>
-      <div class="pill" id="p-coins" style="padding:4px 8px;font-size:12px">💰 50</div>
+      <div class="pill" id="p-coins" style="padding:4px 8px;font-size:12px">50C</div>
     </div>
     <div class="board-wrap" id="board-wrap">
       <div id="board"></div>
-      <div class="zoom-ctrls">
-        <button class="btn" id="z-in">+</button>
-        <button class="btn" id="z-out">−</button>
-      </div>
+      <div class="zoom-ctrls"><button class="btn" id="z-in">+</button><button class="btn" id="z-out">−</button></div>
       <div id="combo-banner"></div>
       <div id="fx-layer"></div>
     </div>
@@ -211,49 +165,37 @@ body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(25
       <div id="cat-quote"></div>
       <div class="tray-cat" id="tray-cat"></div>
       <div class="chip-grid" id="chip-grid"></div>
-      <button class="btn btn-yel hint-btn" id="btn-hint">💡<span id="hint-txt">3 힌트</span></button>
+      <button class="btn btn-yel hint-btn" id="btn-hint"><b>HINT</b><span id="hint-txt">3</span></button>
     </div>
   </div>
 
-  <!-- 일시정지 모달 -->
   <div class="modal-bg" id="m-pause">
     <div class="modal">
-      <h3>잠시 멈춤 🐾</h3>
+      <h3>잠시 멈춤</h3>
       <button class="btn btn-pink" id="mp-res" style="padding:12px">계속하기</button>
       <button class="btn btn-yel" id="mp-re" style="padding:11px">다시 시작</button>
-      <button class="btn" id="mp-theme" style="padding:10px;font-size:13px">🐱 테마 전환</button>
+      <button class="btn" id="mp-theme" style="padding:10px;font-size:13px">테마 전환</button>
       <button class="btn" id="mp-list" style="padding:10px">챕터 목록으로</button>
     </div>
   </div>
-
-  <!-- 클리어 / 실패 모달 -->
-  <div class="modal-bg" id="m-end">
-    <div class="modal" id="end-body"></div>
-  </div>
-
-  <!-- 도감 모달 -->
+  <div class="modal-bg" id="m-end"><div class="modal" id="end-body"></div></div>
   <div class="modal-bg" id="m-dex">
     <div class="modal" style="max-width:440px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3>📖 물건 도감</h3>
-        <button class="btn" id="dex-close" style="padding:5px 12px;font-size:12px">닫기</button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3>물건 도감</h3><button class="btn" id="dex-close" style="padding:5px 12px;font-size:12px">닫기</button></div>
       <div id="dex-tabs" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"></div>
       <div id="dex-stat" style="font-size:12.5px;font-weight:800"></div>
       <div class="dex-grid" id="dex-grid"></div>
       <div id="dex-quote" style="font-size:12.5px;min-height:20px;font-weight:800;color:var(--pink-d)"></div>
     </div>
   </div>
-
-  <!-- 설정 모달 -->
   <div class="modal-bg" id="m-set">
     <div class="modal">
-      <h3>⚙️ 설정</h3>
-      <div class="set-row"><span>🔊 효과음</span><input type="checkbox" id="s-sfx" checked></div>
-      <div class="set-row"><span>🎵 배경음악</span><input type="checkbox" id="s-bgm" checked></div>
-      <div class="set-row"><span>📳 진동</span><input type="checkbox" id="s-vib" checked></div>
-      <div class="set-row"><span>🎨 세계관 테마</span><button class="btn" id="s-theme" style="padding:5px 12px;font-size:12px">고양이의 하루</button></div>
-      <button class="btn btn-pink" id="s-reset" style="padding:10px;margin-top:4px">기록 초기화</button>
+      <h3>설정</h3>
+      <div class="set-row"><span>효과음</span><input type="checkbox" id="s-sfx" checked></div>
+      <div class="set-row"><span>배경음악</span><input type="checkbox" id="s-bgm" checked></div>
+      <div class="set-row"><span>진동</span><input type="checkbox" id="s-vib" checked></div>
+      <div class="set-row"><span>세계관 테마</span><button class="btn" id="s-theme" style="padding:5px 12px;font-size:12px">고양이의 하루</button></div>
+      <button class="btn btn-pink" id="s-reset" style="padding:10px">기록 초기화</button>
       <button class="btn" id="s-close" style="padding:10px">닫기</button>
     </div>
   </div>
@@ -262,47 +204,25 @@ body.theme-jelly #scr-title{background:radial-gradient(circle at 50% 25%,rgba(25
 <script>
 (() => {
 'use strict';
-
-/* ==================== 1. 세이브 & 설정 ==================== */
 const SAVE_KEY = 'catday_save_v1';
-function defaultSave() {
-  return {
-    version: 1, theme: 'original', coins: 50, hints: 3,
-    results: {}, collection: {},
-    settings: { sfx: true, bgm: true, vibrate: true }
-  };
-}
+function defaultSave() { return { version:1, theme:'original', coins:50, hints:3, results:{}, collection:{}, settings:{ sfx:true, bgm:true, vibrate:true } }; }
 let SAVE = defaultSave();
-try {
-  const raw = localStorage.getItem(SAVE_KEY);
-  if (raw) {
-    const p = JSON.parse(raw);
-    SAVE = Object.assign(defaultSave(), p);
-    SAVE.settings = Object.assign(defaultSave().settings, p.settings || {});
-  }
-} catch (e) {}
+try { const r = localStorage.getItem(SAVE_KEY); if (r) { const p = JSON.parse(r); SAVE = Object.assign(defaultSave(), p); SAVE.settings = Object.assign(defaultSave().settings, p.settings || {}); } } catch (e) {}
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
-/* ==================== 2. Web Audio API (SFX + 펜타토닉 BGM) ==================== */
 const Audio = (() => {
-  let ctx = null, bgmInt = null, ni = 0;
+  let ctx = null, ni = 0;
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 587.33];
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    bgmInt = setInterval(() => {
+    setInterval(() => {
       if (!ctx || ctx.state !== 'running' || !SAVE.settings.bgm) return;
-      const now = ctx.currentTime;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(PENTA[ni++ % PENTA.length] * (SAVE.theme === 'jelly' ? 1.12 : 1), now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.032, now + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(now); o.stop(now + 0.3);
+      const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(PENTA[ni++ % PENTA.length], now);
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.03, now + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.3);
     }, 340);
   }
   function sfx(k) {
@@ -310,573 +230,303 @@ const Audio = (() => {
     init(); if (!ctx) return;
     const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.connect(g); g.connect(ctx.destination);
-    if (k === 'found' || k === 'coin') {
-      o.type = 'sine'; o.frequency.setValueAtTime(k === 'coin' ? 880 : 520, now);
-      o.frequency.exponentialRampToValueAtTime(k === 'coin' ? 1320 : 880, now + 0.12);
-      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      o.start(now); o.stop(now + 0.17);
-    } else if (k === 'wrong') {
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.linearRampToValueAtTime(120, now + 0.16);
-      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      o.start(now); o.stop(now + 0.19);
-    } else if (k === 'crash' || k === 'puff' || k === 'boing') {
-      o.type = k === 'crash' ? 'square' : 'triangle';
-      o.frequency.setValueAtTime(k === 'boing' ? 240 : 140, now);
-      o.frequency.exponentialRampToValueAtTime(k === 'boing' ? 620 : 60, now + 0.18);
-      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      o.start(now); o.stop(now + 0.21);
-    } else if (k === 'hint' || k === 'star' || k === 'clear') {
-      const seq = k === 'clear' ? [523, 659, 784, 1046] : (k === 'star' ? [659, 987] : [440, 659]);
-      seq.forEach((f, i) => {
-        const os = ctx.createOscillator(), gn = ctx.createGain();
-        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + i * 0.09);
-        gn.gain.setValueAtTime(0.14, now + i * 0.09); gn.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
-        os.connect(gn); gn.connect(ctx.destination);
-        os.start(now + i * 0.09); os.stop(now + i * 0.09 + 0.26);
-      });
-    } else {
-      o.type = 'sine'; o.frequency.setValueAtTime(600, now);
-      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-      o.start(now); o.stop(now + 0.07);
-    }
+    if (k === 'found' || k === 'coin') { o.type = 'sine'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(940, now + 0.12); g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15); o.start(now); o.stop(now + 0.16); }
+    else if (k === 'wrong') { o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.linearRampToValueAtTime(110, now + 0.16); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); o.start(now); o.stop(now + 0.19); }
+    else if (k === 'crash' || k === 'puff' || k === 'boing') { o.type = k === 'crash' ? 'square' : 'triangle'; o.frequency.setValueAtTime(k === 'boing' ? 250 : 140, now); o.frequency.exponentialRampToValueAtTime(k === 'boing' ? 640 : 60, now + 0.18); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2); o.start(now); o.stop(now + 0.21); }
+    else if (k === 'clear' || k === 'hint') { (k === 'clear' ? [523,659,784,1046] : [440,659]).forEach((f,i) => { const os=ctx.createOscillator(),gn=ctx.createGain(); os.type='triangle'; os.frequency.setValueAtTime(f,now+i*0.09); gn.gain.setValueAtTime(0.14,now+i*0.09); gn.gain.exponentialRampToValueAtTime(0.001,now+i*0.09+0.25); os.connect(gn); gn.connect(ctx.destination); os.start(now+i*0.09); os.stop(now+i*0.09+0.26); }); }
+    else { o.type = 'sine'; o.frequency.setValueAtTime(600, now); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06); o.start(now); o.stop(now + 0.07); }
   }
   return { init, sfx };
 })();
 
-/* ==================== 3. 월드 & 5개 챕터 데이터 ==================== */
+/* ==================== 전용 그림책 벡터 SVG 일러스트 (이모지 제로) ==================== */
+function itemSVG(shape, c1, c2) {
+  const ink = SAVE.theme === 'jelly' ? '#2c2252' : '#5b4636';
+  let body = '';
+  if (shape === 'fish') body = `<ellipse cx="30" cy="32" rx="18" ry="11" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><polygon points="44,32 56,21 56,43" fill="${c2}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="21" cy="30" r="3" fill="${ink}"/>`;
+  else if (shape === 'can') body = `<rect x="14" y="20" width="36" height="26" rx="6" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><ellipse cx="32" cy="20" rx="18" ry="6" fill="${c2}" stroke="${ink}" stroke-width="3.5"/><line x1="20" y1="33" x2="44" y2="33" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  else if (shape === 'bowl') body = `<path d="M12 28 L52 28 L46 46 Q32 50 18 46 Z" fill="${c1}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="28" rx="20" ry="6" fill="${c2}" stroke="${ink}" stroke-width="3.5"/>`;
+  else if (shape === 'bottle') body = `<rect x="22" y="22" width="20" height="28" rx="6" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><rect x="26" y="12" width="12" height="10" rx="3" fill="${c2}" stroke="${ink}" stroke-width="3.5"/>`;
+  else if (shape === 'mouse') body = `<ellipse cx="34" cy="36" rx="16" ry="11" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><circle cx="22" cy="24" r="6" fill="${c2}" stroke="${ink}" stroke-width="3"/><circle cx="34" cy="24" r="6" fill="${c2}" stroke="${ink}" stroke-width="3"/><circle cx="24" cy="35" r="2.5" fill="${ink}"/><path d="M50 36 Q58 30 56 44" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  else if (shape === 'cup') body = `<polygon points="18,16 46,16 42,48 22,48" fill="${c1}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="32" cy="16" rx="14" ry="4" fill="${c2}" stroke="${ink}" stroke-width="3"/>`;
+  else if (shape === 'plate') body = `<ellipse cx="32" cy="34" rx="22" ry="12" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><ellipse cx="32" cy="34" rx="13" ry="6" fill="${c2}" stroke="${ink}" stroke-width="2.5"/>`;
+  else if (shape === 'pot') body = `<rect x="15" y="24" width="34" height="24" rx="7" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><rect x="11" y="26" width="6" height="6" rx="2" fill="${c2}" stroke="${ink}" stroke-width="3"/><rect x="47" y="26" width="6" height="6" rx="2" fill="${c2}" stroke="${ink}" stroke-width="3"/><path d="M15 24 Q32 14 49 24" fill="${c2}" stroke="${ink}" stroke-width="3.5"/>`;
+  else if (shape === 'bag') body = `<path d="M20 18 L44 18 L48 48 Q32 52 16 48 Z" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><polygon points="20,18 26,10 32,16 38,10 44,18" fill="${c2}" stroke="${ink}" stroke-width="3"/>`;
+  else if (shape === 'bug') body = `<ellipse cx="32" cy="34" rx="14" ry="10" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><circle cx="19" cy="34" r="6" fill="${c2}" stroke="${ink}" stroke-width="3"/><path d="M26 24 L22 15 M32 24 L32 14 M38 24 L42 15 M26 44 L22 52 M38 44 L42 52" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  else if (shape === 'wing') body = `<ellipse cx="22" cy="28" rx="12" ry="14" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><ellipse cx="42" cy="28" rx="12" ry="14" fill="${c2}" stroke="${ink}" stroke-width="3.5"/><rect x="29" y="18" width="6" height="28" rx="3" fill="${ink}"/>`;
+  else if (shape === 'sock') body = `<path d="M24 14 L38 14 L38 36 L48 44 Q44 52 34 48 L24 40 Z" fill="${c1}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><line x1="24" y1="22" x2="38" y2="22" stroke="${c2}" stroke-width="4"/>`;
+  else if (shape === 'utensil') body = `<rect x="28" y="28" width="8" height="24" rx="4" fill="${c2}" stroke="${ink}" stroke-width="3"/><circle cx="32" cy="21" r="11" fill="${c1}" stroke="${ink}" stroke-width="3.5"/>`;
+  else body = `<circle cx="32" cy="32" r="18" fill="${c1}" stroke="${ink}" stroke-width="3.5"/><circle cx="26" cy="26" r="5" fill="${c2}"/>`;
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%">${body}</svg>`;
+}
+
 const WORLDS = [
-  { id: 'home', icon: '🏠', title: '우리 집', jTitle: '별빛 젤리 하우스', desc: '고양이의 하루가 시작되는 곳', chapters: ['ch1', 'ch2', 'ch3'] },
-  { id: 'pic',  icon: '🖼️', title: '그림 속 대소동', jTitle: '별빛 액자 대소동', desc: '진짜 그림 속에서 찾아보세요!', chapters: ['b1', 'b2'] }
+  { id:'home', title:'우리 집', jTitle:'별빛 젤리 하우스', desc:'고양이의 하루가 시작되는 곳', chapters:['ch1','ch2','ch3'] },
+  { id:'pic', title:'그림 속 대소동', jTitle:'별빛 액자 대소동', desc:'풍성한 일러스트 속에서 12개를 찾아요!', chapters:['b1','b2'] }
 ];
-
 const DECOYS = [
-  ['📕','#e66f87'],['⚽','#6c9bd2'],['🧱','#f4a261'],['🧦','#9b8cff'],
-  ['⭐','#ffd166'],['🔘','#8ecae6'],['🍃','#6ab04c'],['🍎','#eb4d4b']
+  ['can','#e66f87','#ffd9e4'],['ball','#6c9bd2','#d0ebff'],['bag','#f4a261','#ffe8cc'],['sock','#9b8cff','#e5dbff'],
+  ['plate','#ffd166','#fff3bf'],['cup','#8ecae6','#e0fbfc'],['wing','#6ab04c','#d8f3dc'],['ball','#eb4d4b','#ffccd5']
 ];
-
 const CHAPTERS = {
-  ch1: {
-    id: 'ch1', world: 'home', badge: 'CHAPTER 1', room: 'living',
-    title: '배고픈 고양이의 등장', roomName: '거실',
-    meter: '🍗 배부름', limit: 240, s2: 160, s3: 100, fatten: true, alive: false,
-    intro: ['아침 햇살이 비추는 포근한 거실.', '배에서 꼬르륵 소리가 난 고양이가 일어났어요!', '거실 곳곳에 숨은 맛있는 것들을 찾아볼까요?'],
-    outro: '배가 빵빵! 통통하고 행복해진 고양이. 이제 슬슬 주방이 궁금해지는데…',
-    items: [
-      { id:'goldfish', n:'금붕어', ic:'🐠', fx:'stay', burst:'꿀꺽~', q:'어항 속 금붕어… 눈만 마주쳤어옹!', fixed:[745,355] },
-      { id:'tuna', n:'참치캔', ic:'🥫', fx:'fly', burst:'냠냠!', q:'참치캔 냄새는 못 참지옹!' },
-      { id:'kibble', n:'고양이 사료', ic:'🥣', fx:'fly', burst:'바삭!', q:'바삭바삭 사료가 최고야옹!' },
-      { id:'fish', n:'생선', ic:'🐟', fx:'fly', burst:'생선이다!', q:'통통한 생선 한 마리 득템!' },
-      { id:'milk', n:'우유', ic:'🥛', fx:'fly', burst:'할짝~', q:'고소한 우유 한 모금!' },
-      { id:'treat', n:'고양이 간식', ic:'🍤', fx:'fly', burst:'행복!', q:'간식은 언제나 옳다옹!' },
-      { id:'fishtoy', n:'생선 장난감', ic:'🧸', fx:'bounce', burst:'통통!', q:'먹는 건 아니지만 재밌어옹!' },
-      { id:'mousetoy', n:'쥐 인형', ic:'🐭', fx:'fly', burst:'잡았다!', q:'사냥 연습용 쥐 인형!' },
-      { id:'bowl', n:'고양이 밥그릇', ic:'🍽️', fx:'fly', burst:'밥 주세요!', q:'내 밥그릇 여기 있었네옹!' },
-      { id:'water', n:'물그릇', ic:'💧', fx:'fly', burst:'시원해!', q:'시원한 물도 마셔야지옹!' }
+  ch1:{ id:'ch1', world:'home', badge:'CHAPTER 1', room:'living', title:'배고픈 고양이의 등장', roomName:'거실', meter:'배부름', limit:240, s2:160, s3:100, fatten:true, alive:false,
+    intro:['아침 햇살이 비추는 포근한 거실.','배에서 꼬르륵 소리가 난 고양이가 일어났어요!','거실 곳곳에 숨은 맛있는 것들을 찾아볼까요?'],
+    outro:'배가 빵빵! 통통하고 행복해진 고양이. 이제 슬슬 주방이 궁금해지는데…',
+    items:[
+      { id:'goldfish', n:'금붕어', sh:'fish', c1:'#ff9f1c', c2:'#ffd166', fx:'stay', burst:'꿀꺽~', q:'어항 속 금붕어… 눈만 마주쳤어옹!', fixed:[745,355] },
+      { id:'tuna', n:'참치캔', sh:'can', c1:'#4ea8de', c2:'#e0fbfc', fx:'fly', burst:'냠냠!', q:'참치캔 냄새는 못 참지옹!' },
+      { id:'kibble', n:'고양이 사료', sh:'bag', c1:'#d4a373', c2:'#faedcd', fx:'fly', burst:'바삭!', q:'바삭바삭 사료가 최고야옹!' },
+      { id:'fish', n:'생선', sh:'fish', c1:'#64dfdf', c2:'#48bfe3', fx:'fly', burst:'생선이다!', q:'통통한 생선 한 마리 득템!' },
+      { id:'milk', n:'우유', sh:'bottle', c1:'#ffffff', c2:'#90e0ef', fx:'fly', burst:'할짝~', q:'고소한 우유 한 모금!' },
+      { id:'treat', n:'고양이 간식', sh:'bag', c1:'#ff8fa3', c2:'#ffe5ec', fx:'fly', burst:'행복!', q:'간식은 언제나 옳다옹!' },
+      { id:'fishtoy', n:'생선 장난감', sh:'fish', c1:'#ff758f', c2:'#ffd166', fx:'bounce', burst:'통통!', q:'먹는 건 아니지만 재밌어옹!' },
+      { id:'mousetoy', n:'쥐 인형', sh:'mouse', c1:'#adb5bd', c2:'#ffb3c1', fx:'fly', burst:'잡았다!', q:'사냥 연습용 쥐 인형!' },
+      { id:'bowl', n:'고양이 밥그릇', sh:'bowl', c1:'#ff9f1c', c2:'#8d5b34', fx:'fly', burst:'밥 주세요!', q:'내 밥그릇 여기 있었네옹!' },
+      { id:'water', n:'물그릇', sh:'bowl', c1:'#48bfe3', c2:'#caf0f8', fx:'fly', burst:'시원해!', q:'시원한 물도 마셔야지옹!' }
     ]
   },
-  ch2: {
-    id: 'ch2', world: 'home', badge: 'CHAPTER 2', room: 'kitchen',
-    title: '장난꾸러기 고양이의 주방 습격', roomName: '주방',
-    meter: '😼 장난', limit: 240, s2: 170, s3: 110, fatten: false, alive: false,
-    intro: ['배부른 고양이가 슬금슬금 주방으로 들어왔어요.', '반짝이는 컵과 냄비들이 너무 재밌어 보이는데요?', '장난칠 물건들을 모두 찾아볼까요?'],
-    outro: '주방이 엉망진창! 그런데 고양이는 아무 일도 없었다는 듯 얌전히 앉아 있네요…',
-    items: [
-      { id:'cup', n:'유리컵', ic:'🥛', fx:'fall', burst:'쨍!', q:'슬쩍 밀었는데 떨어졌어옹!' },
-      { id:'glass', n:'유리잔', ic:'🍷', fx:'tip', burst:'딸랑!', q:'흔들흔들 재밌는 소리!' },
-      { id:'plate', n:'접시', ic:'🍽️', fx:'fall', burst:'와장창!', q:'접시가 바닥으로 슝!' },
-      { id:'gbowl', n:'유리그릇', ic:'🥣', fx:'break', burst:'쨍그랑!', q:'어라, 내가 안 그랬어옹!' },
-      { id:'pot', n:'냄비', ic:'🍲', fx:'fly', burst:'쏙!', q:'냄비 안에 쏙 숨었지옹!' },
-      { id:'ladle', n:'국자', ic:'🥄', fx:'wobble', burst:'흔들!', q:'국자로 톡톡 장난치기!' },
-      { id:'flour', n:'밀가루 봉지', ic:'🥡', fx:'puff', burst:'퍽! 뽀얗다!', q:'얼굴이 하얗게 됐어옹!' },
-      { id:'sponge', n:'스펀지', ic:'🧽', fx:'bounce', burst:'말랑!', q:'말랑말랑 꾹꾹이!' },
-      { id:'spoon', n:'숟가락', ic:'🥄', fx:'spin', burst:'빙글!', q:'반짝이는 숟가락 발견!' },
-      { id:'mitt', n:'주방 장갑', ic:'🧤', fx:'wobble', burst:'푹신!', q:'손에 쏙 들어가는 장갑!' }
+  ch2:{ id:'ch2', world:'home', badge:'CHAPTER 2', room:'kitchen', title:'장난꾸러기 고양이의 주방 습격', roomName:'주방', meter:'장난', limit:240, s2:170, s3:110, fatten:false, alive:false,
+    intro:['배부른 고양이가 슬금슬금 주방으로 들어왔어요.','반짝이는 컵과 냄비들이 너무 재밌어 보이는데요?','장난칠 물건들을 모두 찾아볼까요?'],
+    outro:'주방이 엉망진창! 그런데 고양이는 아무 일도 없었다는 듯 얌전히 앉아 있네요…',
+    items:[
+      { id:'cup', n:'유리컵', sh:'cup', c1:'#bde0fe', c2:'#ffffff', fx:'fall', burst:'쨍!', q:'슬쩍 밀었는데 떨어졌어옹!' },
+      { id:'glass', n:'유리잔', sh:'cup', c1:'#ffc8dd', c2:'#fff0f3', fx:'tip', burst:'딸랑!', q:'흔들흔들 재밌는 소리!' },
+      { id:'plate', n:'접시', sh:'plate', c1:'#ffffff', c2:'#a8dadc', fx:'fall', burst:'와장창!', q:'접시가 바닥으로 슝!' },
+      { id:'gbowl', n:'유리그릇', sh:'bowl', c1:'#caf0f8', c2:'#ffffff', fx:'break', burst:'쨍그랑!', q:'어라, 내가 안 그랬어옹!' },
+      { id:'pot', n:'냄비', sh:'pot', c1:'#e76f51', c2:'#f4a261', fx:'fly', burst:'쏙!', q:'냄비 안에 쏙 숨었지옹!' },
+      { id:'ladle', n:'국자', sh:'utensil', c1:'#ced4da', c2:'#8d99ae', fx:'wobble', burst:'흔들!', q:'국자로 톡톡 장난치기!' },
+      { id:'flour', n:'밀가루 봉지', sh:'bag', c1:'#fffdf9', c2:'#e9ecef', fx:'puff', burst:'퍽! 뽀얗다!', q:'얼굴이 하얗게 됐어옹!' },
+      { id:'sponge', n:'스펀지', sh:'can', c1:'#ffd166', c2:'#52b788', fx:'bounce', burst:'말랑!', q:'말랑말랑 꾹꾹이!' },
+      { id:'spoon', n:'숟가락', sh:'utensil', c1:'#e9ecef', c2:'#adb5bd', fx:'spin', burst:'빙글!', q:'반짝이는 숟가락 발견!' },
+      { id:'mitt', n:'주방 장갑', sh:'sock', c1:'#ff8fa3', c2:'#fff0f3', fx:'wobble', burst:'푹신!', q:'손에 쏙 들어가는 장갑!' }
     ]
   },
-  ch3: {
-    id: 'ch3', world: 'home', badge: 'CHAPTER 3', room: 'room',
-    title: '사냥 본능 발동! 아들 방 습격', roomName: '아들 방',
-    meter: '🎯 사냥', limit: 270, s2: 190, s3: 120, fatten: false, alive: true,
-    intro: ['주방 탐험을 마친 고양이가 아들 방에 들어왔어요.', '어디선가 꼬물꼬물 움직이는 소리가 들려요!', '방 곳곳에 숨은 작은 친구들을 모두 찾아볼까요?'],
-    outro: '사냥(?)을 마친 고양이는 의기양양! 그리고… 아들 옆에서 꿀잠. 고양이의 하루 끝!',
-    items: [
-      { id:'mouse', n:'쥐', ic:'🐀', fx:'runaway', burst:'쌩~', q:'앗! 진짜 쥐가 도망갔어옹!' },
-      { id:'spider', n:'거미', ic:'🕷️', fx:'bounce', burst:'통통!', q:'실 타고 내려오는 거미!' },
-      { id:'roach', n:'바퀴벌레', ic:'🪳', fx:'runaway', burst:'후다닥!', q:'엄청 빠르다옹!' },
-      { id:'butterfly', n:'나비', ic:'🦋', fx:'flyaway', burst:'휘릭!', q:'창문으로 들어온 나비!' },
-      { id:'ant', n:'개미', ic:'🐜', fx:'stay', burst:'총총!', q:'줄지어 가는 작은 개미!' },
-      { id:'cricket', n:'귀뚜라미', ic:'🦗', fx:'bounce', burst:'폴짝!', q:'귀뚤귀뚤 노래 소리!' },
-      { id:'lizard', n:'작은 도마뱀', ic:'🦎', fx:'runaway', burst:'쉭!', q:'꼬리가 길쭉한 도마뱀!' },
-      { id:'centipede', n:'지네', ic:'🐛', fx:'runaway', burst:'깜짝!', q:'다리가 엄청 많아옹!' },
-      { id:'fly', n:'파리', ic:'🪰', fx:'flyaway', burst:'윙윙!', q:'윙윙거리는 파리 포착!' },
-      { id:'toymouse', n:'장난감 쥐', ic:'🐭', fx:'fly', burst:'내 거다!', q:'결국 장난감 쥐가 최고야옹!' }
+  ch3:{ id:'ch3', world:'home', badge:'CHAPTER 3', room:'room', title:'사냥 본능 발동! 아들 방 습격', roomName:'아들 방', meter:'사냥', limit:270, s2:190, s3:120, fatten:false, alive:true,
+    intro:['주방 탐험을 마친 고양이가 아들 방에 들어왔어요.','어디선가 꼬물꼬물 움직이는 소리가 들려요!','방 곳곳에 숨은 작은 친구들을 모두 찾아볼까요?'],
+    outro:'사냥(?)을 마친 고양이는 의기양양! 그리고… 아들 옆에서 꿀잠. 고양이의 하루 끝!',
+    items:[
+      { id:'mouse', n:'쥐', sh:'mouse', c1:'#8d99ae', c2:'#ffb3c1', fx:'runaway', burst:'쌩~', q:'앗! 진짜 쥐가 도망갔어옹!' },
+      { id:'spider', n:'거미', sh:'bug', c1:'#343a40', c2:'#6c757d', fx:'bounce', burst:'통통!', q:'실 타고 내려오는 거미!' },
+      { id:'roach', n:'바퀴벌레', sh:'bug', c1:'#7f4f24', c2:'#936639', fx:'runaway', burst:'후다닥!', q:'엄청 빠르다옹!' },
+      { id:'butterfly', n:'나비', sh:'wing', c1:'#ffd166', c2:'#ff8fa3', fx:'flyaway', burst:'휘릭!', q:'창문으로 들어온 나비!' },
+      { id:'ant', n:'개미', sh:'bug', c1:'#495057', c2:'#212529', fx:'stay', burst:'총총!', q:'줄지어 가는 작은 개미!' },
+      { id:'cricket', n:'귀뚜라미', sh:'bug', c1:'#52b788', c2:'#95d5b2', fx:'bounce', burst:'폴짝!', q:'귀뚤귀뚤 노래 소리!' },
+      { id:'lizard', n:'작은 도마뱀', sh:'fish', c1:'#80ed99', c2:'#38b000', fx:'runaway', burst:'쉭!', q:'꼬리가 길쭉한 도마뱀!' },
+      { id:'centipede', n:'지네', sh:'bug', c1:'#e63946', c2:'#ffb703', fx:'runaway', burst:'깜짝!', q:'다리가 엄청 많아옹!' },
+      { id:'fly', n:'파리', sh:'wing', c1:'#adb5bd', c2:'#dee2e6', fx:'flyaway', burst:'윙윙!', q:'윙윙거리는 파리 포착!' },
+      { id:'toymouse', n:'장난감 쥐', sh:'mouse', c1:'#ffd166', c2:'#ff8fa3', fx:'fly', burst:'내 거다!', q:'결국 장난감 쥐가 최고야옹!' }
     ]
   },
-  b1: {
-    id: 'b1', world: 'pic', badge: 'BONUS 1', room: 'pic_kitchen',
-    title: '그림 속 주방 대소동', roomName: '그림 주방',
-    meter: '🖼️ 발견', limit: 240, s2: 150, s3: 90, fatten: false, alive: false,
-    intro: ['알록달록 그림 속 주방에서 대소동이 벌어졌어요!', '12가지 숨은 물건을 확대해서 꼼꼼히 찾아보세요!'],
-    outro: '그림 속 주방의 12가지 물건을 모두 찾아냈어요! 대단해요!',
-    items: [
-      { id:'b1_pan', n:'프라이팬', ic:'🍳', fx:'wobble', burst:'지글!', q:'맛있는 냄새가 나는 팬!' },
-      { id:'b1_rat', n:'도망가는 쥐', ic:'🐁', fx:'runaway', burst:'쌩~', q:'치즈 훔쳐가는 쥐 발견!' },
-      { id:'b1_flour', n:'밀가루 봉지', ic:'🥡', fx:'puff', burst:'퍽!', q:'또 밀가루를 건드렸어옹!' },
-      { id:'b1_milk', n:'우유병', ic:'🍼', fx:'fly', burst:'꿀꺽!', q:'신선한 유리병 우유!' },
-      { id:'b1_whisk', n:'거품기', ic:'🥢', fx:'spin', burst:'휘휘!', q:'생크림 만드는 거품기!' },
-      { id:'b1_kettle', n:'파란 주전자', ic:'🫖', fx:'wobble', burst:'보글!', q:'김이 모락모락 주전자!' },
-      { id:'b1_apple', n:'빨간 사과', ic:'🍎', fx:'bounce', burst:'데굴!', q:'새빨간 사과가 굴러가옹!' },
-      { id:'b1_book', n:'요리책', ic:'📖', fx:'fly', burst:'팔랑!', q:'비밀 레시피 요리책!' },
-      { id:'b1_pin', n:'CHEF 밀대', ic:'🥖', fx:'spin', burst:'데굴!', q:'반죽을 미는 셰프 밀대!' },
-      { id:'b1_cloth', n:'체크 행주', ic:'🧣', fx:'wobble', burst:'펄럭!', q:'예쁜 체크무늬 행주!' },
-      { id:'b1_lid', n:'냄비 뚜껑', ic:'🛡️', fx:'fall', burst:'챙!', q:'반짝이는 냄비 뚜껑!' },
-      { id:'b1_bell', n:'고양이 방울', ic:'🔔', fx:'bounce', burst:'딸랑!', q:'내 목걸이 방울 여기 있었네옹!' }
+  b1:{ id:'b1', world:'pic', badge:'BONUS 1', room:'pic_kitchen', title:'그림 속 주방 대소동', roomName:'그림 주방', meter:'발견', limit:240, s2:150, s3:90, fatten:false, alive:false,
+    intro:['알록달록 그림 속 주방에서 대소동이 벌어졌어요!','12가지 숨은 물건을 확대해서 꼼꼼히 찾아보세요!'],
+    outro:'그림 속 주방의 12가지 물건을 모두 찾아냈어요!',
+    items:[
+      { id:'b1_pan', n:'프라이팬', sh:'utensil', c1:'#495057', c2:'#adb5bd', fx:'wobble', burst:'지글!', q:'맛있는 냄새가 나는 팬!' },
+      { id:'b1_rat', n:'도망가는 쥐', sh:'mouse', c1:'#ced4da', c2:'#ffadad', fx:'runaway', burst:'쌩~', q:'치즈 훔쳐가는 쥐 발견!' },
+      { id:'b1_flour', n:'밀가루 봉지', sh:'bag', c1:'#fffdf9', c2:'#dee2e6', fx:'puff', burst:'퍽!', q:'또 밀가루를 건드렸어옹!' },
+      { id:'b1_milk', n:'우유병', sh:'bottle', c1:'#ffffff', c2:'#bde0fe', fx:'fly', burst:'꿀꺽!', q:'신선한 유리병 우유!' },
+      { id:'b1_whisk', n:'거품기', sh:'utensil', c1:'#a8dadc', c2:'#457b9d', fx:'spin', burst:'휘휘!', q:'생크림 만드는 거품기!' },
+      { id:'b1_kettle', n:'파란 주전자', sh:'pot', c1:'#3a86ff', c2:'#bde0fe', fx:'wobble', burst:'보글!', q:'김이 모락모락 주전자!' },
+      { id:'b1_apple', n:'빨간 사과', sh:'ball', c1:'#e63946', c2:'#ffccd5', fx:'bounce', burst:'데굴!', q:'새빨간 사과가 굴러가옹!' },
+      { id:'b1_book', n:'요리책', sh:'can', c1:'#ff9f1c', c2:'#fff3bf', fx:'fly', burst:'팔랑!', q:'비밀 레시피 요리책!' },
+      { id:'b1_pin', n:'CHEF 밀대', sh:'can', c1:'#ddb892', c2:'#b08968', fx:'spin', burst:'데굴!', q:'반죽을 미는 셰프 밀대!' },
+      { id:'b1_cloth', n:'체크 행주', sh:'plate', c1:'#ff8fa3', c2:'#fff0f3', fx:'wobble', burst:'펄럭!', q:'예쁜 체크무늬 행주!' },
+      { id:'b1_lid', n:'냄비 뚜껑', sh:'plate', c1:'#ced4da', c2:'#f8f9fa', fx:'fall', burst:'챙!', q:'반짝이는 냄비 뚜껑!' },
+      { id:'b1_bell', n:'고양이 방울', sh:'ball', c1:'#ffd166', c2:'#fff3bf', fx:'bounce', burst:'딸랑!', q:'내 목걸이 방울 여기 있었네옹!' }
     ]
   },
-  b2: {
-    id: 'b2', world: 'pic', badge: 'BONUS 2', room: 'pic_laundry',
-    title: '세탁실의 비밀', roomName: '세탁실',
-    meter: '🫧 발견', limit: 240, s2: 150, s3: 90, fatten: false, alive: false,
-    intro: ['빙글빙글 돌아가는 세탁실에 이상한 일이 생겼어요!', '사라진 양말들과 비밀 단서 12가지를 찾아보세요!'],
-    outro: '세탁실의 모든 비밀을 풀었어요! 사라진 양말도 찾았다옹!',
-    items: [
-      { id:'b2_basket', n:'빨래 바구니', ic:'🧺', fx:'wobble', burst:'가득!', q:'포근한 빨래 바구니!' },
-      { id:'b2_q1', n:'큰 물음표', ic:'❓', fx:'bounce', burst:'수수께끼!', q:'커다란 비밀 물음표!' },
-      { id:'b2_q2', n:'작은 물음표', ic:'❔', fx:'bounce', burst:'궁금!', q:'작은 단서 물음표!' },
-      { id:'b2_swirl', n:'보라 소용돌이', ic:'🌀', fx:'spin', burst:'빙글!', q:'세탁기 속 보라 소용돌이!' },
-      { id:'b2_dial', n:'세탁기 다이얼', ic:'🎛️', fx:'spin', burst:'딸깍!', q:'돌리면 윙윙 돌아가옹!' },
-      { id:'b2_det', n:'세제 투입구', ic:'🧴', fx:'puff', burst:'보글!', q:'향기로운 거품이 나와옹!' },
-      { id:'b2_ysock', n:'노란 양말', ic:'🧦', fx:'fly', burst:'찾았다!', q:'한 짝 잃어버린 노란 양말!' },
-      { id:'b2_hsock', n:'걸린 양말', ic:'🧦', fx:'wobble', burst:'대롱!', q:'세탁기 문에 끼어 있었네옹!' },
-      { id:'b2_filter', n:'필터 뚜껑', ic:'🔘', fx:'wobble', burst:'열려라!', q:'아래쪽에 숨은 필터 뚜껑!' },
-      { id:'b2_ssock', n:'작은 양말', ic:'🧦', fx:'fly', burst:'아기 양말!', q:'조그마한 양말 발견!' },
-      { id:'b2_rsock', n:'빨간 양말', ic:'🧦', fx:'flyaway', burst:'슝~', q:'날아가는 빨간 양말 포착!' },
-      { id:'b2_puddle', n:'반짝 물웅덩이', ic:'💦', fx:'bounce', burst:'첨벙!', q:'발 젖으면 싫어옹!' }
+  b2:{ id:'b2', world:'pic', badge:'BONUS 2', room:'pic_laundry', title:'세탁실의 비밀', roomName:'세탁실', meter:'발견', limit:240, s2:150, s3:90, fatten:false, alive:false,
+    intro:['빙글빙글 돌아가는 세탁실에 이상한 일이 생겼어요!','사라진 양말들과 비밀 단서 12가지를 찾아보세요!'],
+    outro:'세탁실의 모든 비밀을 풀었어요!',
+    items:[
+      { id:'b2_basket', n:'빨래 바구니', sh:'bowl', c1:'#ddb892', c2:'#f3d5b5', fx:'wobble', burst:'가득!', q:'포근한 빨래 바구니!' },
+      { id:'b2_q1', n:'큰 물음표', sh:'ball', c1:'#9b5de5', c2:'#e0aaff', fx:'bounce', burst:'수수께끼!', q:'커다란 비밀 물음표!' },
+      { id:'b2_q2', n:'작은 물음표', sh:'ball', c1:'#f15bb5', c2:'#ffc8dd', fx:'bounce', burst:'궁금!', q:'작은 단서 물음표!' },
+      { id:'b2_swirl', n:'보라 소용돌이', sh:'plate', c1:'#7b2cbf', c2:'#c77dff', fx:'spin', burst:'빙글!', q:'세탁기 속 보라 소용돌이!' },
+      { id:'b2_dial', n:'세탁기 다이얼', sh:'ball', c1:'#adb5bd', c2:'#ffffff', fx:'spin', burst:'딸깍!', q:'돌리면 윙윙 돌아가옹!' },
+      { id:'b2_det', n:'세제 투입구', sh:'bottle', c1:'#48bfe3', c2:'#caf0f8', fx:'puff', burst:'보글!', q:'향기로운 거품이 나와옹!' },
+      { id:'b2_ysock', n:'노란 양말', sh:'sock', c1:'#ffd166', c2:'#ffffff', fx:'fly', burst:'찾았다!', q:'한 짝 잃어버린 노란 양말!' },
+      { id:'b2_hsock', n:'걸린 양말', sh:'sock', c1:'#80ed99', c2:'#ffffff', fx:'wobble', burst:'대롱!', q:'세탁기 문에 끼어 있었네옹!' },
+      { id:'b2_filter', n:'필터 뚜껑', sh:'can', c1:'#6c757d', c2:'#dee2e6', fx:'wobble', burst:'열려라!', q:'아래쪽에 숨은 필터 뚜껑!' },
+      { id:'b2_ssock', n:'작은 양말', sh:'sock', c1:'#90e0ef', c2:'#ffffff', fx:'fly', burst:'아기 양말!', q:'조그마한 양말 발견!' },
+      { id:'b2_rsock', n:'빨간 양말', sh:'sock', c1:'#ff595e', c2:'#ffffff', fx:'flyaway', burst:'슝~', q:'날아가는 빨간 양말 포착!' },
+      { id:'b2_puddle', n:'반짝 물웅덩이', sh:'plate', c1:'#90e0ef', c2:'#ffffff', fx:'bounce', burst:'첨벙!', q:'발 젖으면 싫어옹!' }
     ]
   }
 };
 
-// 방별 24개 배치 스팟 (900x1200 좌표계)
-const SPOTS = [
-  [120,240],[260,210],[430,220],[610,200],[780,235],
-  [150,380],[320,360],[490,350],[650,370],[800,410],
-  [115,540],[275,520],[455,530],[635,515],[795,555],
-  [160,700],[340,680],[520,695],[710,685],[820,760],
-  [140,890],[330,920],[540,900],[740,940],[240,1060],[620,1080]
-];
+const SPOTS = [[120,240],[260,210],[430,220],[610,200],[780,235],[150,380],[320,360],[490,350],[650,370],[800,410],[115,540],[275,520],[455,530],[635,515],[795,555],[160,700],[340,680],[520,695],[710,685],[820,760],[140,890],[330,920],[540,900],[740,940],[240,1060],[620,1080]];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
-function mulberry32(a) {
-  return function() {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-/* ==================== 4. 고양이 SVG 렌더러 (오리지널 / 젤리마을) ==================== */
 function catSVG(mood = 'open', fat = 1) {
   const jelly = SAVE.theme === 'jelly';
-  const fur = jelly ? '#c8b6ff' : '#f6a04d';
-  const stripe = jelly ? '#9b8cff' : '#d9792e';
-  const belly = jelly ? '#fff0f7' : '#fff1dc';
-  const ink = jelly ? '#2c2252' : '#5b4636';
-  const eyeMarkup = mood === 'happy'
-    ? `<path d="M68 95 Q76 86 84 95" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path d="M116 95 Q124 86 132 95" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
+  const fur = jelly ? '#c8b6ff' : '#f6a04d', stripe = jelly ? '#9b8cff' : '#d9792e', belly = jelly ? '#fff0f7' : '#fff1dc', ink = jelly ? '#2c2252' : '#5b4636';
+  const eyes = mood === 'happy'
+    ? `<path d="M68 95 Q76 86 84 95 M116 95 Q124 86 132 95" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`
     : mood === 'sad'
     ? `<circle cx="76" cy="96" r="7" fill="${ink}"/><circle cx="124" cy="96" r="7" fill="${ink}"/><path d="M66 83 L84 87 M134 83 L116 87" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`
     : `<circle cx="76" cy="94" r="${jelly?10:8}" fill="${ink}"/><circle cx="124" cy="94" r="${jelly?10:8}" fill="${ink}"/><circle cx="73" cy="90" r="3.2" fill="#fff"/><circle cx="121" cy="90" r="3.2" fill="#fff"/>${jelly?'<circle cx="79" cy="97" r="1.8" fill="#fff"/><circle cx="127" cy="97" r="1.8" fill="#fff"/>':''}`;
-  const mouth = mood === 'sad'
-    ? `<path d="M92 114 Q100 108 108 114" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`
-    : `<path d="M90 108 Q95 116 100 110 Q105 116 110 108" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  const mouth = mood === 'sad' ? `<path d="M92 114 Q100 108 108 114" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>` : `<path d="M90 108 Q95 116 100 110 Q105 116 110 108" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 200 210" width="100%" height="100%">
-    <g transform="translate(100,150) scale(${fat},1) translate(-100,-150)">
-      <ellipse cx="100" cy="158" rx="54" ry="44" fill="${fur}" stroke="${ink}" stroke-width="5"/>
-      <ellipse cx="100" cy="166" rx="32" ry="26" fill="${belly}"/>
-    </g>
-    <polygon points="48,74 56,28 86,58" fill="${fur}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>
-    <polygon points="152,74 144,28 114,58" fill="${fur}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>
-    <polygon points="56,66 61,40 77,58" fill="#ffb3c6"/>
-    <polygon points="144,66 139,40 123,58" fill="#ffb3c6"/>
+    <g transform="translate(100,150) scale(${fat},1) translate(-100,-150)"><ellipse cx="100" cy="158" rx="54" ry="44" fill="${fur}" stroke="${ink}" stroke-width="5"/><ellipse cx="100" cy="166" rx="32" ry="26" fill="${belly}"/></g>
+    <polygon points="48,74 56,28 86,58" fill="${fur}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><polygon points="152,74 144,28 114,58" fill="${fur}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="56,66 61,40 77,58" fill="#ffb3c6"/><polygon points="144,66 139,40 123,58" fill="#ffb3c6"/>
     <ellipse cx="100" cy="94" rx="58" ry="48" fill="${fur}" stroke="${ink}" stroke-width="5"/>
     <path d="M88 50 L92 64 M100 47 L100 63 M112 50 L108 64" stroke="${stripe}" stroke-width="5" stroke-linecap="round"/>
-    ${jelly ? '<text x="100" y="42" text-anchor="middle" font-size="22">⭐</text>' : ''}
-    <ellipse cx="62" cy="108" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/>
-    <ellipse cx="138" cy="108" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/>
-    ${eyeMarkup}
-    <polygon points="96,101 104,101 100,106" fill="#ff758f"/>
-    ${mouth}
-  </svg>`;
+    <ellipse cx="62" cy="108" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/><ellipse cx="138" cy="108" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/>
+    ${eyes}<polygon points="96,101 104,101 100,106" fill="#ff758f"/>${mouth}</svg>`;
 }
 
-/* ==================== 5. 방 일러스트 SVG 생성 (900x1200) ==================== */
 function buildRoomSVG(ch, placements, decoys) {
-  const jelly = SAVE.theme === 'jelly';
-  const ink = jelly ? '#2c2252' : '#5b4636';
-  const wall = jelly ? '#2b265a' : (ch.room === 'living' ? '#fff0db' : ch.room === 'kitchen' || ch.room === 'pic_kitchen' ? '#e8f6f2' : ch.room === 'pic_laundry' ? '#e7f0ff' : '#f4ebff');
-  const floor = jelly ? '#1f1b45' : (ch.room === 'living' ? '#e8c49b' : ch.room === 'kitchen' || ch.room === 'pic_kitchen' ? '#dce8e6' : ch.room === 'pic_laundry' ? '#cfe0f5' : '#dfc6aa');
-
+  const jelly = SAVE.theme === 'jelly', ink = jelly ? '#2c2252' : '#5b4636';
+  const wall = jelly ? '#2b265a' : (ch.room === 'living' ? '#fff0db' : ch.room.includes('kitchen') ? '#e8f6f2' : ch.room === 'pic_laundry' ? '#e7f0ff' : '#f4ebff');
+  const floor = jelly ? '#1f1b45' : (ch.room === 'living' ? '#e8c49b' : ch.room.includes('kitchen') ? '#dce8e6' : ch.room === 'pic_laundry' ? '#cfe0f5' : '#dfc6aa');
   let bg = `<rect width="900" height="820" fill="${wall}"/><rect y="820" width="900" height="380" fill="${floor}" stroke="${ink}" stroke-width="4"/>`;
-  // 창문
-  bg += `<rect x="330" y="70" width="240" height="190" rx="16" fill="${jelly?'#1a1b3d':'#bde8ff'}" stroke="${ink}" stroke-width="5"/>
-         <line x1="450" y1="70" x2="450" y2="260" stroke="${ink}" stroke-width="4"/>
-         <line x1="330" y1="165" x2="570" y2="165" stroke="${ink}" stroke-width="4"/>`;
-  if (jelly) bg += `<text x="390" y="130" font-size="28">🌙</text><text x="510" y="125" font-size="20">✨</text>`;
-
-  // 방별 가구
+  // 벽지 스트라이프 & 창문
+  for (let x = 0; x < 900; x += 60) bg += `<rect x="${x}" y="0" width="30" height="820" fill="rgba(255,255,255,0.08)"/>`;
+  bg += `<rect x="330" y="70" width="240" height="190" rx="16" fill="${jelly?'#1a1b3d':'#bde8ff'}" stroke="${ink}" stroke-width="5"/><line x1="450" y1="70" x2="450" y2="260" stroke="${ink}" stroke-width="4"/><line x1="330" y1="165" x2="570" y2="165" stroke="${ink}" stroke-width="4"/>`;
   if (ch.room === 'living') {
-    bg += `<rect x="70" y="450" width="420" height="190" rx="28" fill="${jelly?'#4f418a':'#ffadad'}" stroke="${ink}" stroke-width="5"/>
-           <rect x="90" y="550" width="380" height="90" rx="18" fill="${jelly?'#6b58b3':'#ff8fa3'}" stroke="${ink}" stroke-width="4"/>
-           <rect x="650" y="290" width="190" height="130" rx="14" fill="#90e0ef" stroke="${ink}" stroke-width="5"/>
-           <rect x="640" y="420" width="210" height="230" rx="10" fill="${jelly?'#3c3470':'#d4a373'}" stroke="${ink}" stroke-width="5"/>
-           <ellipse cx="450" cy="960" rx="300" ry="110" fill="${jelly?'#3e3575':'#ffd9b8'}" stroke="${ink}" stroke-width="4"/>`;
-  } else if (ch.room === 'kitchen' || ch.room === 'pic_kitchen') {
-    bg += `<rect x="60" y="340" width="780" height="220" rx="14" fill="${jelly?'#3c3470':'#fffdf9'}" stroke="${ink}" stroke-width="5"/>
-           <rect x="60" y="340" width="780" height="32" fill="${jelly?'#ffb3d1':'#b6e3d8'}" stroke="${ink}" stroke-width="4"/>
-           <rect x="90" y="110" width="180" height="170" rx="12" fill="${jelly?'#463b82':'#ffe5cc'}" stroke="${ink}" stroke-width="5"/>
-           <rect x="630" y="110" width="180" height="170" rx="12" fill="${jelly?'#463b82':'#ffe5cc'}" stroke="${ink}" stroke-width="5"/>
-           <rect x="200" y="790" width="500" height="170" rx="18" fill="${jelly?'#544796':'#f3d5b5'}" stroke="${ink}" stroke-width="5"/>`;
+    bg += `<rect x="70" y="450" width="420" height="190" rx="28" fill="${jelly?'#4f418a':'#ffadad'}" stroke="${ink}" stroke-width="5"/><rect x="105" y="475" width="165" height="90" rx="18" fill="${jelly?'#6b58b3':'#ffc8dd'}" stroke="${ink}" stroke-width="3.5"/><rect x="290" y="475" width="165" height="90" rx="18" fill="${jelly?'#6b58b3':'#ffc8dd'}" stroke="${ink}" stroke-width="3.5"/><rect x="650" y="290" width="190" height="130" rx="14" fill="#90e0ef" stroke="${ink}" stroke-width="5"/><rect x="640" y="420" width="210" height="230" rx="10" fill="${jelly?'#3c3470':'#d4a373'}" stroke="${ink}" stroke-width="5"/><ellipse cx="450" cy="960" rx="310" ry="115" fill="${jelly?'#3e3575':'#ffd9b8'}" stroke="${ink}" stroke-width="4"/>`;
+  } else if (ch.room.includes('kitchen')) {
+    bg += `<rect x="60" y="340" width="780" height="220" rx="14" fill="${jelly?'#3c3470':'#fffdf9'}" stroke="${ink}" stroke-width="5"/><rect x="60" y="340" width="780" height="32" fill="${jelly?'#ffb3d1':'#b6e3d8'}" stroke="${ink}" stroke-width="4"/><rect x="90" y="110" width="180" height="170" rx="12" fill="${jelly?'#463b82':'#ffe5cc'}" stroke="${ink}" stroke-width="5"/><rect x="630" y="110" width="180" height="170" rx="12" fill="${jelly?'#463b82':'#ffe5cc'}" stroke="${ink}" stroke-width="5"/><rect x="200" y="790" width="500" height="170" rx="18" fill="${jelly?'#544796':'#f3d5b5'}" stroke="${ink}" stroke-width="5"/>`;
   } else if (ch.room === 'pic_laundry') {
-    bg += `<rect x="120" y="370" width="290" height="340" rx="22" fill="${jelly?'#4d428c':'#ffffff'}" stroke="${ink}" stroke-width="5"/>
-           <circle cx="265" cy="545" r="95" fill="${jelly?'#2b255a':'#a8dadc'}" stroke="${ink}" stroke-width="6"/>
-           <rect x="490" y="370" width="290" height="340" rx="22" fill="${jelly?'#4d428c':'#ffffff'}" stroke="${ink}" stroke-width="5"/>
-           <circle cx="635" cy="545" r="95" fill="${jelly?'#2b255a':'#bde0fe'}" stroke="${ink}" stroke-width="6"/>
-           <rect x="110" y="210" width="680" height="26" rx="8" fill="${jelly?'#8df0d4':'#d4a373'}" stroke="${ink}" stroke-width="4"/>`;
+    bg += `<rect x="120" y="370" width="290" height="340" rx="22" fill="${jelly?'#4d428c':'#ffffff'}" stroke="${ink}" stroke-width="5"/><circle cx="265" cy="545" r="95" fill="${jelly?'#2b255a':'#a8dadc'}" stroke="${ink}" stroke-width="6"/><rect x="490" y="370" width="290" height="340" rx="22" fill="${jelly?'#4d428c':'#ffffff'}" stroke="${ink}" stroke-width="5"/><circle cx="635" cy="545" r="95" fill="${jelly?'#2b255a':'#bde0fe'}" stroke="${ink}" stroke-width="6"/>`;
   } else {
-    bg += `<rect x="70" y="470" width="380" height="220" rx="20" fill="${jelly?'#4e428c':'#a2d2ff'}" stroke="${ink}" stroke-width="5"/>
-           <rect x="90" y="490" width="120" height="65" rx="14" fill="#fff" stroke="${ink}" stroke-width="4"/>
-           <rect x="540" y="360" width="280" height="320" rx="14" fill="${jelly?'#3d3572':'#e9c46a'}" stroke="${ink}" stroke-width="5"/>
-           <line x1="540" y1="465" x2="820" y2="465" stroke="${ink}" stroke-width="4"/>
-           <line x1="540" y1="570" x2="820" y2="570" stroke="${ink}" stroke-width="4"/>`;
+    bg += `<rect x="70" y="470" width="380" height="220" rx="20" fill="${jelly?'#4e428c':'#a2d2ff'}" stroke="${ink}" stroke-width="5"/><rect x="90" y="490" width="120" height="65" rx="14" fill="#fff" stroke="${ink}" stroke-width="4"/><rect x="540" y="360" width="280" height="320" rx="14" fill="${jelly?'#3d3572':'#e9c46a'}" stroke="${ink}" stroke-width="5"/><line x1="540" y1="465" x2="820" y2="465" stroke="${ink}" stroke-width="4"/><line x1="540" y1="570" x2="820" y2="570" stroke="${ink}" stroke-width="4"/>`;
   }
-
-  // 방해물(Decoys)
   let decSVG = '';
-  for (const d of decoys) {
-    decSVG += `<g transform="translate(${d.x},${d.y}) rotate(${d.rot})" opacity="0.88">
-      <circle r="24" fill="${d.c}" opacity="0.28"/>
-      <text text-anchor="middle" dominant-baseline="central" font-size="36">${d.ic}</text>
-    </g>`;
-  }
-
-  // 숨은 물건
+  for (const d of decoys) decSVG += `<g transform="translate(${d.x - 28},${d.y - 28}) rotate(${d.rot},28,28)" opacity="0.82"><svg width="56" height="56">${itemSVG(d.sh, d.c1, d.c2)}</svg></g>`;
   let itSVG = '';
   for (const p of placements) {
-    const cls = ch.alive ? 'alive-item' : '';
-    itSVG += `<g id="it-${p.item.id}" transform="translate(${p.x},${p.y}) rotate(${p.rot})" style="transition:opacity .35s,transform .35s">
-      <g class="${cls}">
-        <circle r="30" fill="rgba(255,255,255,0.16)"/>
-        <text text-anchor="middle" dominant-baseline="central" font-size="44">${p.item.ic}</text>
-      </g>
-    </g>`;
+    itSVG += `<g id="it-${p.item.id}" transform="translate(${p.x - 32},${p.y - 32}) rotate(${p.rot},32,32)" style="transition:opacity .35s,transform .35s"><g class="${ch.alive ? 'alive-item' : ''}"><svg width="64" height="64">${itemSVG(p.item.sh, p.item.c1, p.item.c2)}</svg></g></g>`;
   }
-
   return `<svg id="scene-svg" viewBox="0 0 900 1200" width="900" height="1200" style="display:block">${bg}${decSVG}${itSVG}<g id="hint-layer"></g></svg>`;
 }
 
-/* ==================== 6. 게임 상태 & 보드 줌/팬 ==================== */
-const ST = {
-  world: 'home', ch: null,
-  placements: [], found: new Set(),
-  elapsed: 0, score: 0, combo: 0, lastFindT: -99, maxCombo: 0,
-  hintsUsed: 0, continued: false, running: false, timerInt: null,
-  scale: 0.45, minScale: 0.45, maxScale: 2.2, tx: 0, ty: 0
-};
-
-const boardWrap = document.getElementById('board-wrap');
-const boardEl = document.getElementById('board');
-
-function fitBoard() {
-  const r = boardWrap.getBoundingClientRect();
-  ST.minScale = Math.min(r.width / 900, r.height / 1200);
-  ST.scale = ST.minScale;
-  ST.tx = (r.width - 900 * ST.scale) / 2;
-  ST.ty = (r.height - 1200 * ST.scale) / 2;
-  applyBoardTransform();
-}
-function clampBoard() {
-  const r = boardWrap.getBoundingClientRect();
-  const bw = 900 * ST.scale, bh = 1200 * ST.scale;
-  if (bw <= r.width) ST.tx = (r.width - bw) / 2;
-  else ST.tx = Math.min(0, Math.max(r.width - bw, ST.tx));
-  if (bh <= r.height) ST.ty = (r.height - bh) / 2;
-  else ST.ty = Math.min(0, Math.max(r.height - bh, ST.ty));
-}
+const ST = { world:'home', ch:null, placements:[], found:new Set(), elapsed:0, score:0, combo:0, lastFindT:-99, maxCombo:0, hintsUsed:0, continued:false, running:false, timerInt:null, scale:0.45, minScale:0.45, maxScale:2.2, tx:0, ty:0 };
+const boardWrap = document.getElementById('board-wrap'), boardEl = document.getElementById('board');
+function fitBoard() { const r = boardWrap.getBoundingClientRect(); ST.minScale = Math.min(r.width / 900, r.height / 1200); ST.scale = ST.minScale; ST.tx = (r.width - 900 * ST.scale) / 2; ST.ty = (r.height - 1200 * ST.scale) / 2; applyBoardTransform(); }
 function applyBoardTransform() {
-  clampBoard();
+  const r = boardWrap.getBoundingClientRect(), bw = 900 * ST.scale, bh = 1200 * ST.scale;
+  ST.tx = bw <= r.width ? (r.width - bw) / 2 : Math.min(0, Math.max(r.width - bw, ST.tx));
+  ST.ty = bh <= r.height ? (r.height - bh) / 2 : Math.min(0, Math.max(r.height - bh, ST.ty));
   boardEl.style.transform = `translate(${ST.tx}px,${ST.ty}px) scale(${ST.scale})`;
 }
-function zoomBy(factor, cx, cy) {
-  const r = boardWrap.getBoundingClientRect();
-  const px = cx !== undefined ? cx - r.left : r.width / 2;
-  const py = cy !== undefined ? cy - r.top : r.height / 2;
-  const old = ST.scale;
-  ST.scale = Math.max(ST.minScale, Math.min(ST.maxScale, ST.scale * factor));
-  const ratio = ST.scale / old;
-  ST.tx = px - (px - ST.tx) * ratio;
-  ST.ty = py - (py - ST.ty) * ratio;
-  applyBoardTransform();
+function zoomBy(f, cx, cy) {
+  const r = boardWrap.getBoundingClientRect(), px = cx !== undefined ? cx - r.left : r.width / 2, py = cy !== undefined ? cy - r.top : r.height / 2;
+  const old = ST.scale; ST.scale = Math.max(ST.minScale, Math.min(ST.maxScale, ST.scale * f));
+  const ratio = ST.scale / old; ST.tx = px - (px - ST.tx) * ratio; ST.ty = py - (py - ST.ty) * ratio; applyBoardTransform();
 }
-
-// 드래그 팬 & 탭 판정
 let ptrDown = false, startX = 0, startY = 0, lastX = 0, lastY = 0, dragged = false;
-boardWrap.addEventListener('pointerdown', e => {
-  if (e.target.closest('.zoom-ctrls')) return;
-  ptrDown = true; dragged = false;
-  startX = lastX = e.clientX; startY = lastY = e.clientY;
-});
-window.addEventListener('pointermove', e => {
-  if (!ptrDown) return;
-  const dx = e.clientX - lastX, dy = e.clientY - lastY;
-  if (Math.hypot(e.clientX - startX, e.clientY - startY) > 9) dragged = true;
-  if (dragged) { ST.tx += dx; ST.ty += dy; applyBoardTransform(); }
-  lastX = e.clientX; lastY = e.clientY;
-});
-window.addEventListener('pointerup', e => {
-  if (!ptrDown) return;
-  ptrDown = false;
-  if (!dragged && ST.running) handleBoardTap(e.clientX, e.clientY);
-});
-boardWrap.addEventListener('wheel', e => {
-  e.preventDefault();
-  zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
-}, { passive: false });
+boardWrap.addEventListener('pointerdown', e => { if (e.target.closest('.zoom-ctrls')) return; ptrDown = true; dragged = false; startX = lastX = e.clientX; startY = lastY = e.clientY; });
+window.addEventListener('pointermove', e => { if (!ptrDown) return; const dx = e.clientX - lastX, dy = e.clientY - lastY; if (Math.hypot(e.clientX - startX, e.clientY - startY) > 9) dragged = true; if (dragged) { ST.tx += dx; ST.ty += dy; applyBoardTransform(); } lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', e => { if (!ptrDown) return; ptrDown = false; if (!dragged && ST.running) handleTap(e.clientX, e.clientY); });
+boardWrap.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
 
-function spawnFX(clientX, clientY, text, color) {
-  const r = boardWrap.getBoundingClientRect();
-  const el = document.createElement('div');
-  el.className = 'fx-float';
-  el.style.left = (clientX - r.left) + 'px';
-  el.style.top = (clientY - r.top) + 'px';
-  el.style.color = color;
-  el.textContent = text;
-  document.getElementById('fx-layer').appendChild(el);
-  setTimeout(() => el.remove(), 920);
+function spawnFX(cx, cy, txt, col) {
+  const r = boardWrap.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'fx-float'; el.style.left = (cx - r.left) + 'px'; el.style.top = (cy - r.top) + 'px'; el.style.color = col; el.textContent = txt;
+  document.getElementById('fx-layer').appendChild(el); setTimeout(() => el.remove(), 920);
 }
-
-let quoteTimer = null;
+let qt = null;
 function catSay(txt, mood = 'happy') {
   const fat = ST.ch && ST.ch.fatten ? 1 + (ST.found.size / ST.ch.items.length) * 0.28 : 1;
   document.getElementById('tray-cat').innerHTML = catSVG(mood, fat);
-  const q = document.getElementById('cat-quote');
-  q.textContent = txt; q.classList.add('on');
-  clearTimeout(quoteTimer);
-  quoteTimer = setTimeout(() => {
-    q.classList.remove('on');
-    document.getElementById('tray-cat').innerHTML = catSVG('open', fat);
-  }, 2400);
+  const q = document.getElementById('cat-quote'); q.textContent = txt; q.classList.add('on');
+  clearTimeout(qt); qt = setTimeout(() => { q.classList.remove('on'); document.getElementById('tray-cat').innerHTML = catSVG('open', fat); }, 2300);
 }
-
-function handleBoardTap(cx, cy) {
-  const r = boardWrap.getBoundingClientRect();
-  const sx = (cx - r.left - ST.tx) / ST.scale;
-  const sy = (cy - r.top - ST.ty) / ST.scale;
+function handleTap(cx, cy) {
+  const r = boardWrap.getBoundingClientRect(), sx = (cx - r.left - ST.tx) / ST.scale, sy = (cy - r.top - ST.ty) / ST.scale;
   if (sx < 0 || sx > 900 || sy < 0 || sy > 1200) return;
-
   for (const p of ST.placements) {
     if (Math.hypot(sx - p.x, sy - p.y) <= 44) {
-      if (ST.found.has(p.item.id)) {
-        Audio.sfx('tap');
-        spawnFX(cx, cy, '이미 찾았어요', '#6c757d');
-        return;
-      }
-      onFound(p, cx, cy);
-      return;
+      if (ST.found.has(p.item.id)) { Audio.sfx('tap'); spawnFX(cx, cy, '이미 찾았어요', '#6c757d'); return; }
+      onFound(p, cx, cy); return;
     }
   }
-  // 오답 클릭: -3초 패널티
-  ST.elapsed += 3;
-  ST.combo = 0;
-  document.getElementById('combo-banner').classList.remove('on');
-  Audio.sfx('wrong');
+  ST.elapsed += 3; ST.combo = 0; Audio.sfx('wrong');
   if (SAVE.settings.vibrate && navigator.vibrate) navigator.vibrate(60);
   spawnFX(cx, cy, '✕ -3초', '#e63946');
   boardWrap.classList.remove('shake'); void boardWrap.offsetWidth; boardWrap.classList.add('shake');
-  catSay('거긴 아닌 것 같아옹…?', 'sad');
-  updatePlayHUD();
+  catSay('거긴 아닌 것 같아옹…?', 'sad'); updatePlayHUD();
 }
-
 function onFound(p, cx, cy) {
-  ST.found.add(p.item.id);
-  SAVE.collection[p.item.id] = true;
-  const nowSec = performance.now() / 1000;
-  ST.combo = (nowSec - ST.lastFindT <= 6) ? ST.combo + 1 : 1;
-  ST.lastFindT = nowSec;
+  ST.found.add(p.item.id); SAVE.collection[p.item.id] = true;
+  const nowS = performance.now() / 1000;
+  ST.combo = (nowS - ST.lastFindT <= 6) ? ST.combo + 1 : 1; ST.lastFindT = nowS;
   if (ST.combo > ST.maxCombo) ST.maxCombo = ST.combo;
-
-  const pts = 100 + (ST.combo >= 3 ? 50 * (ST.combo - 2) : 0);
-  ST.score += pts;
-  if (ST.combo > 0 && ST.combo % 5 === 0) {
-    SAVE.coins += 5;
-    Audio.sfx('coin');
-    showComboBanner(`🔥 ${ST.combo} 콤보! 💰 +5 코인!`);
-  } else if (ST.combo >= 2) {
-    showComboBanner(`🔥 ${ST.combo} 콤보! (+${pts}점)`);
-  }
-
-  // 아이템 FX
-  const el = document.getElementById('it-' + p.item.id);
-  if (el) { el.style.opacity = '0'; el.style.transform += ' scale(1.4)'; }
-  const chip = document.getElementById('ch-' + p.item.id);
-  if (chip) { chip.classList.add('done'); chip.classList.remove('hinted'); }
+  const pts = 100 + (ST.combo >= 3 ? 50 * (ST.combo - 2) : 0); ST.score += pts;
+  if (ST.combo > 0 && ST.combo % 5 === 0) { SAVE.coins += 5; Audio.sfx('coin'); showCombo(`${ST.combo} 콤보! +5 코인!`); }
+  else if (ST.combo >= 2) showCombo(`${ST.combo} 콤보! (+${pts}점)`);
+  const el = document.getElementById('it-' + p.item.id); if (el) el.style.opacity = '0';
+  const ch = document.getElementById('ch-' + p.item.id); if (ch) { ch.classList.add('done'); ch.classList.remove('hinted'); }
   document.getElementById('hint-layer').innerHTML = '';
-
-  const sfxMap = { fall:'crash', tip:'crash', break:'crash', puff:'puff', bounce:'boing' };
-  Audio.sfx(sfxMap[p.item.fx] || 'found');
-  spawnFX(cx, cy, p.item.burst, '#ff6b81');
-  catSay(p.item.q, 'happy');
-  save();
-  updatePlayHUD();
-
-  if (ST.found.size >= ST.ch.items.length) {
-    finishChapter(true);
-  }
+  Audio.sfx({ fall:'crash', tip:'crash', break:'crash', puff:'puff', bounce:'boing' }[p.item.fx] || 'found');
+  spawnFX(cx, cy, p.item.burst, '#ff6b81'); catSay(p.item.q, 'happy'); save(); updatePlayHUD();
+  if (ST.found.size >= ST.ch.items.length) finishChapter(true);
 }
-
-function showComboBanner(txt) {
-  const b = document.getElementById('combo-banner');
-  b.textContent = txt; b.classList.add('on');
-  setTimeout(() => b.classList.remove('on'), 2000);
-}
-
+function showCombo(t) { const b = document.getElementById('combo-banner'); b.textContent = t; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 2000); }
 function useHint() {
   if (!ST.running) return;
-  const left = ST.placements.filter(p => !ST.found.has(p.item.id));
-  if (!left.length) return;
-  if (SAVE.hints > 0) SAVE.hints--;
-  else if (SAVE.coins >= 30) SAVE.coins -= 30;
-  else { catSay('코인이 부족해옹! (30코인 필요)', 'sad'); return; }
-  ST.hintsUsed++;
-  save();
-  const target = left[Math.floor(Math.random() * left.length)];
-  Audio.sfx('hint');
-  document.getElementById('hint-layer').innerHTML = `<circle class="hint-ring" cx="${target.x}" cy="${target.y}" r="24" fill="none" stroke="#ffd166" stroke-width="8"/>`;
-  const chip = document.getElementById('ch-' + target.item.id);
-  if (chip) chip.classList.add('hinted');
-  // 줌되어 있으면 자동 이동
-  const r = boardWrap.getBoundingClientRect();
-  ST.tx = r.width / 2 - target.x * ST.scale;
-  ST.ty = r.height / 2 - target.y * ST.scale;
-  applyBoardTransform();
-  catSay(`${target.item.n}… 저쪽에서 냄새가 나!`, 'open');
-  updatePlayHUD();
+  const left = ST.placements.filter(p => !ST.found.has(p.item.id)); if (!left.length) return;
+  if (SAVE.hints > 0) SAVE.hints--; else if (SAVE.coins >= 30) SAVE.coins -= 30; else { catSay('코인이 부족해옹!', 'sad'); return; }
+  ST.hintsUsed++; save();
+  const t = left[Math.floor(Math.random() * left.length)]; Audio.sfx('hint');
+  document.getElementById('hint-layer').innerHTML = `<circle class="hint-ring" cx="${t.x}" cy="${t.y}" r="24" fill="none" stroke="#ffd166" stroke-width="8"/>`;
+  const ch = document.getElementById('ch-' + t.item.id); if (ch) ch.classList.add('hinted');
+  const r = boardWrap.getBoundingClientRect(); ST.tx = r.width / 2 - t.x * ST.scale; ST.ty = r.height / 2 - t.y * ST.scale; applyBoardTransform();
+  catSay(`${t.item.n}… 저쪽에서 냄새가 나!`, 'open'); updatePlayHUD();
   setTimeout(() => { document.getElementById('hint-layer').innerHTML = ''; }, 2800);
 }
 
-/* ==================== 7. 챕터 시작 / 종료 / 화면 전환 ==================== */
-function showScr(id) {
-  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
-}
-
+function showScr(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
 function startChapter(chId) {
-  const ch = CHAPTERS[chId];
-  ST.ch = ch; ST.found = new Set(); ST.elapsed = 0; ST.score = 0;
-  ST.combo = 0; ST.maxCombo = 0; ST.lastFindT = -99; ST.hintsUsed = 0; ST.continued = false; ST.running = true;
-
-  const rng = mulberry32(Date.now() & 0xfffffff);
-  const pool = SPOTS.slice().sort(() => rng() - 0.5);
-  let pi = 0;
-  ST.placements = ch.items.map(item => {
-    const pos = item.fixed ? item.fixed : pool[pi++];
-    return { item, x: pos[0], y: pos[1], rot: Math.round((rng() - 0.5) * 16) };
-  });
-  const decoys = DECOYS.map((d, i) => {
-    const pos = pool[pi++ % pool.length];
-    return { ic: d[0], c: d[1], x: pos[0], y: pos[1], rot: Math.round((rng() - 0.5) * 30) };
-  });
-
+  const ch = CHAPTERS[chId]; ST.ch = ch; ST.found = new Set(); ST.elapsed = 0; ST.score = 0; ST.combo = 0; ST.maxCombo = 0; ST.lastFindT = -99; ST.hintsUsed = 0; ST.continued = false; ST.running = true;
+  const rng = mulberry32(Date.now() & 0xfffffff), pool = SPOTS.slice().sort(() => rng() - 0.5); let pi = 0;
+  ST.placements = ch.items.map(item => ({ item, x: item.fixed ? item.fixed[0] : pool[pi][0], y: item.fixed ? item.fixed[1] : pool[pi++][1], rot: Math.round((rng() - 0.5) * 16) }));
+  const decoys = DECOYS.map(d => { const pos = pool[pi++ % pool.length]; return { sh: d[0], c1: d[1], c2: d[2], x: pos[0], y: pos[1], rot: Math.round((rng() - 0.5) * 30) }; });
   boardEl.innerHTML = buildRoomSVG(ch, ST.placements, decoys);
-  const grid = document.getElementById('chip-grid');
-  grid.className = 'chip-grid' + (ch.items.length > 10 ? ' six' : '');
-  grid.innerHTML = ch.items.map(it => `<div class="chip" id="ch-${it.id}"><span class="ic">${it.ic}</span><span>${it.n}</span></div>`).join('');
+  const grid = document.getElementById('chip-grid'); grid.className = 'chip-grid' + (ch.items.length > 10 ? ' six' : '');
+  grid.innerHTML = ch.items.map(it => `<div class="chip" id="ch-${it.id}">${itemSVG(it.sh, it.c1, it.c2)}<span>${it.n}</span></div>`).join('');
   document.getElementById('tray-cat').innerHTML = catSVG('open', 1);
-
-  showScr('scr-play');
-  fitBoard();
-  updatePlayHUD();
-
-  clearInterval(ST.timerInt);
-  ST.timerInt = setInterval(() => {
-    if (!ST.running) return;
-    ST.elapsed += 1;
-    updatePlayHUD();
-    if (ST.elapsed >= ST.ch.limit) finishChapter(false);
-  }, 1000);
+  showScr('scr-play'); fitBoard(); updatePlayHUD();
+  clearInterval(ST.timerInt); ST.timerInt = setInterval(() => { if (!ST.running) return; ST.elapsed++; updatePlayHUD(); if (ST.elapsed >= ST.ch.limit) finishChapter(false); }, 1000);
 }
-
 function updatePlayHUD() {
   const ch = ST.ch; if (!ch) return;
-  const rem = Math.max(0, Math.ceil(ch.limit - ST.elapsed));
-  const m = Math.floor(rem / 60), s = rem % 60;
-  const tm = document.getElementById('p-timer');
-  tm.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
-  tm.classList.toggle('low', rem <= 30);
+  const rem = Math.max(0, Math.ceil(ch.limit - ST.elapsed)), m = Math.floor(rem / 60), s = rem % 60;
+  const tm = document.getElementById('p-timer'); tm.textContent = `${m}:${s < 10 ? '0' : ''}${s}`; tm.classList.toggle('low', rem <= 30);
   document.getElementById('p-meter-lbl').textContent = `${ch.meter} ${ST.found.size}/${ch.items.length}`;
   document.getElementById('p-meter-fill').style.width = `${ST.found.size / ch.items.length * 100}%`;
   document.getElementById('p-score').textContent = `${ST.score}점`;
-  document.getElementById('p-coins').textContent = `💰 ${SAVE.coins}`;
-  document.getElementById('hint-txt').textContent = SAVE.hints > 0 ? `${SAVE.hints} 힌트` : '💰30';
+  document.getElementById('p-coins').textContent = `${SAVE.coins}C`;
+  document.getElementById('hint-txt').textContent = SAVE.hints > 0 ? SAVE.hints : '30C';
 }
-
 function finishChapter(win) {
-  ST.running = false;
-  clearInterval(ST.timerInt);
-  const ch = ST.ch;
-  const box = document.getElementById('end-body');
+  ST.running = false; clearInterval(ST.timerInt);
+  const ch = ST.ch, box = document.getElementById('end-body');
   if (win) {
     Audio.sfx('clear');
     const stars = (ST.elapsed <= ch.s3 && ST.hintsUsed <= 1) ? 3 : (ST.elapsed <= ch.s2 ? 2 : 1);
-    const timeBonus = Math.max(0, Math.round(ch.limit - ST.elapsed)) * 10;
-    const total = ST.score + timeBonus;
-    const coinsWon = 20 + stars * 10;
+    const total = ST.score + Math.max(0, Math.round(ch.limit - ST.elapsed)) * 10, coinsWon = 20 + stars * 10;
     SAVE.coins += coinsWon;
-    const prev = SAVE.results[ch.id] || { stars: 0, bestTime: 9999, bestScore: 0, clears: 0 };
-    SAVE.results[ch.id] = {
-      stars: Math.max(prev.stars, stars),
-      bestTime: Math.min(prev.bestTime, ST.elapsed),
-      bestScore: Math.max(prev.bestScore, total),
-      clears: prev.clears + 1
-    };
+    const prev = SAVE.results[ch.id] || { stars:0, bestTime:9999, bestScore:0, clears:0 };
+    SAVE.results[ch.id] = { stars:Math.max(prev.stars, stars), bestTime:Math.min(prev.bestTime, ST.elapsed), bestScore:Math.max(prev.bestScore, total), clears:prev.clears + 1 };
     save();
-    box.innerHTML = `
-      <h3>${ch.badge} CLEAR! 🎉</h3>
-      <div style="width:110px;height:115px;margin:0 auto">${catSVG('happy', ch.fatten ? 1.25 : 1)}</div>
-      <div class="stars-big">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-      <p style="font-size:13.5px;font-weight:800;line-height:1.5">${ch.outro}</p>
-      <div class="stat-box">
-        <div>⏱ 시간: <b>${ST.elapsed}초</b></div>
-        <div>💡 힌트: <b>${ST.hintsUsed}회</b></div>
-        <div>🔥 최대 콤보: <b>${ST.maxCombo}</b></div>
-        <div>🏆 총점: <b>${total}</b></div>
-      </div>
-      <div style="font-size:14px;font-weight:900;color:var(--pink-d)">💰 +${coinsWon} 코인 획득!</div>
-      <button class="btn btn-pink" id="e-next" style="padding:12px">챕터 목록으로</button>
-      <button class="btn btn-yel" id="e-re" style="padding:10px">다시 도전</button>`;
+    box.innerHTML = `<h3>${ch.badge} CLEAR!</h3><div style="width:110px;height:115px;margin:0 auto">${catSVG('happy', ch.fatten ? 1.25 : 1)}</div>
+      <div style="font-size:32px;color:#ffd166;letter-spacing:5px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      <p style="font-size:13.5px;font-weight:800">${ch.outro}</p>
+      <div class="stat-box"><div>시간: <b>${ST.elapsed}초</b></div><div>힌트: <b>${ST.hintsUsed}회</b></div><div>최대 콤보: <b>${ST.maxCombo}</b></div><div>총점: <b>${total}</b></div></div>
+      <div style="font-size:14px;font-weight:900;color:var(--pink-d)">+${coinsWon} 코인 획득!</div>
+      <button class="btn btn-pink" id="e-next" style="padding:12px">챕터 목록으로</button><button class="btn btn-yel" id="e-re" style="padding:10px">다시 도전</button>`;
     document.getElementById('e-next').onclick = () => { document.getElementById('m-end').classList.remove('on'); openChapters(ch.world); };
     document.getElementById('e-re').onclick = () => { document.getElementById('m-end').classList.remove('on'); startChapter(ch.id); };
   } else {
     Audio.sfx('wrong');
-    box.innerHTML = `
-      <h3>시간 종료! 😿</h3>
-      <div style="width:105px;height:110px;margin:0 auto">${catSVG('sad', 1)}</div>
-      <p style="font-size:14px;font-weight:800">${ST.found.size} / ${ch.items.length}개 찾았어요!</p>
-      ${!ST.continued ? `<button class="btn btn-yel" id="e-cont" style="padding:12px">💰 40코인으로 +60초 이어하기</button>` : ''}
-      <button class="btn btn-pink" id="e-re" style="padding:11px">다시 시작</button>
-      <button class="btn" id="e-list" style="padding:10px">챕터 목록으로</button>`;
-    if (!ST.continued) {
-      document.getElementById('e-cont').onclick = () => {
-        if (SAVE.coins < 40) { alert('코인이 부족해요! (40코인 필요)'); return; }
-        SAVE.coins -= 40; save();
-        ST.continued = true; ST.elapsed = Math.max(0, ST.ch.limit - 60); ST.running = true;
-        document.getElementById('m-end').classList.remove('on');
-        updatePlayHUD();
-        ST.timerInt = setInterval(() => {
-          if (!ST.running) return;
-          ST.elapsed += 1; updatePlayHUD();
-          if (ST.elapsed >= ST.ch.limit) finishChapter(false);
-        }, 1000);
-      };
-    }
+    box.innerHTML = `<h3>시간 종료!</h3><div style="width:105px;height:110px;margin:0 auto">${catSVG('sad', 1)}</div><p style="font-weight:800">${ST.found.size} / ${ch.items.length}개 찾았어요!</p>
+      ${!ST.continued ? `<button class="btn btn-yel" id="e-cont" style="padding:12px">40코인으로 +60초 이어하기</button>` : ''}
+      <button class="btn btn-pink" id="e-re" style="padding:11px">다시 시작</button><button class="btn" id="e-list" style="padding:10px">챕터 목록으로</button>`;
+    if (!ST.continued) document.getElementById('e-cont').onclick = () => { if (SAVE.coins < 40) return alert('코인이 부족해요!'); SAVE.coins -= 40; save(); ST.continued = true; ST.elapsed = Math.max(0, ST.ch.limit - 60); ST.running = true; document.getElementById('m-end').classList.remove('on'); updatePlayHUD(); ST.timerInt = setInterval(() => { if (!ST.running) return; ST.elapsed++; updatePlayHUD(); if (ST.elapsed >= ST.ch.limit) finishChapter(false); }, 1000); };
     document.getElementById('e-re').onclick = () => { document.getElementById('m-end').classList.remove('on'); startChapter(ch.id); };
     document.getElementById('e-list').onclick = () => { document.getElementById('m-end').classList.remove('on'); openChapters(ch.world); };
   }
@@ -884,96 +534,45 @@ function finishChapter(win) {
 }
 
 function openIntro(chId) {
-  const ch = CHAPTERS[chId];
-  ST.ch = ch;
-  document.getElementById('i-badge').textContent = ch.badge;
-  document.getElementById('i-title').textContent = ch.title;
+  const ch = CHAPTERS[chId]; ST.ch = ch;
+  document.getElementById('i-badge').textContent = ch.badge; document.getElementById('i-title').textContent = ch.title;
   document.getElementById('intro-cat').innerHTML = catSVG('open', 1);
-  const linesEl = document.getElementById('i-lines');
-  linesEl.innerHTML = ch.intro.map(l => `<div class="intro-line">${l}</div>`).join('');
-  linesEl.querySelectorAll('.intro-line').forEach((el, i) => setTimeout(() => el.classList.add('show'), 250 + i * 700));
-  document.getElementById('i-items').innerHTML = ch.items.map(it => `<span class="mini-chip">${it.ic} ${it.n}</span>`).join('');
+  const le = document.getElementById('i-lines'); le.innerHTML = ch.intro.map(l => `<div class="intro-line">${l}</div>`).join('');
+  le.querySelectorAll('.intro-line').forEach((el, i) => setTimeout(() => el.classList.add('show'), 200 + i * 650));
+  document.getElementById('i-items').innerHTML = ch.items.map(it => `<span class="mini-chip"><span style="width:18px;height:18px;display:inline-block">${itemSVG(it.sh, it.c1, it.c2)}</span>${it.n}</span>`).join('');
   showScr('scr-intro');
 }
-
-function totalStars(worldId) {
-  let s = 0;
-  Object.values(CHAPTERS).forEach(c => {
-    if (!worldId || c.world === worldId) s += (SAVE.results[c.id]?.stars || 0);
-  });
-  return s;
-}
-
+function totalStars(wId) { return Object.values(CHAPTERS).reduce((s, c) => s + (!wId || c.world === wId ? (SAVE.results[c.id]?.stars || 0) : 0), 0); }
 function openWorlds() {
   const jelly = SAVE.theme === 'jelly';
-  document.getElementById('w-coins').textContent = `💰 ${SAVE.coins}`;
-  document.getElementById('world-list').innerHTML = WORLDS.map(w => {
-    const maxS = w.chapters.length * 3, got = totalStars(w.id);
-    return `<div class="w-card" data-w="${w.id}">
-      <div class="w-ico">${w.icon}</div>
-      <div style="flex:1">
-        <div style="font-size:17px;font-weight:900">${jelly ? w.jTitle : w.title}</div>
-        <div style="font-size:12.5px;opacity:.8;margin:3px 0">${w.desc}</div>
-        <div style="font-size:12.5px;font-weight:900;color:var(--pink-d)">★ ${got} / ${maxS}</div>
-      </div>
-    </div>`;
-  }).join('');
+  document.getElementById('w-coins').textContent = `코인 ${SAVE.coins}`;
+  document.getElementById('world-list').innerHTML = WORLDS.map(w => `<div class="w-card" data-w="${w.id}"><div style="width:58px;height:58px">${catSVG('happy',1)}</div><div style="flex:1"><div style="font-size:17px;font-weight:900">${jelly ? w.jTitle : w.title}</div><div style="font-size:12.5px;opacity:.8;margin:3px 0">${w.desc}</div><div style="font-size:12.5px;font-weight:900;color:var(--pink-d)">★ ${totalStars(w.id)} / ${w.chapters.length * 3}</div></div></div>`).join('');
   document.querySelectorAll('.w-card').forEach(el => el.onclick = () => { Audio.sfx('click'); openChapters(el.dataset.w); });
   showScr('scr-world');
 }
-
 function openChapters(wId) {
-  ST.world = wId;
-  const w = WORLDS.find(x => x.id === wId);
-  const jelly = SAVE.theme === 'jelly';
-  document.getElementById('c-world-title').textContent = `${w.icon} ${jelly ? w.jTitle : w.title}`;
+  ST.world = wId; const w = WORLDS.find(x => x.id === wId), jelly = SAVE.theme === 'jelly';
+  document.getElementById('c-world-title').textContent = jelly ? w.jTitle : w.title;
   document.getElementById('c-stars').textContent = `★ ${totalStars(wId)}/${w.chapters.length * 3}`;
   document.getElementById('chap-list').innerHTML = w.chapters.map(cid => {
-    const c = CHAPTERS[cid], res = SAVE.results[cid];
-    const st = res ? res.stars : 0;
-    return `<div class="ch-card" data-c="${cid}">
-      <div class="ch-thumb">${catSVG(st >= 3 ? 'happy' : 'open', 1)}</div>
-      <div class="ch-info">
-        <div class="ch-badge">${c.badge} · ${c.roomName}</div>
-        <div class="ch-title">${c.title}</div>
-        <div class="ch-meta">
-          <span style="color:#f4a261;font-size:15px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
-          <span>${res ? `최고 ${res.bestTime}초 · ${res.bestScore}점` : `찾을 것 ${c.items.length}개`}</span>
-        </div>
-      </div>
-    </div>`;
+    const c = CHAPTERS[cid], res = SAVE.results[cid], st = res ? res.stars : 0;
+    return `<div class="ch-card" data-c="${cid}"><div class="ch-thumb">${catSVG(st >= 3 ? 'happy' : 'open', 1)}</div><div style="flex:1"><div style="font-size:11px;font-weight:900;color:var(--pink-d)">${c.badge} · ${c.roomName}</div><div style="font-size:15.5px;font-weight:900;margin:2px 0">${c.title}</div><div style="font-size:12px;opacity:.8;display:flex;justify-content:space-between"><span style="color:#f4a261;font-size:15px">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><span>${res ? `최고 ${res.bestTime}초` : `${c.items.length}개`}</span></div></div></div>`;
   }).join('');
   document.querySelectorAll('.ch-card').forEach(el => el.onclick = () => { Audio.sfx('click'); openIntro(el.dataset.c); });
   showScr('scr-chap');
 }
-
 let dexCh = 'ch1';
-function openDex() {
-  renderDex();
-  document.getElementById('m-dex').classList.add('on');
-}
 function renderDex() {
   const keys = Object.keys(CHAPTERS);
-  document.getElementById('dex-tabs').innerHTML = keys.map(k =>
-    `<button class="btn ${k === dexCh ? 'btn-pink' : ''}" data-k="${k}" style="padding:5px 9px;font-size:11px">${CHAPTERS[k].badge}</button>`
-  ).join('');
+  document.getElementById('dex-tabs').innerHTML = keys.map(k => `<button class="btn ${k === dexCh ? 'btn-pink' : ''}" data-k="${k}" style="padding:5px 9px;font-size:11px">${CHAPTERS[k].badge}</button>`).join('');
   document.querySelectorAll('#dex-tabs button').forEach(b => b.onclick = () => { dexCh = b.dataset.k; renderDex(); });
-
-  const allItems = Object.values(CHAPTERS).flatMap(c => c.items);
-  const gotAll = allItems.filter(it => SAVE.collection[it.id]).length;
-  document.getElementById('dex-stat').textContent = `전체 수집: ${gotAll} / ${allItems.length}`;
-  const items = CHAPTERS[dexCh].items;
-  document.getElementById('dex-grid').innerHTML = items.map(it => {
+  const all = Object.values(CHAPTERS).flatMap(c => c.items);
+  document.getElementById('dex-stat').textContent = `전체 수집: ${all.filter(it => SAVE.collection[it.id]).length} / ${all.length}`;
+  document.getElementById('dex-grid').innerHTML = CHAPTERS[dexCh].items.map(it => {
     const got = !!SAVE.collection[it.id];
-    return `<div class="dex-c ${got ? 'got' : ''}" data-q="${got ? it.q : '아직 찾지 못한 물건이에요!'}">
-      <div style="font-size:24px">${got ? it.ic : '❓'}</div>
-      <div>${got ? it.n : '???'}</div>
-    </div>`;
+    return `<div class="dex-c ${got ? 'got' : ''}" data-q="${got ? it.q : '아직 찾지 못한 물건이에요!'}"><div style="width:36px;height:36px">${got ? itemSVG(it.sh, it.c1, it.c2) : '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#ddd"/><text x="32" y="40" text-anchor="middle" font-size="28" font-weight="900" fill="#666">?</text></svg>'}</div><div>${got ? it.n : '???'}</div></div>`;
   }).join('');
-  document.querySelectorAll('.dex-c').forEach(el => el.onclick = () => {
-    Audio.sfx('tap');
-    document.getElementById('dex-quote').textContent = `🐱 "${el.dataset.q}"`;
-  });
+  document.querySelectorAll('.dex-c').forEach(el => el.onclick = () => { document.getElementById('dex-quote').textContent = `"${el.dataset.q}"`; });
 }
 
 function applyTheme() {
@@ -981,59 +580,35 @@ function applyTheme() {
   document.body.classList.toggle('theme-jelly', jelly);
   document.getElementById('t-title').textContent = jelly ? '별냥이의 하루' : '고양이의 하루';
   document.getElementById('t-speech').textContent = jelly ? '별빛 마을에서 숨은 물건을 찾아볼까냥?' : '오늘은 무슨 일이 생길까옹?';
-  document.getElementById('btn-theme-t').textContent = jelly ? '✨ 테마: 별냥이의 하루 (젤리마을)' : '🐱 테마: 고양이의 하루 (오리지널)';
-  document.getElementById('s-theme').textContent = jelly ? '젤리마을' : '고대/오리지널';
+  document.getElementById('btn-theme-t').textContent = jelly ? '테마: 별냥이의 하루 (젤리마을)' : '테마: 고양이의 하루 (오리지널)';
+  document.getElementById('s-theme').textContent = jelly ? '젤리마을' : '고양이의 하루';
   document.getElementById('title-cat').innerHTML = catSVG('open', 1);
   document.getElementById('t-stars').textContent = `★ ${totalStars()}`;
-  document.getElementById('t-coins').textContent = `💰 ${SAVE.coins}`;
-  if (ST.ch && ST.running) {
-    boardEl.innerHTML = buildRoomSVG(ST.ch, ST.placements, []);
-    ST.found.forEach(id => { const el = document.getElementById('it-' + id); if (el) el.style.opacity = '0'; });
-    document.getElementById('tray-cat').innerHTML = catSVG('open', 1);
-  }
+  document.getElementById('t-coins').textContent = `코인 ${SAVE.coins}`;
 }
-function toggleTheme() {
-  Audio.sfx('click');
-  SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original';
-  save(); applyTheme();
-}
+function toggleTheme() { Audio.sfx('click'); SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; save(); applyTheme(); }
 
-/* ==================== 8. 버튼 바인딩 ==================== */
 document.getElementById('btn-play').onclick = () => { Audio.init(); Audio.sfx('click'); openWorlds(); };
-document.getElementById('btn-dex').onclick = () => { Audio.sfx('click'); openDex(); };
-document.getElementById('btn-set').onclick = () => {
-  Audio.sfx('click');
-  document.getElementById('s-sfx').checked = SAVE.settings.sfx;
-  document.getElementById('s-bgm').checked = SAVE.settings.bgm;
-  document.getElementById('s-vib').checked = SAVE.settings.vibrate;
-  document.getElementById('m-set').classList.add('on');
-};
-document.getElementById('btn-theme-t').onclick = toggleTheme;
-document.getElementById('mp-theme').onclick = toggleTheme;
-document.getElementById('s-theme').onclick = toggleTheme;
-
-document.getElementById('w-back').onclick = () => { Audio.sfx('click'); applyTheme(); showScr('scr-title'); };
-document.getElementById('c-back').onclick = () => { Audio.sfx('click'); openWorlds(); };
-document.getElementById('i-back').onclick = () => { Audio.sfx('click'); openChapters(ST.world); };
-document.getElementById('i-skip').onclick = () => { Audio.sfx('click'); startChapter(ST.ch.id); };
-document.getElementById('i-go').onclick = () => { Audio.sfx('click'); startChapter(ST.ch.id); };
-
+document.getElementById('btn-dex').onclick = () => { renderDex(); document.getElementById('m-dex').classList.add('on'); };
+document.getElementById('btn-set').onclick = () => { document.getElementById('s-sfx').checked = SAVE.settings.sfx; document.getElementById('s-bgm').checked = SAVE.settings.bgm; document.getElementById('s-vib').checked = SAVE.settings.vibrate; document.getElementById('m-set').classList.add('on'); };
+['btn-theme-t','mp-theme','s-theme'].forEach(id => document.getElementById(id).onclick = toggleTheme);
+document.getElementById('w-back').onclick = () => { applyTheme(); showScr('scr-title'); };
+document.getElementById('c-back').onclick = openWorlds;
+document.getElementById('i-back').onclick = () => openChapters(ST.world);
+document.getElementById('i-skip').onclick = () => startChapter(ST.ch.id);
+document.getElementById('i-go').onclick = () => startChapter(ST.ch.id);
 document.getElementById('z-in').onclick = () => zoomBy(1.35);
 document.getElementById('z-out').onclick = () => zoomBy(1 / 1.35);
 document.getElementById('btn-hint').onclick = useHint;
-
 document.getElementById('p-pause').onclick = () => { ST.running = false; document.getElementById('m-pause').classList.add('on'); };
 document.getElementById('mp-res').onclick = () => { document.getElementById('m-pause').classList.remove('on'); ST.running = true; };
 document.getElementById('mp-re').onclick = () => { document.getElementById('m-pause').classList.remove('on'); startChapter(ST.ch.id); };
 document.getElementById('mp-list').onclick = () => { clearInterval(ST.timerInt); document.getElementById('m-pause').classList.remove('on'); openChapters(ST.world); };
-
 document.getElementById('dex-close').onclick = () => document.getElementById('m-dex').classList.remove('on');
 document.getElementById('s-sfx').onchange = e => { SAVE.settings.sfx = e.target.checked; save(); };
 document.getElementById('s-bgm').onchange = e => { SAVE.settings.bgm = e.target.checked; save(); };
 document.getElementById('s-vib').onchange = e => { SAVE.settings.vibrate = e.target.checked; save(); };
-document.getElementById('s-reset').onclick = () => {
-  if (confirm('모든 별·코인·도감 기록을 초기화할까요?')) { SAVE = defaultSave(); save(); applyTheme(); document.getElementById('m-set').classList.remove('on'); }
-};
+document.getElementById('s-reset').onclick = () => { if (confirm('기록을 초기화할까요?')) { SAVE = defaultSave(); save(); applyTheme(); document.getElementById('m-set').classList.remove('on'); } };
 document.getElementById('s-close').onclick = () => document.getElementById('m-set').classList.remove('on');
 
 applyTheme();
