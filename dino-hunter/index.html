@@ -941,9 +941,9 @@ function buildBiome(z, jelly) {
   const hillCol = jelly ? 0x3b3175 : (z.id === 'desert' ? 0xf2d49b : (z.id === 'volcano' ? 0x70423b : 0x92d682));
   const hillMat = makeClay(hillCol, 0.92);
   for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * 6.28, dist = 88 + (i % 3) * 10;
-    const h = new THREE.Mesh(new THREE.SphereGeometry(18 + (i % 3) * 5, 16, 12), hillMat);
-    h.scale.set(1.5, 0.65, 1.2); h.position.set(Math.cos(a) * dist, 1.5, Math.sin(a) * dist); envGroup.add(h);
+    const a = (i / 14) * 6.28, dist = 138 + (i % 3) * 12;
+    const h = new THREE.Mesh(new THREE.SphereGeometry(18 + (i % 3) * 4, 16, 12), hillMat);
+    h.scale.set(1.4, 0.62, 1.1); h.position.set(Math.cos(a) * dist, 1.5, Math.sin(a) * dist); envGroup.add(h);
   }
 
   // 타이틀 배경을 예쁘게 채워주는 근경 클레이 나무·데이지 꽃밭
@@ -1286,12 +1286,12 @@ function loop(now) {
     const wx = ix * cosY + iz * sinY, wz = -ix * sinY + iz * cosY;
     if (player.dashT > 0) {
       player.dashT -= dt;
-      player.x = Math.max(-65, Math.min(65, player.x + player.dashVx * dt));
-      player.z = Math.max(-65, Math.min(65, player.z + player.dashVz * dt));
+      player.x = Math.max(-52, Math.min(52, player.x + player.dashVx * dt));
+      player.z = Math.max(-52, Math.min(52, player.z + player.dashVz * dt));
       burst3D(player.x, 1.1, player.z, 0xffd859, 2, true);
     } else {
-      player.x = Math.max(-65, Math.min(65, player.x + wx * player.spd * dt));
-      player.z = Math.max(-65, Math.min(65, player.z + wz * player.spd * dt));
+      player.x = Math.max(-52, Math.min(52, player.x + wx * player.spd * dt));
+      player.z = Math.max(-52, Math.min(52, player.z + wz * player.spd * dt));
       if (m > 0.1) {
         const targetRot = Math.atan2(wx, wz);
         let diff = targetRot - player.rot;
