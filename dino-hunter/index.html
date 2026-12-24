@@ -13,35 +13,49 @@
 body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f8f1ff;--accent:#ffb3d1;--line:#4e4591}
 html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov2d{position:fixed;inset:0;pointer-events:none;z-index:12;overflow:hidden}
+.foe-hp{position:absolute;transform:translate(-50%,-100%);width:54px;height:7px;background:rgba(0,0,0,.65);border-radius:999px;border:1px solid rgba(255,255,255,.4);overflow:hidden}
+.foe-hp>div{height:100%;background:#ff5964}
+.foe-hp.boss{width:110px;height:11px;border-color:#ffd166}
+.foe-hp.boss>div{background:linear-gradient(90deg,#ff5964,#ffd166)}
+.dmg-fl{position:absolute;transform:translate(-50%,-50%);font-size:16px;font-weight:900;text-shadow:0 2px 5px #000;pointer-events:none}
+
 .scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;overflow-y:auto}
 .scr.on{display:flex}
-.panel{background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;display:flex;flex-direction:column;gap:11px;text-align:center}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;max-width:680px;width:100%;display:flex;flex-direction:column;gap:11px;text-align:center;box-shadow:0 18px 46px rgba(0,0,0,.45)}
 .btn{border:none;border-radius:14px;padding:10px 15px;font-family:inherit;font-weight:900;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-main{background:linear-gradient(180deg,#ffd166,#f4a261);color:#3a1d00}
 .btn-dark{background:rgba(255,255,255,.1);color:var(--ink);border:1.5px solid var(--line)}
 .zones,.gear-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .zc,.gc{background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;padding:9px;cursor:pointer;font-size:12px;font-weight:800}
 .zc.on,.gc.on{border-color:var(--accent);background:rgba(255,209,102,.18)}
+
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
 #hud.on{display:block}
-.h-tl{position:fixed;top:12px;left:12px;background:rgba(12,18,36,.85);padding:8px 13px;border-radius:14px;font-size:12.5px;font-weight:900;border:1.5px solid rgba(255,255,255,.2)}
-.h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.85);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:900;border:1.5px solid var(--accent)}
+.h-tl{position:fixed;top:12px;left:12px;background:rgba(12,18,36,.85);padding:9px 14px;border-radius:14px;font-size:12.5px;font-weight:900;border:1.5px solid rgba(255,255,255,.22)}
+.hp-bar{width:170px;height:12px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);overflow:hidden;margin-top:4px}
+.hp-bar>div{height:100%;background:linear-gradient(90deg,#ff5964,#ff8fa3);transition:width .15s}
+.h-tc{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.85);padding:7px 18px;border-radius:999px;font-size:14px;font-weight:900;border:1.5px solid var(--accent)}
 .h-tr{position:fixed;top:12px;right:12px;display:flex;gap:7px;pointer-events:auto}
 .dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-.abtn{padding:10px 14px;border-radius:14px;border:2px solid #fff;background:rgba(20,30,58,.88);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer}
+.abtn{padding:10px 14px;border-radius:14px;border:2px solid #fff;background:rgba(20,30,58,.9);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="ov2d"></div>
+
 <div id="scr-title" class="scr on">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
       <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">테마: 헌터 월드 3D</button>
     </div>
-    <h1 id="t-h1" style="font-size:28px">공룡 헌터 월드 3D</h1>
+    <h1 id="t-h1" style="font-size:28px">DINOSAUR HUNTER WORLD</h1>
     <div id="h-meta" style="font-size:13px;font-weight:900;color:var(--accent)">헌터 Lv.1 · 고기 0 · 보석 0</div>
+    <div style="font-size:12px;font-weight:900">1. 무기 선택 (3D 장비 장착)</div>
     <div class="gear-row" id="g-row"></div>
+    <div style="font-size:12px;font-weight:900">2. 사냥터 선택 (8마리 사냥 시 존 보스 출현!)</div>
     <div class="zones" id="z-row"></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-main" id="btn-go" style="flex:2;font-size:16px">▶ 3D 사냥 출발</button>
@@ -49,13 +63,18 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     </div>
   </div>
 </div>
+
 <div id="hud">
-  <div class="h-tl"><div id="h-hp">HP 165 / 165 · 방어 10</div><div id="h-wep" style="font-size:11.5px;color:#ffd166">거대한 고기 몽둥이</div></div>
+  <div class="h-tl">
+    <div id="h-hp">HP 165 / 165 · 방어 10</div>
+    <div class="hp-bar"><div id="hp-f" style="width:100%"></div></div>
+    <div id="h-wep" style="font-size:11.5px;color:#ffd166;margin-top:4px">거대한 고기 몽둥이</div>
+  </div>
   <div class="h-tc" id="h-goal">바람 초원 · 공룡 사냥 0 / 8</div>
   <div class="h-tr"><span class="btn btn-dark" id="h-sc" style="pointer-events:none">0점</span><button class="btn btn-dark" id="btn-home">홈</button></div>
   <div class="dock">
-    <button class="abtn" id="a-light">공격 (J)</button>
-    <button class="abtn" id="a-heavy">강공격 (K)</button>
+    <button class="abtn" id="a-light">공격 (클릭/J)</button>
+    <button class="abtn" id="a-heavy">강공격 (우클릭/K)</button>
     <button class="abtn" id="a-spin">회전 (Space)</button>
     <button class="abtn" id="a-ult" style="background:linear-gradient(180deg,#ff9f1c,#e76f51)">궁극기 (Q)</button>
   </div>
@@ -66,73 +85,171 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 'use strict';
 const SAVE_KEY = 'dino_hunter_v1';
 const WEAPONS = [
-  { name:'거대한 고기 몽둥이', col:0xe76f51, atk:28, rng:4.5 },
-  { name:'소시지 망치', col:0xff9f1c, atk:34, rng:5.0 },
-  { name:'거대한 당근 곤봉', col:0xf77f00, atk:32, rng:5.4 },
-  { name:'황금 티라노 대검', col:0xffd166, atk:45, rng:6.2 }
+  { name:'거대한 고기 몽둥이', col:0xd9534f, tip:0xfff3e0, atk:28, rng:4.8 },
+  { name:'소시지 망치', col:0xe76f51, tip:0xffd166, atk:34, rng:5.2 },
+  { name:'거대한 당근 곤봉', col:0xf77f00, tip:0x52b788, atk:32, rng:5.5 },
+  { name:'황금 티라노 대검', col:0xffd166, tip:0xffffff, atk:45, rng:6.4 }
 ];
 const ZONES = [
-  { name:'바람 초원', stars:'★☆☆☆', sky:0x9ad8ff, ground:0x7ec87e, jSky:0x1a1b3d, jGround:0x23204a, boss:'거대 트리케라톱스', bCol:0x2ec4b6, bHp:340, fCol:0x52b788, fHp:65 },
-  { name:'모래 사막', stars:'★★☆☆', sky:0xffe5b4, ground:0xe9c46a, jSky:0x221d4a, jGround:0x322a66, boss:'거대 스피노사우루스', bCol:0x0096c7, bHp:520, fCol:0xd62828, fHp:95 },
-  { name:'불꽃 화산', stars:'★★★☆', sky:0x3d0c11, ground:0x6a1b1a, jSky:0x2a1438, jGround:0x3d1e54, boss:'거대 티라노사우루스', bCol:0xff4d6d, bHp:740, fCol:0xff9f1c, fHp:130 },
-  { name:'도시 공원', stars:'★★★★', sky:0x8ecae6, ground:0x6c757d, jSky:0x161436, jGround:0x262354, boss:'강철 대왕 전차', bCol:0x495057, bHp:980, fCol:0x457b9d, fHp:165 }
+  { id:'meadow', name:'바람 초원', stars:'★☆☆☆', sky:0x8fd3ff, g1:'#79c972', g2:'#67b860', jSky:0x1a1b3d, jg1:'#262154', jg2:'#1e1a44', boss:'거대 트리케라톱스', bSp:'triceratops', bCol:'#2ec4b6', bHp:340, fSp:'raptor', fCol:'#e63946', fHp:65 },
+  { id:'desert', name:'모래 사막', stars:'★★☆☆', sky:0xffdca4, g1:'#e5be73', g2:'#d6ac5e', jSky:0x221d4a, jg1:'#322a66', jg2:'#272054', boss:'거대 스피노사우루스', bSp:'trex', bCol:'#0096c7', bHp:520, fSp:'raptor', fCol:'#d62828', fHp:95 },
+  { id:'volcano', name:'불꽃 화산', stars:'★★★☆', sky:0x4a161a, g1:'#59322c', g2:'#42221e', jSky:0x2a1438, jg1:'#3d1e54', jg2:'#2c1540', boss:'거대 티라노사우루스', bSp:'trex', bCol:'#ff4d6d', bHp:740, fSp:'stegosaurus', fCol:'#ff9f1c', fHp:130 },
+  { id:'city', name:'도시 공원', stars:'★★★★', sky:0x8ecae6, g1:'#7b8591', g2:'#68727d', jSky:0x161436, jg1:'#262354', jg2:'#1d1b42', boss:'강철 대왕 전차', bSp:'stegosaurus', bCol:'#495057', bHp:980, fSp:'triceratops', fCol:'#457b9d', fHp:165 }
 ];
 let SAVE = { theme:'original', lv:1, meat:0, gem:0, wep:0, gearLv:1, zone:0 };
 try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
+/* Three.js 렌더러 & 조명 */
 const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ad8ff);
-scene.fog = new THREE.Fog(0x9ad8ff, 30, 120);
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.2, 180);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x263238, 1.2));
-const sun = new THREE.DirectionalLight(0xfff5cc, 1.25); sun.position.set(25, 48, 22); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.2, 220);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3b4d3b, 1.15));
+const sun = new THREE.DirectionalLight(0xfff5cc, 1.35); sun.position.set(28, 48, 22); scene.add(sun);
 
-const groundMat = new THREE.MeshLambertMaterial({ color: 0x7ec87e });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-
-function buildHunter(wCol) {
-  const g = window.Dino3D.create({ species: 'trex', color: '#52b788', jelly: SAVE.theme === 'jelly' });
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 90 })); helm.position.set(0, 2.38, 0.72);
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.2, 0.55);
-  const club = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 2.4, 8), new THREE.MeshPhongMaterial({ color: wCol })); club.rotation.x = Math.PI / 2; club.position.z = 1.1;
-  wepPivot.add(club); g.userData.dinoAnim.rig.add(helm, wepPivot); g.userData.wep = wepPivot; return g;
-}
-function buildEnemy(col, isBoss) {
-  const g = window.Dino3D.create({ species: isBoss ? 'triceratops' : 'raptor', color: col, jelly: SAVE.theme === 'jelly' });
-  g.scale.setScalar(isBoss ? 2.2 : 0.95); return g;
+// 절차적 체크/자연 바닥 텍스처 생성 (절대 밋밋한 단색 바닥 금지!)
+function makeGroundTex(c1, c2) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const cx = c.getContext('2d');
+  cx.fillStyle = c1; cx.fillRect(0, 0, 256, 256);
+  cx.fillStyle = c2;
+  for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 64) if (((x + y) / 64) % 2 === 0) cx.fillRect(x, y, 64, 64);
+  for (let i = 0; i < 65; i++) { cx.fillStyle = 'rgba(255,255,255,0.1)'; cx.beginPath(); cx.arc(Math.random()*256, Math.random()*256, 2+Math.random()*6, 0, 6.28); cx.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22, 22); return t;
 }
 
-let playing = false, keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], kills = 0, bossSpawned = false, score = 0;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+let envGroup = new THREE.Group(); scene.add(envGroup);
+let oasisPos = null;
+
+function buildBiome(z, jelly) {
+  scene.remove(envGroup); envGroup = new THREE.Group(); scene.add(envGroup);
+  oasisPos = null;
+  scene.background = new THREE.Color(jelly ? z.jSky : z.sky);
+  scene.fog = new THREE.Fog(jelly ? z.jSky : z.sky, 38, 125);
+  ground.material.map = makeGroundTex(jelly ? z.jg1 : z.g1, jelly ? z.jg2 : z.g2);
+  ground.material.needsUpdate = true;
+
+  // 하늘 구름
+  for (let i = 0; i < 12; i++) {
+    const cl = new THREE.Mesh(new THREE.SphereGeometry(2.8 + (i % 3), 10, 8), new THREE.MeshBasicMaterial({ color: jelly ? 0xffd6ec : 0xffffff, transparent: true, opacity: 0.72 }));
+    cl.scale.set(1.8, 0.7, 1.1); cl.position.set((Math.random() - 0.5) * 140, 20 + Math.random() * 8, (Math.random() - 0.5) * 140);
+    envGroup.add(cl);
+  }
+
+  if (z.id === 'desert') {
+    // 오아시스 연못 (HP 회복!)
+    oasisPos = { x: 10, z: -10 };
+    const pond = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 0.25, 24), new THREE.MeshPhongMaterial({ color: 0x38c9f0, shininess: 100 }));
+    pond.position.set(10, 0.12, -10); envGroup.add(pond);
+    // 야자수 3그루
+    [[5,-14],[15,-13],[13,-4]].forEach(([px, pz]) => {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 5.2, 7), new THREE.MeshLambertMaterial({ color: 0x8d5b34 })); tr.position.set(px, 2.6, pz); envGroup.add(tr);
+      const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0), new THREE.MeshLambertMaterial({ color: 0x38b000 })); lf.scale.set(1.4, 0.55, 1.4); lf.position.set(px, 5.4, pz); envGroup.add(lf);
+    });
+    // 피라미드 랜드마크 & 선인장 & 사막 바위
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(10, 11, 4), new THREE.MeshLambertMaterial({ color: 0xd4a373 }));
+    pyr.position.set(-28, 5.5, -32); pyr.rotation.y = Math.PI / 4; envGroup.add(pyr);
+    for (let i = 0; i < 36; i++) {
+      const x = (Math.random() - 0.5) * 120, zz = (Math.random() - 0.5) * 120;
+      if (Math.hypot(x, zz) < 8 || Math.hypot(x - 10, zz + 10) < 9) continue;
+      if (i % 2 === 0) {
+        const cac = new THREE.Group(), cm = new THREE.MeshLambertMaterial({ color: 0x2d936c });
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.48, 3.2, 8), cm); st.position.y = 1.6;
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.4, 6), cm); arm.rotation.z = Math.PI / 2; arm.position.set(0.6, 2.0, 0);
+        const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.1, 6), cm); arm2.position.set(1.15, 2.45, 0);
+        cac.add(st, arm, arm2); cac.position.set(x, 0, zz); envGroup.add(cac);
+      } else {
+        const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3 + (i % 3) * 0.5), new THREE.MeshLambertMaterial({ color: 0xb08968 }));
+        rk.scale.set(1.3, 0.75, 1.1); rk.position.set(x, 0.7, zz); envGroup.add(rk);
+      }
+    }
+  } else if (z.id === 'city') {
+    // 63빌딩 & 도시 빌딩들 & 가로등
+    const b63 = new THREE.Mesh(new THREE.BoxGeometry(7, 26, 5), new THREE.MeshPhongMaterial({ color: 0xf4c430, shininess: 90 }));
+    b63.position.set(-22, 13, -30); envGroup.add(b63);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * 6.28, d = 28 + (i % 3) * 12, h = 8 + (i % 5) * 4;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(5, h, 5), new THREE.MeshLambertMaterial({ color: i % 2 ? 0x5c6bc0 : 0x78909c }));
+      b.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); envGroup.add(b);
+    }
+  } else if (z.id === 'volcano') {
+    const vol = new THREE.Mesh(new THREE.ConeGeometry(14, 16, 8), new THREE.MeshLambertMaterial({ color: 0x3d2222 })); vol.position.set(-24, 8, -32); envGroup.add(vol);
+    for (let i = 0; i < 30; i++) {
+      const x = (Math.random() - 0.5) * 110, zz = (Math.random() - 0.5) * 110; if (Math.hypot(x, zz) < 9) continue;
+      const m = i % 3 === 0
+        ? new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.2, 12), new THREE.MeshBasicMaterial({ color: 0xff595e }))
+        : new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.2 + (i % 3), 6), new THREE.MeshLambertMaterial({ color: 0x2b1e1e }));
+      m.position.set(x, i % 3 === 0 ? 0.1 : 1.5, zz); envGroup.add(m);
+    }
+  } else {
+    // 바람 초원: 나무, 바위, 꽃밭
+    for (let i = 0; i < 38; i++) {
+      const x = (Math.random() - 0.5) * 120, zz = (Math.random() - 0.5) * 120; if (Math.hypot(x, zz) < 9) continue;
+      if (i % 2 === 0) {
+        const tr = new THREE.Group();
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 3.0, 6), new THREE.MeshLambertMaterial({ color: 0x7f4f24 })); st.position.y = 1.5;
+        const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0), new THREE.MeshLambertMaterial({ color: jelly ? 0xffb3d1 : 0x38b000 })); lf.position.y = 4.0;
+        tr.add(st, lf); tr.position.set(x, 0, zz); envGroup.add(tr);
+      } else {
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshLambertMaterial({ color: i % 3 ? 0xffd166 : 0xff8fa3 }));
+        fl.position.set(x, 0.3, zz); envGroup.add(fl);
+      }
+    }
+  }
+}
+
+function buildHunter(w) {
+  const g = window.Dino3D.create({ species: 'trex', color: '#38b080', jelly: SAVE.theme === 'jelly' });
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 90 }));
+  helm.scale.set(1.05, 0.65, 1.15); helm.position.set(0, 2.38, 0.72);
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.88, 1.25, 0.55);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x8d5b34 }));
+  handle.rotation.x = Math.PI / 2; handle.position.z = 0.6;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 70 }));
+  head.scale.set(0.95, 0.95, 1.4); head.position.z = 1.65;
+  const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.6, 8), new THREE.MeshLambertMaterial({ color: w.tip }));
+  bone.rotation.x = Math.PI / 2; bone.position.z = 2.35;
+  wepPivot.add(handle, head, bone);
+  g.userData.dinoAnim.rig.add(helm, wepPivot);
+  g.userData.wep = wepPivot;
+  return g;
+}
+
+let playing = false, keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], kills = 0, bossSpawned = false, score = 0;
 function clearAll() {
   if (pMesh) scene.remove(pMesh);
   foes.forEach(f => scene.remove(f.mesh)); loots.forEach(l => scene.remove(l.mesh)); swings.forEach(s => scene.remove(s.mesh));
-  foes = []; loots = []; swings = [];
+  foes = []; loots = []; swings = []; floats = [];
 }
 function spawnFoe(z, isBoss) {
-  const a = Math.random() * 6.28, d = isBoss ? 18 : 12 + Math.random() * 32;
-  const m = buildEnemy(isBoss ? z.bCol : z.fCol, isBoss);
+  const a = Math.random() * 6.28, d = isBoss ? 18 : 11 + Math.random() * 28;
+  const m = window.Dino3D.create({ species: isBoss ? z.bSp : z.fSp, color: isBoss ? z.bCol : z.fCol, jelly: SAVE.theme === 'jelly' });
+  m.scale.setScalar(isBoss ? 2.1 : 0.95);
   const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
-  foes.push({ x, z:zz, hp:isBoss?z.bHp:z.fHp, maxHp:isBoss?z.bHp:z.fHp, boss:isBoss, r:isBoss?3.2:1.5, spd:isBoss?7.5:6.2, mesh:m });
+  foes.push({ x, z:zz, hp:isBoss?z.bHp:z.fHp, maxHp:isBoss?z.bHp:z.fHp, boss:isBoss, r:isBoss?3.0:1.4, spd:isBoss?7.4:6.0, mesh:m });
 }
+
 function startHunt() {
   clearAll();
-  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep], j = SAVE.theme === 'jelly';
-  scene.background.setHex(j ? z.jSky : z.sky); scene.fog.color.setHex(j ? z.jSky : z.sky); groundMat.color.setHex(j ? z.jGround : z.ground);
+  const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep];
+  buildBiome(z, SAVE.theme === 'jelly');
   const maxHp = 165 + SAVE.gearLv * 25;
   player = { x:0, z:0, rot:0, hp:maxHp, maxHp, atk:w.atk + SAVE.gearLv * 8, def:10 + SAVE.gearLv * 4, rng:w.rng, cd:0, ultCd:0, inv:0, swingT:0 };
-  pMesh = buildHunter(w.col); scene.add(pMesh);
+  pMesh = buildHunter(w); scene.add(pMesh);
   kills = 0; bossSpawned = false; score = 0;
   for (let i = 0; i < 8; i++) spawnFoe(z, false);
   playing = true; document.getElementById('scr-title').classList.remove('on'); document.getElementById('hud').classList.add('on'); updateHUD();
 }
+
 function doAttack(mult, radius, col) {
   if (!playing || player.cd > 0) return;
-  player.cd = mult > 1.8 ? 0.65 : 0.3; player.swingT = 0.22;
-  const rm = new THREE.Mesh(new THREE.RingGeometry(radius * 0.55, radius, 24), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+  player.cd = mult > 1.8 ? 0.65 : 0.3; player.swingT = 0.24;
+  const rm = new THREE.Mesh(new THREE.RingGeometry(radius * 0.55, radius, 28), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
   rm.rotation.x = -Math.PI / 2; rm.position.set(player.x, 0.35, player.z); scene.add(rm);
   swings.push({ mesh:rm, t:0.25 });
   const dmg = Math.round(player.atk * mult);
@@ -140,8 +257,9 @@ function doAttack(mult, radius, col) {
     const f = foes[i];
     if (Math.hypot(f.x - player.x, f.z - player.z) < radius + f.r) {
       f.hp -= dmg;
+      floats.push({ x:f.x, y:2.5, z:f.z, txt:`-${dmg}`, col:mult>1.5?'#ffd166':'#fff', t:0.65 });
       if (f.hp <= 0) {
-        const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff595e }));
+        const lm = new THREE.Mesh(new THREE.OctahedronGeometry(0.65), new THREE.MeshPhongMaterial({ color: f.boss ? 0x4cc9f0 : 0xff595e }));
         lm.position.set(f.x, 0.8, f.z); scene.add(lm); loots.push({ x:f.x, z:f.z, boss:f.boss, mesh:lm });
         score += f.boss ? 500 : 80; const wasB = f.boss; scene.remove(f.mesh); foes.splice(i, 1);
         if (wasB) {
@@ -154,14 +272,17 @@ function doAttack(mult, radius, col) {
     }
   }
 }
+
 function updateHUD() {
   const z = ZONES[SAVE.zone], w = WEAPONS[SAVE.wep];
-  document.getElementById('h-hp').textContent = `HP ${Math.ceil(player.hp)}/${player.maxHp} · 방어 ${player.def}`;
+  document.getElementById('h-hp').textContent = `HP ${Math.ceil(player.hp)} / ${player.maxHp} · 방어 ${player.def}`;
+  document.getElementById('hp-f').style.width = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
   document.getElementById('h-wep').textContent = `${w.name} (+${SAVE.gearLv}강 · ATK ${player.atk})`;
   document.getElementById('h-goal').textContent = bossSpawned ? `BOSS 출현: ${z.boss}!` : `${z.name} · 공룡 사냥 ${kills} / 8`;
   document.getElementById('h-sc').textContent = `${score}점`;
 }
 
+const ov2d = document.getElementById('ov2d'), _v = new THREE.Vector3();
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -170,25 +291,48 @@ function loop(now) {
     if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
     const m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
-    player.x += ix * 14 * dt; player.z += iz * 14 * dt;
+    player.x = Math.max(-75, Math.min(75, player.x + ix * 14 * dt));
+    player.z = Math.max(-75, Math.min(75, player.z + iz * 14 * dt));
     if (m > 0.1) player.rot = Math.atan2(ix, iz);
     if (player.cd > 0) player.cd -= dt; if (player.ultCd > 0) player.ultCd -= dt; if (player.inv > 0) player.inv -= dt; if (player.swingT > 0) player.swingT -= dt;
 
-    pMesh.position.set(player.x, 0, player.z); pMesh.rotation.y = player.rot;
-    pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.4 : 0;
-    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, biting: player.swingT > 0 });
-    camera.position.lerp(new THREE.Vector3(player.x, 16, player.z + 17), Math.min(1, dt * 6));
-    camera.lookAt(player.x, 1, player.z);
+    // 사막 오아시스 회복
+    if (oasisPos && Math.hypot(player.x - oasisPos.x, player.z - oasisPos.z) < 6.5 && player.hp < player.maxHp) {
+      player.hp = Math.min(player.maxHp, player.hp + 18 * dt); updateHUD();
+    }
 
+    pMesh.position.set(player.x, 0, player.z); pMesh.rotation.y = player.rot;
+    pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.5 : 0;
+    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, biting: player.swingT > 0 });
+
+    // 지평선과 하늘이 함께 보이는 3/4 시점 카메라
+    camera.position.lerp(new THREE.Vector3(player.x, 12.5, player.z + 18.5), Math.min(1, dt * 6));
+    camera.lookAt(player.x, 1.8, player.z - 2.0);
+
+    let html = '';
     for (const f of foes) {
       const dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz);
-      if (d < 28 && d > 1) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.position.set(f.x, 0, f.z); f.mesh.rotation.y = Math.atan2(dx, dz); }
-      window.Dino3D.animate(f.mesh, now / 1000 + 1, { moving: d < 28 && d > 1 });
+      const moving = d < 28 && d > 1.2;
+      if (moving) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.position.set(f.x, 0, f.z); f.mesh.rotation.y = Math.atan2(dx, dz); }
+      window.Dino3D.animate(f.mesh, now / 1000 + f.maxHp, { moving });
       if (d < f.r + 1.3 && player.inv <= 0) {
         player.hp -= Math.max(4, (f.boss ? 28 : 14) - Math.floor(player.def * 0.4)); player.inv = 0.85;
         if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();
       }
+      _v.set(f.x, f.boss ? 5.2 : 2.6, f.z).project(camera);
+      if (_v.z < 1) {
+        const sx = (_v.x * 0.5 + 0.5) * window.innerWidth, sy = (-_v.y * 0.5 + 0.5) * window.innerHeight;
+        html += `<div class="foe-hp ${f.boss ? 'boss' : ''}" style="left:${sx}px;top:${sy}px"><div style="width:${Math.max(0, f.hp / f.maxHp * 100)}%"></div></div>`;
+      }
     }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const fl = floats[i]; fl.y += 2.6 * dt; fl.t -= dt;
+      _v.set(fl.x, fl.y, fl.z).project(camera);
+      if (_v.z < 1) html += `<div class="dmg-fl" style="left:${(_v.x*0.5+0.5)*window.innerWidth}px;top:${(-_v.y*0.5+0.5)*window.innerHeight}px;color:${fl.col};opacity:${Math.max(0,fl.t*1.5)}">${fl.txt}</div>`;
+      if (fl.t <= 0) floats.splice(i, 1);
+    }
+    ov2d.innerHTML = html;
+
     for (let i = loots.length - 1; i >= 0; i--) {
       loots[i].mesh.rotation.y += 3 * dt;
       if (Math.hypot(loots[i].x - player.x, loots[i].z - player.z) < 2.6) {
@@ -200,7 +344,7 @@ function loop(now) {
       if (swings[i].t <= 0) { scene.remove(swings[i].mesh); swings.splice(i, 1); }
     }
   } else {
-    camera.position.set(Math.sin(now / 2800) * 24, 15, Math.cos(now / 2800) * 24); camera.lookAt(0, 1, 0);
+    camera.position.set(Math.sin(now / 2800) * 26, 12, Math.cos(now / 2800) * 26); camera.lookAt(0, 2, 0);
   }
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
@@ -208,7 +352,8 @@ function loop(now) {
 
 function renderMenu() {
   const j = SAVE.theme === 'jelly'; document.body.classList.toggle('theme-jelly', j);
-  document.getElementById('t-h1').textContent = j ? '별빛 헌터 월드 3D' : '공룡 헌터 월드 3D';
+  buildBiome(ZONES[SAVE.zone], j);
+  document.getElementById('t-h1').textContent = j ? 'STARLIGHT HUNTER WORLD' : 'DINOSAUR HUNTER WORLD';
   document.getElementById('btn-theme').textContent = j ? '테마: 젤리마을 3D' : '테마: 헌터 월드 3D';
   document.getElementById('h-meta').textContent = `헌터 Lv.${SAVE.lv} · 장비 +${SAVE.gearLv}강 · 고기 ${SAVE.meat} · 보석 ${SAVE.gem}`;
   document.getElementById('g-row').innerHTML = WEAPONS.map((w, i) => `<div class="gc ${i === SAVE.wep ? 'on' : ''}" data-i="${i}"><b>${w.name}</b><div style="font-size:11px;opacity:.8">ATK ${w.atk + SAVE.gearLv * 8}</div></div>`).join('');
@@ -219,11 +364,13 @@ function renderMenu() {
 document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); renderMenu(); };
 document.getElementById('btn-go').onclick = startHunt;
 document.getElementById('btn-upg').onclick = () => { if (SAVE.meat < 5) return alert('사냥으로 고기 5개를 모으세요!'); SAVE.meat -= 5; SAVE.gearLv++; persist(); renderMenu(); };
-document.getElementById('btn-home').onclick = () => { playing = false; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); renderMenu(); };
+document.getElementById('btn-home').onclick = () => { playing = false; ov2d.innerHTML = ''; document.getElementById('hud').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); renderMenu(); };
 document.getElementById('a-light').onclick = () => doAttack(1.0, player.rng, 0xffd166);
 document.getElementById('a-heavy').onclick = () => doAttack(1.7, player.rng + 1.2, 0xff9f1c);
 document.getElementById('a-spin').onclick = () => doAttack(1.4, player.rng + 2.4, 0x4cc9f0);
 document.getElementById('a-ult').onclick = () => { if (player.ultCd <= 0) { player.ultCd = 5; doAttack(3.0, 10, 0xff4d6d); } };
+document.getElementById('gl').addEventListener('mousedown', e => { if (!playing) return; if (e.button === 2) doAttack(1.7, player.rng + 1.2, 0xff9f1c); else doAttack(1.0, player.rng, 0xffd166); });
+document.getElementById('gl').addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 window.addEventListener('keydown', e => {
   keys[e.code] = true; if (!playing) return;
