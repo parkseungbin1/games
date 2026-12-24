@@ -114,26 +114,30 @@ def dist_to_seg(p, a, b):
     t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
     return (p - (a + ab * t)).length
 
-# Smooth inverse-distance power weighting (다리·팔·머리 영역 깔끔 분리!)
-sharpness = 5.5
+# 얼굴/머리 찌그러짐 0% 보장: 머리 전체는 head 100% 단일 고정, 다리·꼬리만 깔끔히 분리!
 for v in mesh_obj.data.vertices:
     p = v.co
-    weights = []
-    for name, (a, b) in bone_segs.items():
-        d = dist_to_seg(p, a, b)
-        if name == "legL" and (p.x < 0.0 or p.z > H*0.30): d += H*1.8
-        if name == "legR" and (p.x > 0.0 or p.z > H*0.30): d += H*1.8
-        if name == "armL" and (p.x < 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
-        if name == "armR" and (p.x > 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
-        if name == "head" and p.z < H*0.56: d += H*1.2
-        if name in ("tail1", "tail2") and p.y < D*0.08: d += D*1.4
-        w = 1.0 / ((d + 0.03) ** sharpness)
-        weights.append((name, w))
-    weights.sort(key=lambda x: -x[1])
-    top = weights[:2]
-    tot = sum(w for _, w in top)
-    for name, w in top:
-        vgs[name].add([v.index], w / tot, 'REPLACE')
+    if rig_mode == "tank":
+        vgs["hips"].add([v.index], 1.0, 'REPLACE')
+        continue
+    if p.z >= H * 0.52:
+        # 얼굴·눈·볼·주둥이 전체를 head 뼈대에 100% 강체 고정 → 절대 찌그러지지 않음!
+        vgs["head"].add([v.index], 1.0, 'REPLACE')
+    elif p.y > D * 0.14 and p.z < H * 0.54:
+        # 꼬리만 부드럽게 살랑임
+        if p.y > D * 0.30:
+            vgs["tail2"].add([v.index], 1.0, 'REPLACE')
+        else:
+            vgs["tail1"].add([v.index], 1.0, 'REPLACE')
+    elif p.z < H * 0.27:
+        # 발·다리만 좌우 깔끔히 분리해서 아장아장 걷기!
+        if p.x >= 0.0:
+            vgs["legL"].add([v.index], 1.0, 'REPLACE')
+        else:
+            vgs["legR"].add([v.index], 1.0, 'REPLACE')
+    else:
+        # 몸통은 spine/hips에 단단히 고정
+        vgs["spine"].add([v.index], 1.0, 'REPLACE')
 
 # 4. Create 4 silky-smooth 60fps skeletal animations (Idle, Run, Attack, Jump)
 bpy.context.view_layer.objects.active = arm_obj
