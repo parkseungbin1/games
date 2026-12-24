@@ -720,8 +720,11 @@ function buildWeapon3D(w) {
   return { wepPivot, wBase, wTip };
 }
 
-  // 3D 장착 무기 (10종 모두 실제 3D로 들고 휘두름!) + 무지개 궤적 앵커
+  // 3D 장착 무기 (티라노 기본 무기는 이미 조각된 클레이 고기를 들고 있어 중복 구체 숨김)
   const { wepPivot, wBase, wTip } = buildWeapon3D(w);
+  if (glbKeyFor(d[1]) === 'Trex' && w.id === 'w0') {
+    wepPivot.children.forEach(ch => { if (ch.isMesh) ch.visible = false; });
+  }
   rig.add(wepPivot);
   g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
