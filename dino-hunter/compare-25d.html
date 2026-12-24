@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3번 비교 데모 · 2.5D 멀티프레임 클레이 모션</title>
+<script src="assets/sprites/sprites.js"></script>
+<script src="assets/sprites/walk_frames.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic',system-ui,sans-serif;background:#95db76}
+canvas{display:block;width:100%;height:100%}
+.bar{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.btn{border:3px solid #3a2414;border-radius:14px;padding:9px 15px;font-weight:900;font-size:14px;background:#fff7df;color:#3a2414;box-shadow:0 4px 0 #3a2414;cursor:pointer;text-decoration:none}
+.btn-gold{background:#ffd859}
+.info{background:rgba(58,36,20,.88);color:#fff7df;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:900;border:2px solid #fff7df}
+.dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar">
+  <a class="btn btn-gold" href="index.html">← 3D .glb 버전과 비교하기</a>
+  <div class="info">3번 비교 데모: 나노바나나 4프레임 걷기 모션 + 무지개 검기 (WASD 이동 · 클릭 공격)</div>
+</div>
+<div class="dock">
+  <button class="btn btn-gold" id="b-atk">🍖 공격 (클릭)</button>
+  <button class="btn" id="b-auto">🏃 자동 걷기 ON/OFF</button>
+</div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function resize(){ cv.width = window.innerWidth; cv.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+const frames = (window.WALK_FRAMES || []).map(src => { const i = new Image(); i.src = src; return i; });
+const treeImg = new Image(); treeImg.src = window.CLAY_SPRITES?.tree || 'assets/sprites/tree.png';
+const flowerImg = new Image(); flowerImg.src = window.CLAY_SPRITES?.flower || 'assets/sprites/flower.png';
+const pumpImg = new Image(); pumpImg.src = window.CLAY_SPRITES?.pumpkin || 'assets/sprites/pumpkin.png';
+
+const trees = [[-320,-180],[290,-210],[-420,160],[380,170],[60,-280]];
+const flowers = [[-160,120],[180,95],[-220,-60],[240,-40],[20,190]];
+const pumpkins = [[-260,40],[260,60]];
+
+const p = { x:0, y:0, face:1, animT:0, atkT:0, auto:true };
+const keys = {}, trails = [];
+window.addEventListener('keydown', e => { keys[e.code]=true; if(e.code==='Space') triggerAtk(); });
+window.addEventListener('keyup', e => keys[e.code]=false);
+cv.addEventListener('mousedown', triggerAtk);
+document.getElementById('b-atk').onclick = triggerAtk;
+document.getElementById('b-auto').onclick = () => { p.auto = !p.auto; };
+
+function triggerAtk(){
+  p.atkT = 0.34;
+  for(let i=0;i<14;i++) trails.push({ x:p.x + p.face*70, y:p.y - 45, a:-1.1 + i*0.16, face:p.face, t:0.35, hue:i*26 });
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  let ix=0, iy=0;
+  if(keys['KeyW']||keys['ArrowUp']) iy-=1;
+  if(keys['KeyS']||keys['ArrowDown']) iy+=1;
+  if(keys['KeyA']||keys['ArrowLeft']) ix-=1;
+  if(keys['KeyD']||keys['ArrowRight']) ix+=1;
+  if(ix!==0||iy!==0) p.auto = false;
+  if(p.auto){ ix = Math.cos(now/1200); iy = Math.sin(now/1200)*0.45; }
+  const m = Math.hypot(ix, iy);
+  if(m>0.05){ p.x += (ix/m)*240*dt; p.y += (iy/m)*180*dt; if(Math.abs(ix)>0.08) p.face = ix>0?1:-1; p.animT += dt*9.5; }
+  else { p.animT = 0; }
+  if(p.atkT>0) p.atkT -= dt;
+
+  // 햇살 초원 배경
+  const bg = ctx.createRadialGradient(cv.width/2, cv.height/2, 60, cv.width/2, cv.height/2, Math.max(cv.width, cv.height)*0.7);
+  bg.addColorStop(0, '#b5e890'); bg.addColorStop(1, '#7ec866');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+
+  const cx = cv.width/2 - p.x*0.35, cy = cv.height/2 - p.y*0.35;
+  // 프롭 + 캐릭터 Y-정렬 렌더링
+  const items = [];
+  trees.forEach(([x,y]) => items.push({ y, draw:() => { if(treeImg.complete) ctx.drawImage(treeImg, cx+x-110, cy+y-190, 220, 220); }}));
+  flowers.forEach(([x,y]) => items.push({ y, draw:() => { if(flowerImg.complete) ctx.drawImage(flowerImg, cx+x-46, cy+y-42, 92, 74); }}));
+  pumpkins.forEach(([x,y]) => items.push({ y, draw:() => { if(pumpImg.complete) ctx.drawImage(pumpImg, cx+x-40, cy+y-55, 80, 76); }}));
+  items.push({ y:p.y, draw:() => {
+    const px = cx + p.x, py = cy + p.y;
+    ctx.fillStyle = 'rgba(38,56,32,0.26)';
+    ctx.beginPath(); ctx.ellipse(px, py+8, 52, 18, 0, 0, 6.28); ctx.fill();
+    const fi = m > 0.05 ? Math.floor(p.animT) % 4 : 0;
+    const img = frames[fi];
+    if(img && img.complete){
+      ctx.save(); ctx.translate(px, py);
+      const tilt = p.atkT > 0 ? p.face * Math.sin(p.atkT * 18) * 0.28 : 0;
+      ctx.rotate(tilt);
+      ctx.scale(p.face, 1);
+      const hop = m > 0.05 ? Math.abs(Math.sin(p.animT * Math.PI * 0.5)) * 12 : Math.sin(now/300)*3;
+      ctx.drawImage(img, -84, -148 - hop, 168, 168);
+      ctx.restore();
+    }
+    // 무지개 그라데이션 검기 아크
+    if(p.atkT > 0){
+      const prog = 1 - p.atkT / 0.34;
+      ctx.save(); ctx.translate(px + p.face*24, py - 58); ctx.scale(p.face, 1);
+      const grad = ctx.createLinearGradient(-20, -90, 110, 90);
+      ['#ff85b3','#ffb36b','#ffe96b','#7ef0b8','#7ad7ff','#c69bff'].forEach((c,i)=>grad.addColorStop(i/5, c));
+      ctx.strokeStyle = grad; ctx.lineWidth = 26 * (1 - prog*0.5); ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.max(0, 1 - prog);
+      ctx.beginPath(); ctx.arc(0, 0, 96, -1.2 + prog*0.6, 0.9 + prog*0.5); ctx.stroke();
+      ctx.restore();
+    }
+  }});
+  items.sort((a,b)=>a.y-b.y);
+  items.forEach(it => it.draw());
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
