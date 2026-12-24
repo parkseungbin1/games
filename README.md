@@ -20,6 +20,7 @@
 | 너구리 모찌 강화하기 (+0~+100강 확률 강화) | [raccoon-mochi/](raccoon-mochi/) |
 | 심해의 진화 (고대 바다 75종 · 10단계 진화 · 테마 스위칭) | [abyss-evolution/](abyss-evolution/) |
 | 고양이의 하루 (숨은그림찾기 · 5챕터 · 테마 스위칭) | [cat-day/](cat-day/) |
+| 다이노 마작 월드 (26스테이지 상하이 마작 · 공룡 도감 · 테마 스위칭) | [dino-mahjong-world/](dino-mahjong-world/) |
 
 젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 

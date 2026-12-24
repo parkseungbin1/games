@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>다이노 마작 월드 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{
+  --bg:#FFF8EE;--ink:#4A3F35;--muted:#A39B92;--danger:#E5534B;
+  --mint:#7CC6A4;--mint-d:#4E9C79;--peach:#FFB5A7;--peach-d:#D98473;
+  --yel:#FFD86B;--yel-d:#D9AE36;--lilac:#CDB4DB;--lilac-d:#9C7FB0;
+  --tile:#FFFDF7;--tile-b:#E8D9C4;--tile-s:#E9D8BE;--card:#FFFFFF;
+}
+body.theme-jelly{
+  --bg:#151630;--ink:#F5F0FF;--muted:#B4AED4;--danger:#FF6B8B;
+  --mint:#8DF0D4;--mint-d:#4DB89B;--peach:#FFB3D1;--peach-d:#D67AA2;
+  --yel:#FFD27A;--yel-d:#C99B3E;--lilac:#9B8CFF;--lilac-d:#6B5CD6;
+  --tile:#262452;--tile-b:#4C468A;--tile-s:#19173B;--card:#211F47;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto}
+.scr.on{display:flex}
+.btn{border:none;border-radius:16px;font-family:inherit;font-weight:900;cursor:pointer;padding:12px 20px;font-size:15px;transition:transform .1s,filter .12s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:translateY(3px)}
+.btn-mint{background:var(--mint);color:#1E3A2F;box-shadow:0 4px 0 var(--mint-d)}
+.btn-peach{background:var(--peach);color:#4A221A;box-shadow:0 4px 0 var(--peach-d)}
+.btn-lilac{background:var(--lilac);color:#2D1E3B;box-shadow:0 4px 0 var(--lilac-d)}
+.btn-yel{background:var(--yel);color:#4A3500;box-shadow:0 4px 0 var(--yel-d)}
+.btn-ghost{background:var(--card);color:var(--ink);border:2px solid var(--tile-b);box-shadow:0 3px 0 var(--tile-s)}
+
+/* 타이틀 */
+#scr-title{align-items:center;justify-content:center;padding:24px;gap:14px;background:linear-gradient(180deg,#DFF5E1,#FFF8EE 70%)}
+body.theme-jelly #scr-title{background:linear-gradient(180deg,#1a1b3d,#101229 75%)}
+.t-dinos{display:flex;gap:14px;align-items:flex-end;font-size:52px;animation:float 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.t-h1{text-align:center;line-height:1.1}
+.t-h1 .a{font-size:clamp(30px,5.5vw,46px);font-weight:900;color:var(--ink)}
+.t-h1 .b{font-size:clamp(26px,4.5vw,38px);font-weight:900;color:var(--mint-d)}
+body.theme-jelly .t-h1 .b{color:var(--peach)}
+.t-menu{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+
+/* 상단 바 */
+.topbar{padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:2px solid var(--tile-b);flex-shrink:0}
+.topbar h2{font-size:18px;font-weight:900;flex:1}
+
+/* 난이도 선택 */
+.age-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;max-width:760px;width:100%;margin:0 auto}
+.age-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;width:100%}
+.age-card{background:var(--card);border:2.5px solid var(--tile-b);border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 5px 0 var(--tile-s);display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .12s}
+.age-card:hover{transform:translateY(-3px)}
+.age-badge{position:absolute;top:12px;right:12px;background:var(--yel);color:#4A3500;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px}
+.seg{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:12px;border:1.5px solid var(--tile-b);margin-top:4px}
+.seg button{flex:1;border:none;border-radius:9px;padding:6px;font-size:12px;font-weight:800;cursor:pointer;background:transparent;color:var(--ink)}
+.seg button.on{background:var(--mint);color:#1E3A2F}
+
+/* 스테이지 그리드 */
+.st-grid{padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;max-width:760px;width:100%;margin:0 auto}
+.st-card{border-radius:18px;padding:12px;border:2.5px solid var(--tile-b);box-shadow:0 4px 0 var(--tile-s);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.st-card.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
+.st-num{font-size:16px;font-weight:900}
+.st-stars{font-size:16px;color:#F4A261;letter-spacing:2px}
+.st-sc{font-size:11px;font-weight:800;opacity:.8}
+
+/* 게임 플레이 */
+#scr-play{overflow:hidden}
+.hud{padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.78);backdrop-filter:blur(6px);border-bottom:2px solid var(--tile-b);z-index:5}
+body.theme-jelly .hud{background:rgba(24,22,56,.85)}
+.hpill{background:var(--card);border:1.5px solid var(--tile-b);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:900}
+.hpill.warn{background:var(--danger);color:#fff;border-color:var(--danger);animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+
+.play-area{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+#board{position:relative}
+.tile{position:absolute;border-radius:12px;background:var(--tile);border:2px solid var(--tile-b);box-shadow:0 5px 0 var(--tile-s),0 7px 12px rgba(74,63,53,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,filter .15s,box-shadow .15s}
+.tile .ic{font-size:clamp(20px,3.2vw,30px);line-height:1}
+.tile .nm{font-size:9.5px;font-weight:800;margin-top:2px;color:var(--ink);opacity:.85;white-space:nowrap}
+.tile.off{filter:brightness(.78) saturate(.55);cursor:default}
+body.theme-jelly .tile.off{filter:brightness(.55) saturate(.5)}
+.tile.sel{border-color:var(--mint-d);box-shadow:0 0 0 3px var(--mint),0 6px 0 var(--mint-d);transform:translateY(-4px) scale(1.04)}
+.tile.hint{border-color:var(--yel-d);box-shadow:0 0 0 3px var(--yel),0 0 16px var(--yel);animation:hintB .65s infinite alternate}
+.tile.bad{animation:shake .3s;border-color:var(--danger);background:#FFE3E3}
+.tile.cursor{outline:3px solid var(--peach-d)}
+@keyframes hintB{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.tools{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:10}
+@media(max-width:720px){.tools{top:auto;bottom:10px;right:50%;transform:translateX(50%);flex-direction:row}}
+.tbtn{width:64px;height:62px;border-radius:16px;padding:4px;font-size:11px;flex-direction:column;gap:2px}
+.tbtn.glow{animation:hintB .5s infinite alternate;box-shadow:0 0 16px var(--yel)}
+
+#bubble-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:8px 16px;font-size:14px;font-weight:900;display:none;z-index:20;box-shadow:0 5px 0 var(--tile-s)}
+#bubble-toast.on{display:block}
+#combo-pop{position:fixed;top:68px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:900;color:var(--peach-d);text-shadow:0 2px 0 #fff;pointer-events:none;opacity:0;transition:opacity .25s;z-index:20}
+#combo-pop.on{opacity:1}
+
+/* 모달 & 도감 */
+.modal-bg{position:fixed;inset:0;background:rgba(30,22,18,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal-bg.on{display:flex}
+.modal{background:var(--card);border:3px solid var(--tile-b);border-radius:24px;padding:22px;max-width:440px;width:100%;max-height:88vh;overflow-y:auto;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 0 var(--tile-s)}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;padding:16px;max-width:840px;width:100%;margin:0 auto}
+.dex-card{background:var(--card);border:2px solid var(--tile-b);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.dex-card.locked{opacity:.55;filter:grayscale(1)}
+.stat-tbl{background:var(--bg);border-radius:14px;padding:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;text-align:left}
+.confetti{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:50;animation:fall 1.6s linear forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(540deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- 1. 타이틀 -->
+<div id="scr-title" class="scr on">
+  <div class="t-dinos" id="t-dinos"><span>🦕</span><span>🦖</span><span>🐲</span></div>
+  <div class="t-h1">
+    <div class="a" id="t-a">Dino Mahjong</div>
+    <div class="b" id="t-b">World</div>
+  </div>
+  <div class="t-menu">
+    <button class="btn btn-mint" id="btn-start">▶ 시작</button>
+    <button class="btn btn-peach" id="btn-resume" style="display:none">↻ 이어하기</button>
+    <button class="btn btn-lilac" id="btn-dex">📖 공룡 도감</button>
+    <button class="btn btn-yel" id="btn-theme-t">🦕 테마: 공룡 월드</button>
+    <a class="btn btn-ghost" href="../index.html">← 별빛 아케이드</a>
+  </div>
+</div>
+
+<!-- 2. 난이도 선택 -->
+<div id="scr-age" class="scr">
+  <div class="topbar">
+    <button class="btn btn-ghost" id="age-back" style="padding:7px 14px;font-size:13px">←</button>
+    <h2>누가 할까요?</h2>
+  </div>
+  <div class="age-wrap">
+    <div class="age-grid" id="age-grid"></div>
+  </div>
+</div>
+
+<!-- 3. 스테이지 선택 -->
+<div id="scr-stages" class="scr">
+  <div class="topbar">
+    <button class="btn btn-ghost" id="st-back" style="padding:7px 14px;font-size:13px">←</button>
+    <h2 id="st-title">유딩 · 스테이지 선택</h2>
+  </div>
+  <div class="st-grid" id="st-grid"></div>
+</div>
+
+<!-- 4. 도감 -->
+<div id="scr-dex" class="scr">
+  <div class="topbar">
+    <button class="btn btn-ghost" id="dex-back" style="padding:7px 14px;font-size:13px">←</button>
+    <h2 id="dex-title">📖 공룡 도감 (6 / 12)</h2>
+  </div>
+  <div class="dex-grid" id="dex-grid"></div>
+</div>
+
+<!-- 5. 플레이 화면 -->
+<div id="scr-play" class="scr">
+  <div class="hud" id="hud"></div>
+  <div class="play-area" id="play-area">
+    <div id="board"></div>
+  </div>
+  <div class="tools" id="tools">
+    <button class="btn btn-yel tbtn" id="tool-hint">💡<span>힌트 <b id="cnt-h">3</b></span></button>
+    <button class="btn btn-peach tbtn" id="tool-shuf">🔀<span>섞기 <b id="cnt-s">3</b></span></button>
+    <button class="btn btn-lilac tbtn" id="tool-undo">↩️<span>되돌 <b id="cnt-u">3</b></span></button>
+  </div>
+  <div id="bubble-toast"></div>
+  <div id="combo-pop"></div>
+</div>
+
+<!-- 일시정지 / 결과 모달 -->
+<div class="modal-bg" id="m-pause">
+  <div class="modal">
+    <h2>잠깐 쉬어요 🦕</h2>
+    <button class="btn btn-mint" id="mp-cont">계속</button>
+    <button class="btn btn-yel" id="mp-theme">테마 전환</button>
+    <button class="btn btn-peach" id="mp-re">재시작</button>
+    <button class="btn btn-ghost" id="mp-exit">나가기 (자동 저장)</button>
+  </div>
+</div>
+<div class="modal-bg" id="m-end">
+  <div class="modal" id="end-box"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== 1. 데이터 정의 ==================== */
+const PROG_KEY = 'dinoMahjong.progress.v1';
+const GAME_KEY = 'dinoMahjong.game.v1';
+
+const DINOS = [
+  { id:'trex', name:'티라노사우루스', jName:'지글 티라노', ic:'🦖', jIc:'🍓', desc:'힘센 턱을 가진 백악기 왕!', base:true },
+  { id:'triceratops', name:'트리케라톱스', jName:'말랑 트리케라', ic:'🦕', jIc:'🍇', desc:'멋진 세 뿔을 가진 초식 공룡!', base:true },
+  { id:'brachiosaurus', name:'브라키오사우루스', jName:'쭉이 브라키오', ic:'🦒', jIc:'🍈', desc:'높은 나뭇잎을 먹는 목 긴 공룡!', base:true },
+  { id:'stegosaurus', name:'스테고사우루스', jName:'뾰롱 스테고', ic:'🦎', jIc:'🍋', desc:'등에 멋진 골판이 줄지어 있어요!', base:true },
+  { id:'velociraptor', name:'벨로시랩터', jName:'살랑 랩터', ic:'🐊', jIc:'🫐', desc:'빠르고 영리한 사냥꾼 공룡!', base:true },
+  { id:'pteranodon', name:'프테라노돈', jName:'구름 익룡', ic:'🦅', jIc:'☁️', desc:'하늘을 자유롭게 나는 익룡!', base:true },
+  { id:'ankylosaurus', name:'안킬로사우루스', jName:'꾸벅 안킬로', ic:'🐢', jIc:'🍑', desc:'단단한 갑옷과 꼬리 곤봉!', unlock:'kid-3', cond:'유딩 3단계 클리어' },
+  { id:'diplodocus', name:'디플로도쿠스', jName:'반짝 디플로', ic:'🐍', jIc:'🌟', desc:'채찍처럼 긴 꼬리를 가진 공룡!', unlock:'kid-6', cond:'유딩 6단계 클리어' },
+  { id:'parasaurolophus', name:'파라사우롤로푸스', jName:'꼬마 파라', ic:'🦌', jIc:'🎵', desc:'머리 볏으로 노래를 불러요!', unlock:'child-3', cond:'초딩 3단계 클리어' },
+  { id:'pachycephalosaurus', name:'파키케팔로사우루스', jName:'삼총사 박치기', ic:'🐏', jIc:'🧁', desc:'단단한 머리 박치기 대장!', unlock:'child-6', cond:'초딩 6단계 클리어' },
+  { id:'spinosaurus', name:'스피노사우루스', jName:'뭉치 스피노', ic:'🦈', jIc:'💎', desc:'등에 커다란 돛이 있는 물가 공룡!', unlock:'child-10', cond:'초딩 10단계 클리어' },
+  { id:'iguanodon', name:'이구아노돈', jName:'컵이 이구아노', ic:'🐉', jIc:'👑', desc:'엄지 발톱이 뾰족한 초식 공룡!', unlock:'adult-5', cond:'성인 5단계 클리어' }
+];
+const ITEMS = [
+  { id:'egg', name:'공룡 알', jName:'별빛 알', ic:'🥚', jIc:'🥚' },
+  { id:'footprint', name:'발자국', jName:'젤리 발자국', ic:'🐾', jIc:'🐾' },
+  { id:'fossil', name:'화석', jName:'별 화석', ic:'🐚', jIc:'🐚' },
+  { id:'leaf', name:'나뭇잎', jName:'네잎클로버', ic:'🌿', jIc:'🍀' },
+  { id:'bone', name:'공룡 뼈', jName:'별사탕', ic:'🦴', jIc:'🍬' }
+];
+const ALL_TILES = [...DINOS, ...ITEMS];
+const TILE_MAP = Object.fromEntries(ALL_TILES.map(t => [t.id, t]));
+
+const BGS = [
+  { name:'forest', grad:'linear-gradient(180deg,#DFF5E1,#BFE6C6)', jGrad:'linear-gradient(180deg,#1c2b4a,#131b36)' },
+  { name:'lake', grad:'linear-gradient(180deg,#DDF1FA,#B5DDF0)', jGrad:'linear-gradient(180deg,#1c2552,#11183b)' },
+  { name:'volcano', grad:'linear-gradient(180deg,#FFE3D3,#FFC2A8)', jGrad:'linear-gradient(180deg,#361c42,#1d1230)' },
+  { name:'ice', grad:'linear-gradient(180deg,#EEF6FF,#D3E6FA)', jGrad:'linear-gradient(180deg,#1f2854,#141a3d)' },
+  { name:'cave', grad:'linear-gradient(180deg,#EDE3F5,#D2C2E3)', jGrad:'linear-gradient(180deg,#291e4f,#151233)' }
+];
+
+const AGES = {
+  kid: {
+    id:'kid', name:'유딩 (3~6세)', desc:'그림을 맞춰요. 틀려도 괜찮아요!', count:6,
+    showName:true, scored:false, tools:{ h:999, s:999, u:999 }, autoShuffle:true,
+    layers: Array(6).fill([[4,4]])
+  },
+  child: {
+    id:'child', name:'초딩 (7~12세)', desc:'점수와 별을 모아요.', count:10,
+    showName:false, scored:true, basePts:100, comboStep:20, comboMs:5000, parPerPair:8, timeBonusPerSec:5,
+    pen:{ miss:0, h:0, s:0, u:0 }, tools:{ h:3, s:3, u:3 }, autoShuffle:false,
+    layers: [
+      [[6,6]],[[6,6]],[[6,6]],[[6,5],[3,2]],[[6,4],[6,2]],
+      [[6,4],[4,2],[2,2]],[[5,4],[4,3],[2,2]],[[6,3],[6,2],[6,1]],
+      [[4,4],[4,3],[4,2]],[[4,4],[4,4],[2,2]]
+    ]
+  },
+  adult: {
+    id:'adult', name:'성인 (13세 이상)', desc:'층이 쌓인 보드와 제한 시간.', count:10,
+    showName:false, scored:true, basePts:100, comboStep:50, comboMs:4000, parPerPair:6, timeBonusPerSec:10,
+    pen:{ miss:20, h:50, s:100, u:50 }, tools:{ h:1, s:2, u:1 }, autoShuffle:false,
+    layers: [
+      [[8,8]],[[8,8]],[[10,6],[4,2],[2,2]],[[10,6],[6,2],[2,2]],[[10,6],[6,3],[2,1]],
+      [[10,6],[6,3],[4,1],[2,1]],[[10,6],[6,3],[4,2],[2,1]],[[10,6],[8,3],[4,2],[2,1]],
+      [[10,7],[6,3],[4,2],[2,1]],[[10,7],[6,4],[2,2],[2,1]]
+    ]
+  }
+};
+
+/* ==================== 2. 세이브 관리 ==================== */
+function defaultProg() {
+  const dex = {};
+  DINOS.forEach(d => dex[d.id] = { unlocked: !!d.base, matchCount: 0 });
+  return { version: 1, theme: 'original', stages: {}, dex, settings: { lastAge: 'kid', adultTimeLimitSec: 0 } };
+}
+let PROG = defaultProg();
+try {
+  const raw = localStorage.getItem(PROG_KEY);
+  if (raw) {
+    const p = JSON.parse(raw);
+    PROG = Object.assign(defaultProg(), p);
+    PROG.dex = Object.assign(defaultProg().dex, p.dex || {});
+    PROG.settings = Object.assign(defaultProg().settings, p.settings || {});
+  }
+} catch (e) {}
+function saveProg() { try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) {} }
+function loadSnap() { try { const r = localStorage.getItem(GAME_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function saveSnap() {
+  if (!CUR || CUR.ended) return;
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(CUR)); } catch (e) {}
+}
+function clearSnap() { try { localStorage.removeItem(GAME_KEY); } catch (e) {} }
+
+/* ==================== 3. 마작 보드 생성 (해결 가능 보장) ==================== */
+function buildCoords(layerSpecs) {
+  const maxW = Math.max(...layerSpecs.map(l => l[0]));
+  const maxH = Math.max(...layerSpecs.map(l => l[1]));
+  const coords = [];
+  let uid = 0;
+  layerSpecs.forEach(([w, h], z) => {
+    const ox = Math.floor((maxW - w) / 2);
+    const oy = Math.floor((maxH - h) / 2);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        coords.push({ uid: uid++, x: ox + x, y: oy + y, z, removed: false, type: null });
+      }
+    }
+  });
+  return { coords, maxW, maxH };
+}
+
+function isFreeTile(tile, tiles) {
+  if (tile.removed) return false;
+  let hasAbove = false, hasLeft = false, hasRight = false;
+  for (const o of tiles) {
+    if (o.removed || o.uid === tile.uid) continue;
+    if (o.z === tile.z + 1 && o.x === tile.x && o.y === tile.y) hasAbove = true;
+    if (o.z === tile.z && o.y === tile.y && o.x === tile.x - 1) hasLeft = true;
+    if (o.z === tile.z && o.y === tile.y && o.x === tile.x + 1) hasRight = true;
+  }
+  return !hasAbove && (!hasLeft || !hasRight);
+}
+
+function assignSolvableTypes(tiles, poolTypes) {
+  // 역방향 배치: 현재 남은 타일 중 선택 가능한(자유로운) 쌍을 차례로 뽑아 같은 타입 부여
+  const active = tiles.filter(t => !t.removed);
+  const pairCount = Math.floor(active.length / 2);
+  const chosenTypes = [];
+  for (let i = 0; i < pairCount; i++) chosenTypes.push(poolTypes[i % poolTypes.length]);
+  chosenTypes.sort(() => Math.random() - 0.5);
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const sim = active.map(t => ({ ...t, removed: false }));
+    const pairs = [];
+    let ok = true;
+    for (let p = 0; p < pairCount; p++) {
+      const free = sim.filter(t => isFreeTile(t, sim));
+      if (free.length < 2) { ok = false; break; }
+      free.sort(() => Math.random() - 0.5);
+      // 위층 우선 가중치
+      if (attempt >= 30) free.sort((a, b) => b.z - a.z);
+      const a = free[0], b = free[1];
+      a.removed = true; b.removed = true;
+      pairs.push([a.uid, b.uid]);
+    }
+    if (ok) {
+      const byUid = Object.fromEntries(active.map(t => [t.uid, t]));
+      pairs.forEach(([u1, u2], idx) => {
+        byUid[u1].type = chosenTypes[idx];
+        byUid[u2].type = chosenTypes[idx];
+      });
+      return true;
+    }
+  }
+  // 안전 폴백
+  active.forEach((t, i) => t.type = chosenTypes[Math.floor(i / 2) % chosenTypes.length]);
+  return false;
+}
+
+function findValidPair(tiles) {
+  const free = tiles.filter(t => isFreeTile(t, tiles));
+  for (let i = 0; i < free.length; i++) {
+    for (let j = i + 1; j < free.length; j++) {
+      if (free[i].type === free[j].type) return [free[i], free[j]];
+    }
+  }
+  return null;
+}
+
+/* ==================== 4. 게임 상태 ==================== */
+let CUR = null;
+let selUid = null, hintUids = [], curIdx = 0, tickInt = null, paused = false;
+
+function showScr(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+}
+function toast(msg) {
+  const el = document.getElementById('bubble-toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+function popCombo(txt) {
+  const el = document.getElementById('combo-pop');
+  el.textContent = txt; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1100);
+}
+
+function getPoolTypes() {
+  const unlockedDinos = DINOS.filter(d => PROG.dex[d.id]?.unlocked).map(d => d.id);
+  return [...unlockedDinos, ...ITEMS.map(i => i.id)];
+}
+
+function startStage(ageId, stageNum) {
+  const age = AGES[ageId];
+  const { coords, maxW, maxH } = buildCoords(age.layers[stageNum - 1]);
+  assignSolvableTypes(coords, getPoolTypes());
+  CUR = {
+    ageId, stageNum, stageId: `${ageId}-${stageNum}`,
+    maxW, maxH, tiles: coords, totalPairs: coords.length / 2, remPairs: coords.length / 2,
+    score: 0, combo: 0, maxCombo: 0, lastMatchMs: -99999,
+    elapsedMs: 0, timeLimitSec: ageId === 'adult' ? PROG.settings.adultTimeLimitSec : 0,
+    moves: 0, mistakes: 0,
+    tools: { ...age.tools }, history: [], ended: false
+  };
+  selUid = null; hintUids = []; paused = false;
+  PROG.settings.lastAge = ageId; saveProg(); saveSnap();
+  enterPlay();
+}
+
+function enterPlay() {
+  const bg = BGS[(CUR.stageNum - 1) % BGS.length];
+  document.getElementById('scr-play').style.background = PROG.theme === 'jelly' ? bg.jGrad : bg.grad;
+  showScr('scr-play');
+  renderBoard();
+  updateHUD();
+  clearInterval(tickInt);
+  let last = performance.now();
+  tickInt = setInterval(() => {
+    const now = performance.now();
+    if (!paused && CUR && !CUR.ended) {
+      CUR.elapsedMs += (now - last);
+      updateHUD();
+      if (CUR.timeLimitSec > 0 && CUR.elapsedMs >= CUR.timeLimitSec * 1000) {
+        finishGame(false, '시간이 다 됐어요.');
+      }
+    }
+    last = now;
+  }, 200);
+}
+
+function renderBoard() {
+  const area = document.getElementById('play-area');
+  const r = area.getBoundingClientRect();
+  const availW = Math.max(240, r.width - (window.innerWidth > 720 ? 100 : 20));
+  const availH = Math.max(240, r.height - (window.innerWidth > 720 ? 24 : 84));
+  const cellW = Math.min(64, Math.floor(availW / CUR.maxW));
+  const cellH = Math.min(Math.round(cellW * 1.24), Math.floor(availH / CUR.maxH));
+  const tw = Math.min(cellW - 4, Math.round(cellH / 1.24) - 4);
+  const th = Math.round(tw * 1.24);
+
+  const board = document.getElementById('board');
+  board.style.width = (CUR.maxW * (tw + 4)) + 'px';
+  board.style.height = (CUR.maxH * (th + 4)) + 'px';
+  board.innerHTML = '';
+
+  const age = AGES[CUR.ageId];
+  const jelly = PROG.theme === 'jelly';
+  const sorted = CUR.tiles.filter(t => !t.removed).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+  sorted.forEach((t, idx) => {
+    const free = isFreeTile(t, CUR.tiles);
+    const info = TILE_MAP[t.type];
+    const el = document.createElement('div');
+    el.className = 'tile' + (!free ? ' off' : '') + (t.uid === selUid ? ' sel' : '') + (hintUids.includes(t.uid) ? ' hint' : '');
+    el.dataset.uid = t.uid;
+    el.style.width = tw + 'px';
+    el.style.height = th + 'px';
+    el.style.left = (t.x * (tw + 4) - t.z * 4) + 'px';
+    el.style.top = (t.y * (th + 4) - t.z * 4) + 'px';
+    el.style.zIndex = t.z * 100 + t.y;
+    el.innerHTML = `<span class="ic">${jelly ? info.jIc : info.ic}</span>${age.showName ? `<span class="nm">${(jelly ? info.jName : info.name).slice(0, 5)}</span>` : ''}`;
+    el.onclick = () => onTileClick(t.uid);
+    board.appendChild(el);
+  });
+}
+
+function onTileClick(uid) {
+  if (paused || CUR.ended) return;
+  const tile = CUR.tiles.find(t => t.uid === uid);
+  if (!tile || tile.removed) return;
+  if (!isFreeTile(tile, CUR.tiles)) {
+    const el = document.querySelector(`.tile[data-uid="${uid}"]`);
+    if (el) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); }
+    return;
+  }
+  hintUids = [];
+  if (selUid === uid) { selUid = null; renderBoard(); return; }
+  if (selUid === null) { selUid = uid; renderBoard(); return; }
+
+  const first = CUR.tiles.find(t => t.uid === selUid);
+  const age = AGES[CUR.ageId];
+  CUR.moves++;
+  if (first && first.type === tile.type) {
+    // 매치 성공!
+    const prevCombo = CUR.combo, prevLast = CUR.lastMatchMs;
+    if (age.scored && (CUR.elapsedMs - CUR.lastMatchMs <= age.comboMs)) CUR.combo++;
+    else CUR.combo = 1;
+    if (CUR.combo > CUR.maxCombo) CUR.maxCombo = CUR.combo;
+    CUR.lastMatchMs = CUR.elapsedMs;
+    const pts = age.scored ? age.basePts + (CUR.combo >= 2 ? age.comboStep * (CUR.combo - 1) : 0) : 10;
+    CUR.score += pts;
+    first.removed = true; tile.removed = true;
+    CUR.remPairs--;
+    CUR.history.push({ u1: first.uid, u2: tile.uid, pts, prevCombo, prevLast });
+    if (PROG.dex[tile.type]) PROG.dex[tile.type].matchCount++;
+    if (age.scored && CUR.combo >= 2) popCombo(`콤보 x${CUR.combo}! +${pts}`);
+    selUid = null;
+    saveProg(); saveSnap();
+    renderBoard(); updateHUD();
+
+    if (CUR.remPairs <= 0) { finishGame(true); return; }
+    checkStuck();
+  } else {
+    // 오답
+    CUR.mistakes++;
+    CUR.combo = 0;
+    if (age.scored && age.pen.miss) CUR.score = Math.max(0, CUR.score - age.pen.miss);
+    const e1 = document.querySelector(`.tile[data-uid="${selUid}"]`);
+    const e2 = document.querySelector(`.tile[data-uid="${uid}"]`);
+    [e1, e2].forEach(e => { if (e) { e.classList.add('bad'); setTimeout(() => e.classList.remove('bad'), 320); } });
+    selUid = null;
+    saveSnap(); updateHUD();
+    setTimeout(renderBoard, 320);
+  }
+}
+
+function checkStuck() {
+  if (findValidPair(CUR.tiles)) {
+    document.getElementById('tool-shuf').classList.remove('glow');
+    return;
+  }
+  const age = AGES[CUR.ageId];
+  if (age.autoShuffle) {
+    toast('🦕 섞을게요!');
+    setTimeout(() => { assignSolvableTypes(CUR.tiles, getPoolTypes()); renderBoard(); }, 600);
+  } else if (CUR.tools.s > 0 || CUR.tools.u > 0) {
+    toast('🦎 막혔어요! 섞기를 눌러 보세요');
+    document.getElementById('tool-shuf').classList.add('glow');
+  } else {
+    finishGame(false, '더 이상 맞출 수 있는 짝이 없어요.');
+  }
+}
+
+function useHint() {
+  if (paused || CUR.ended || CUR.tools.h <= 0) return;
+  const pair = findValidPair(CUR.tiles);
+  if (!pair) { checkStuck(); return; }
+  const age = AGES[CUR.ageId];
+  if (CUR.tools.h < 900) CUR.tools.h--;
+  if (age.scored && age.pen.h) CUR.score = Math.max(0, CUR.score - age.pen.h);
+  hintUids = [pair[0].uid, pair[1].uid];
+  saveSnap(); renderBoard(); updateHUD();
+}
+function useShuffle() {
+  if (paused || CUR.ended || CUR.tools.s <= 0) return;
+  const age = AGES[CUR.ageId];
+  if (CUR.tools.s < 900) CUR.tools.s--;
+  if (age.scored && age.pen.s) CUR.score = Math.max(0, CUR.score - age.pen.s);
+  CUR.combo = 0; selUid = null; hintUids = [];
+  assignSolvableTypes(CUR.tiles, getPoolTypes());
+  document.getElementById('tool-shuf').classList.remove('glow');
+  saveSnap(); renderBoard(); updateHUD();
+}
+function useUndo() {
+  if (paused || CUR.ended || CUR.tools.u <= 0 || !CUR.history.length) return;
+  const age = AGES[CUR.ageId];
+  const last = CUR.history.pop();
+  if (CUR.tools.u < 900) CUR.tools.u--;
+  const t1 = CUR.tiles.find(t => t.uid === last.u1);
+  const t2 = CUR.tiles.find(t => t.uid === last.u2);
+  if (t1) t1.removed = false; if (t2) t2.removed = false;
+  CUR.remPairs++;
+  CUR.score = Math.max(0, CUR.score - last.pts - (age.scored ? age.pen.u : 0));
+  CUR.combo = last.prevCombo; CUR.lastMatchMs = last.prevLast;
+  selUid = null; hintUids = [];
+  saveSnap(); renderBoard(); updateHUD();
+}
+
+function fmtMS(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${m < 10 ? '0' : ''}${m}:${r < 10 ? '0' : ''}${r}`;
+}
+
+function updateHUD() {
+  if (!CUR) return;
+  const age = AGES[CUR.ageId];
+  const hud = document.getElementById('hud');
+  let html = `<button class="btn btn-ghost" id="btn-pause" style="padding:5px 11px;font-size:13px">⏸</button>
+    <span class="hpill">${CUR.stageNum}단계</span>
+    <span class="hpill">남은 쌍 ${CUR.remPairs}/${CUR.totalPairs}</span>`;
+  if (age.scored) {
+    html += `<span class="hpill">★ ${CUR.score}</span>
+      <span class="hpill">콤보 x${CUR.combo}</span>
+      <span class="hpill">⏱ ${fmtMS(CUR.elapsedMs)}</span>
+      <span class="hpill">이동 ${CUR.moves}</span>`;
+  }
+  if (CUR.timeLimitSec > 0) {
+    const rem = Math.max(0, CUR.timeLimitSec * 1000 - CUR.elapsedMs);
+    html += `<span class="hpill ${rem <= 30000 ? 'warn' : ''}">남은 ${fmtMS(rem)}</span>`;
+  }
+  hud.innerHTML = html;
+  document.getElementById('btn-pause').onclick = openPause;
+  document.getElementById('cnt-h').textContent = CUR.tools.h >= 900 ? '∞' : CUR.tools.h;
+  document.getElementById('cnt-s').textContent = CUR.tools.s >= 900 ? '∞' : CUR.tools.s;
+  document.getElementById('cnt-u').textContent = CUR.tools.u >= 900 ? '∞' : CUR.tools.u;
+}
+
+function spawnConfetti() {
+  const cols = ['#7CC6A4','#FFB5A7','#FFD86B','#CDB4DB','#A8D8F0'];
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + 'vw';
+    c.style.background = cols[i % cols.length];
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2200);
+  }
+}
+
+function finishGame(win, reason = '') {
+  CUR.ended = true; clearInterval(tickInt); clearSnap();
+  const box = document.getElementById('end-box');
+  const age = AGES[CUR.ageId];
+  if (win) {
+    spawnConfetti();
+    const parSec = age.scored ? CUR.totalPairs * age.parPerPair : 0;
+    const underSec = age.scored ? Math.max(0, Math.floor(parSec - CUR.elapsedMs / 1000)) : 0;
+    const timeBonus = age.scored ? underSec * age.timeBonusPerSec : 0;
+    CUR.score += timeBonus;
+    let stars = 3;
+    if (age.scored) {
+      if (CUR.mistakes > Math.floor(CUR.totalPairs / 4)) stars--;
+      if (CUR.elapsedMs > parSec * 1000) stars--;
+      stars = Math.max(1, stars);
+    }
+    const prev = PROG.stages[CUR.stageId] || { cleared: false, bestScore: 0, bestStars: 0, bestTimeMs: 9e9 };
+    const isNewBest = age.scored && CUR.score > prev.bestScore;
+    PROG.stages[CUR.stageId] = {
+      cleared: true,
+      bestScore: Math.max(prev.bestScore, CUR.score),
+      bestStars: Math.max(prev.bestStars, stars),
+      bestTimeMs: Math.min(prev.bestTimeMs, CUR.elapsedMs)
+    };
+    // 공룡 해금 체크
+    const unlockedNow = [];
+    DINOS.forEach(d => {
+      if (d.unlock === CUR.stageId && !PROG.dex[d.id]?.unlocked) {
+        PROG.dex[d.id] = { unlocked: true, matchCount: PROG.dex[d.id]?.matchCount || 0 };
+        unlockedNow.push(d);
+      }
+    });
+    saveProg();
+
+    const jelly = PROG.theme === 'jelly';
+    box.innerHTML = `
+      <h2>${CUR.stageNum}단계 클리어! 🎉</h2>
+      <div style="font-size:48px">${jelly ? '🌟' : '🦕'}</div>
+      <div style="font-size:30px;color:#F4A261;letter-spacing:5px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      ${isNewBest ? '<div style="color:var(--mint-d);font-weight:900">🏆 최고 기록!</div>' : ''}
+      ${age.scored ? `<div class="stat-tbl">
+        <div>점수: <b>${CUR.score}</b></div><div>시간 보너스: <b>+${timeBonus}</b></div>
+        <div>시간: <b>${fmtMS(CUR.elapsedMs)}</b></div><div>이동: <b>${CUR.moves}</b></div>
+        <div>최대 콤보: <b>x${CUR.maxCombo}</b></div><div>실수: <b>${CUR.mistakes}</b></div>
+      </div>` : '<p style="font-weight:800">참 잘했어요! 모든 짝을 찾았어요!</p>'}
+      ${unlockedNow.map(d => `<div style="background:var(--yel);color:#4A3500;padding:8px;border-radius:12px;font-weight:900">🎉 새 친구 해금: ${jelly ? d.jIc + ' ' + d.jName : d.ic + ' ' + d.name}</div>`).join('')}
+      ${CUR.stageNum < age.count ? `<button class="btn btn-mint" id="e-next">다음 단계 ▶</button>` : ''}
+      <button class="btn btn-peach" id="e-re">다시 하기</button>
+      <button class="btn btn-ghost" id="e-st">스테이지 목록</button>`;
+    if (CUR.stageNum < age.count) document.getElementById('e-next').onclick = () => { document.getElementById('m-end').classList.remove('on'); startStage(CUR.ageId, CUR.stageNum + 1); };
+    document.getElementById('e-re').onclick = () => { document.getElementById('m-end').classList.remove('on'); startStage(CUR.ageId, CUR.stageNum); };
+    document.getElementById('e-st').onclick = () => { document.getElementById('m-end').classList.remove('on'); openStages(CUR.ageId); };
+  } else {
+    box.innerHTML = `
+      <h2>다시 해볼까요?</h2>
+      <div style="font-size:48px">🥚</div>
+      <p style="font-weight:800">${reason}</p>
+      <button class="btn btn-mint" id="e-re">다시 하기</button>
+      <button class="btn btn-ghost" id="e-st">스테이지 목록</button>`;
+    document.getElementById('e-re').onclick = () => { document.getElementById('m-end').classList.remove('on'); startStage(CUR.ageId, CUR.stageNum); };
+    document.getElementById('e-st').onclick = () => { document.getElementById('m-end').classList.remove('on'); openStages(CUR.ageId); };
+  }
+  document.getElementById('m-end').classList.add('on');
+}
+
+/* ==================== 5. 메뉴 화면 렌더 ==================== */
+function openAges() {
+  const grid = document.getElementById('age-grid');
+  grid.innerHTML = Object.values(AGES).map(a => `
+    <div class="age-card" data-a="${a.id}">
+      ${PROG.settings.lastAge === a.id ? '<span class="age-badge">지난번 선택</span>' : ''}
+      <div style="font-size:32px">${a.id === 'kid' ? '🐣' : a.id === 'child' ? '🦕' : '🦖'}</div>
+      <div style="font-size:18px;font-weight:900">${a.name}</div>
+      <div style="font-size:13px;opacity:.8">${a.desc}</div>
+      ${a.id === 'adult' ? `<div class="seg" id="adult-seg">
+        <button data-t="0" class="${PROG.settings.adultTimeLimitSec === 0 ? 'on' : ''}">없음</button>
+        <button data-t="300" class="${PROG.settings.adultTimeLimitSec === 300 ? 'on' : ''}">5분</button>
+        <button data-t="600" class="${PROG.settings.adultTimeLimitSec === 600 ? 'on' : ''}">10분</button>
+      </div>` : ''}
+    </div>`).join('');
+  grid.querySelectorAll('.age-card').forEach(el => el.onclick = e => {
+    if (e.target.closest('.seg')) return;
+    openStages(el.dataset.a);
+  });
+  const seg = document.getElementById('adult-seg');
+  if (seg) seg.querySelectorAll('button').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    PROG.settings.adultTimeLimitSec = +b.dataset.t; saveProg();
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  showScr('scr-age');
+}
+
+function openStages(ageId) {
+  const age = AGES[ageId];
+  document.getElementById('st-title').textContent = `${age.name} · 스테이지`;
+  const grid = document.getElementById('st-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= age.count; i++) {
+    const id = `${ageId}-${i}`;
+    const prevId = `${ageId}-${i - 1}`;
+    const unlocked = i === 1 || !!PROG.stages[prevId]?.cleared;
+    const rec = PROG.stages[id];
+    const bg = BGS[(i - 1) % BGS.length];
+    const card = document.createElement('div');
+    card.className = 'st-card' + (!unlocked ? ' locked' : '');
+    card.style.background = PROG.theme === 'jelly' ? bg.jGrad : bg.grad;
+    card.innerHTML = `<div class="st-num">${unlocked ? `${i}단계` : `🔒 ${i}단계`}</div>
+      <div class="st-stars">${'★'.repeat(rec?.bestStars || 0)}${'☆'.repeat(3 - (rec?.bestStars || 0))}</div>
+      ${age.scored && rec ? `<div class="st-sc">최고 ${rec.bestScore}</div>` : ''}`;
+    if (unlocked) card.onclick = () => startStage(ageId, i);
+    grid.appendChild(card);
+  }
+  showScr('scr-stages');
+}
+
+function openDex() {
+  const jelly = PROG.theme === 'jelly';
+  const owned = DINOS.filter(d => PROG.dex[d.id]?.unlocked).length;
+  document.getElementById('dex-title').textContent = `📖 ${jelly ? '별빛 친구 도감' : '공룡 도감'} (${owned} / 12)`;
+  document.getElementById('dex-grid').innerHTML = DINOS.map(d => {
+    const info = PROG.dex[d.id] || { unlocked: false, matchCount: 0 };
+    return `<div class="dex-card ${info.unlocked ? '' : 'locked'}">
+      <div style="font-size:38px">${info.unlocked ? (jelly ? d.jIc : d.ic) : '❓'}</div>
+      <div style="font-weight:900;font-size:13.5px">${info.unlocked ? (jelly ? d.jName : d.name) : '?'}</div>
+      <div style="font-size:11.5px;opacity:.8">${info.unlocked ? d.desc : d.cond}</div>
+      ${info.unlocked ? `<div style="font-size:11px;color:var(--mint-d);font-weight:900">${info.matchCount}번 맞췄어요</div>` : ''}
+    </div>`;
+  }).join('');
+  showScr('scr-dex');
+}
+
+function openPause() {
+  if (!CUR || CUR.ended) return;
+  paused = true; saveSnap();
+  document.getElementById('m-pause').classList.add('on');
+}
+
+function applyTheme() {
+  const jelly = PROG.theme === 'jelly';
+  document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('t-a').textContent = jelly ? 'Jelly Mahjong' : 'Dino Mahjong';
+  document.getElementById('t-dinos').innerHTML = jelly ? '<span>🍓</span><span>🌟</span><span>🍇</span>' : '<span>🦕</span><span>🦖</span><span>🐲</span>';
+  document.getElementById('btn-theme-t').textContent = jelly ? '✨ 테마: 젤리마을 월드' : '🦕 테마: 공룡 월드';
+  document.getElementById('btn-dex').textContent = jelly ? '📖 별빛 도감' : '📖 공룡 도감';
+  document.getElementById('btn-resume').style.display = loadSnap() ? 'flex' : 'none';
+  if (CUR && !CUR.ended) {
+    const bg = BGS[(CUR.stageNum - 1) % BGS.length];
+    document.getElementById('scr-play').style.background = jelly ? bg.jGrad : bg.grad;
+    renderBoard();
+  }
+}
+function toggleTheme() {
+  PROG.theme = PROG.theme === 'original' ? 'jelly' : 'original';
+  saveProg(); applyTheme();
+}
+
+/* ==================== 6. 이벤트 바인딩 ==================== */
+document.getElementById('btn-start').onclick = openAges;
+document.getElementById('btn-resume').onclick = () => {
+  const snap = loadSnap();
+  if (snap) { CUR = snap; paused = false; enterPlay(); }
+};
+document.getElementById('btn-dex').onclick = openDex;
+document.getElementById('btn-theme-t').onclick = toggleTheme;
+document.getElementById('mp-theme').onclick = toggleTheme;
+
+document.getElementById('age-back').onclick = () => { applyTheme(); showScr('scr-title'); };
+document.getElementById('st-back').onclick = openAges;
+document.getElementById('dex-back').onclick = () => { applyTheme(); showScr('scr-title'); };
+
+document.getElementById('tool-hint').onclick = useHint;
+document.getElementById('tool-shuf').onclick = useShuffle;
+document.getElementById('tool-undo').onclick = useUndo;
+
+document.getElementById('mp-cont').onclick = () => { paused = false; document.getElementById('m-pause').classList.remove('on'); };
+document.getElementById('mp-re').onclick = () => { document.getElementById('m-pause').classList.remove('on'); startStage(CUR.ageId, CUR.stageNum); };
+document.getElementById('mp-exit').onclick = () => { clearInterval(tickInt); saveSnap(); document.getElementById('m-pause').classList.remove('on'); applyTheme(); showScr('scr-title'); };
+
+window.addEventListener('resize', () => { if (CUR && !CUR.ended) renderBoard(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && CUR && !CUR.ended && !paused) openPause(); });
+window.addEventListener('keydown', e => {
+  if (!CUR || CUR.ended || !document.getElementById('scr-play').classList.contains('on')) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') { paused ? document.getElementById('mp-cont').click() : openPause(); }
+  else if (!paused) {
+    if (e.code === 'KeyH') useHint();
+    else if (e.code === 'KeyS') useShuffle();
+    else if (e.code === 'KeyZ' || e.code === 'KeyU') useUndo();
+  }
+});
+
+applyTheme();
+})();
+</script>
+</body>
+</html>
