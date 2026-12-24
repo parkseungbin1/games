@@ -510,14 +510,30 @@ async function loadAllGLBs() {
   const keys = Object.keys(src);
   await Promise.all(keys.map(k => new Promise(res => {
     gltfLoader.parse(b64ToBuf(src[k]), '', gltf => {
-      const box = new THREE.Box3().setFromObject(gltf.scene);
-      const size = new THREE.Vector3(); box.getSize(size);
+      gltf.scene.updateMatrixWorld(true);
       const isDino = ['Trex','Triceratops','Velociraptor','Stegosaurus','Parasaurolophus','Apatosaurus'].includes(k);
-      const targetH = isDino ? 2.45 : (k.startsWith('Tree') ? 5.8 : (k.startsWith('Bush') ? 1.5 : (k.startsWith('Rock') ? 1.3 : 0.7)));
-      const sc = size.y > 0.01 ? targetH / size.y : 1;
-      GLB_LIB[k] = { scene: gltf.scene, animations: gltf.animations || [], scale: sc, minY: box.min.y * sc };
+      let minY = Infinity, maxY = -Infinity;
+      if (isDino) {
+        // SkinnedMesh는 뼈대(Bone) 월드 좌표로 실제 키를 정확히 측정! (Armature scale 300 대응)
+        const v = new THREE.Vector3();
+        gltf.scene.traverse(ch => {
+          if (ch.isBone) {
+            ch.getWorldPosition(v);
+            if (v.y < minY) minY = v.y;
+            if (v.y > maxY) maxY = v.y;
+          }
+        });
+      }
+      if (!isFinite(minY) || (maxY - minY) < 0.05) {
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        minY = box.min.y; maxY = box.max.y;
+      }
+      const rawH = Math.max(0.1, maxY - minY);
+      const targetH = isDino ? 2.35 : (k.startsWith('Tree') ? 5.8 : (k.startsWith('Bush') ? 1.5 : (k.startsWith('Rock') ? 1.3 : 0.7)));
+      const sc = targetH / rawH;
+      GLB_LIB[k] = { scene: gltf.scene, animations: gltf.animations || [], scale: sc, minY: minY * sc };
       res();
-    }, () => res());
+    }, err => { console.error('GLB parse fail:', k, err); res(); });
   })));
 }
 
@@ -553,6 +569,7 @@ function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
     if (jelly) tintCol.lerp(new THREE.Color(0xffb3e6), 0.55);
     model.traverse(ch => {
       if (ch.isMesh) {
+        ch.frustumCulled = false;
         ch.castShadow = true; ch.receiveShadow = true;
         if (ch.material) {
           const m = ch.material.clone();
