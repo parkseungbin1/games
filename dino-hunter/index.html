@@ -512,21 +512,13 @@ async function loadAllGLBs() {
     gltfLoader.parse(b64ToBuf(src[k]), '', gltf => {
       gltf.scene.updateMatrixWorld(true);
       const isDino = ['Trex','Triceratops','Velociraptor','Stegosaurus','Parasaurolophus','Apatosaurus'].includes(k);
-      let minY = Infinity, maxY = -Infinity;
-      if (isDino) {
-        // SkinnedMesh는 뼈대(Bone) 월드 좌표로 실제 키를 정확히 측정! (Armature scale 300 대응)
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      let minY = box.min.y, maxY = box.max.y;
+      if (isDino && (maxY - minY) < 0.25) {
+        // Armature scale 300인 Quaternius GLB만 뼈대(Bone) 월드 좌표로 키 측정!
+        minY = Infinity; maxY = -Infinity;
         const v = new THREE.Vector3();
-        gltf.scene.traverse(ch => {
-          if (ch.isBone) {
-            ch.getWorldPosition(v);
-            if (v.y < minY) minY = v.y;
-            if (v.y > maxY) maxY = v.y;
-          }
-        });
-      }
-      if (!isFinite(minY) || (maxY - minY) < 0.05) {
-        const box = new THREE.Box3().setFromObject(gltf.scene);
-        minY = box.min.y; maxY = box.max.y;
+        gltf.scene.traverse(ch => { if (ch.isBone) { ch.getWorldPosition(v); if (v.y < minY) minY = v.y; if (v.y > maxY) maxY = v.y; } });
       }
       const rawH = Math.max(0.1, maxY - minY);
       const targetH = isDino ? 2.35 : (k.startsWith('Tree') ? 5.8 : (k.startsWith('Bush') ? 1.5 : (k.startsWith('Rock') ? 1.3 : 0.7)));
