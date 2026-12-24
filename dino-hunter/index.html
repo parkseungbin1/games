@@ -470,18 +470,18 @@ function makeMat(hex, jelly, shine = 25) {
 
 function addCuteFace(parent, y, z, sep, jelly) {
   [-1, 1].forEach(s => {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.18), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    w.position.set(s * sep, y, z);
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.08), new THREE.MeshBasicMaterial({ color: 0x1a1310 }));
-    p.position.set(s * (sep + 0.02), y - 0.02, z + 0.08);
-    const hi = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    hi.position.set(s * (sep - 0.02), y + 0.04, z + 0.11);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.22), new THREE.MeshLambertMaterial({ color: jelly ? 0x9b5de5 : 0x6b2f18 }));
-    brow.position.set(s * sep, y + 0.18, z - 0.02);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    w.scale.set(0.95, 1.12, 0.9); w.position.set(s * sep, y, z);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1a1310 }));
+    p.position.set(s * (sep + 0.03), y - 0.01, z + 0.13);
+    const hi = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    hi.position.set(s * (sep - 0.02), y + 0.06, z + 0.2);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.24), new THREE.MeshLambertMaterial({ color: jelly ? 0x9b5de5 : 0x5c2612 }));
+    brow.position.set(s * sep, y + 0.22, z - 0.02); brow.rotation.z = s * -0.1;
     parent.add(w, p, hi, brow);
     if (jelly) {
-      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8fab }));
-      bl.scale.set(1.2, 0.6, 0.4); bl.position.set(s * (sep + 0.08), y - 0.16, z + 0.05); parent.add(bl);
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8fab }));
+      bl.scale.set(1.2, 0.6, 0.45); bl.position.set(s * (sep + 0.09), y - 0.2, z + 0.08); parent.add(bl);
     }
   });
 }
@@ -554,22 +554,23 @@ function makeCuteDino(species, hex, jelly) {
 
   if (species === 'brachiosaurus') {
     const neck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.65, 0.48), mMain); neck.rotation.x = 0.2; neck.position.set(0, 1.95, 0.78); neck.castShadow = true; rig.add(neck);
-    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.54, 0.88), mMain); hd.castShadow = true; headG.add(hd);
-    addCuteFace(headG, 0.12, 0.36, 0.28, jelly);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.48, 0.76), mMain); hd.castShadow = true; headG.add(hd);
+    addCuteFace(headG, 0.22, 0.24, 0.26, jelly);
   } else {
-    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.76, 1.15), mMain); hd.castShadow = true; headG.add(hd);
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 1.02), mBelly); jaw.position.set(0, -0.34, 0.08); headG.add(jaw);
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.62, 0.68), mMain); cr.position.set(0, 0.02, -0.04); cr.castShadow = true; headG.add(cr);
+    const sn = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.4, 0.66), mMain); sn.position.set(0, -0.06, 0.52); sn.castShadow = true; headG.add(sn);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.2, 0.88), mBelly); jaw.position.set(0, -0.32, 0.32); headG.add(jaw);
     // 콧구멍 2개 + 귀여운 송곳니
     [-0.18, 0.18].forEach(nx => {
-      const nos = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), new THREE.MeshBasicMaterial({ color: 0x2a180d }));
-      nos.position.set(nx, 0.08, 0.58); headG.add(nos);
+      const nos = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0x2a180d }));
+      nos.position.set(nx, 0.04, 0.85); headG.add(nos);
     });
     if (!isQuad) {
-      [-0.32, 0.32].forEach(tx => {
-        const th = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 4), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.22, 0.42); headG.add(th);
+      [-0.32, -0.18, 0.18, 0.32].forEach(tx => {
+        const th = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 4), mIvory); th.rotation.x = Math.PI; th.position.set(tx, -0.24, 0.68); headG.add(th);
       });
     }
-    addCuteFace(headG, 0.24, 0.32, 0.36, jelly);
+    addCuteFace(headG, 0.28, 0.24, 0.34, jelly);
   }
 
   // 종별 특징 파츠
@@ -674,16 +675,17 @@ function buildHunter(dinoIdx, forceStage) {
     g.add(orbs);
   }
 
-  // 원작 스타일 뼈다귀 고기 몽둥이 (장착 무기)
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.86, 1.18, 0.45);
+  // 원작 스타일 뼈다귀 고기 몽둥이 (위쪽으로 귀엽게 치켜든 자세)
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.84, 1.24, 0.36);
+  wepPivot.rotation.set(-0.92, 0, -0.24);
   const boneMat = new THREE.MeshLambertMaterial({ color: 0xfff3d6 });
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.25, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.55;
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.2, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.52;
   [-0.14, 0.14].forEach(bx => { const kn = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), boneMat); kn.position.set(bx, 0, -0.05); wepPivot.add(kn); });
-  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 50 }));
-  meat.scale.set(0.95, 0.95, 1.38); meat.position.z = 1.55; meat.castShadow = true;
+  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 10), new THREE.MeshPhongMaterial({ color: w.col, shininess: 45 }));
+  meat.scale.set(0.95, 0.95, 1.32); meat.position.z = 1.48; meat.castShadow = true;
   const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip }));
-  cut.rotation.x = Math.PI / 2; cut.position.z = 2.3;
-  const mar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), boneMat); mar.rotation.x = Math.PI / 2; mar.position.z = 2.32;
+  cut.rotation.x = Math.PI / 2; cut.position.z = 2.18;
+  const mar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 10), boneMat); mar.rotation.x = Math.PI / 2; mar.position.z = 2.2;
   wepPivot.add(handle, meat, cut, mar); rig.add(wepPivot);
   g.userData.wep = wepPivot; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
@@ -699,7 +701,7 @@ function bake3DThumbs() {
   sc.add(new THREE.HemisphereLight(0xffffff, 0x779988, 1.2));
   const dl = new THREE.DirectionalLight(0xfff5d6, 1.15); dl.position.set(4, 7, 6); sc.add(dl);
   const cm = new THREE.PerspectiveCamera(36, 160 / 136, 0.1, 40);
-  cm.position.set(2.5, 2.25, 4.3); cm.lookAt(0, 1.15, 0);
+  cm.position.set(3.2, 2.25, 3.6); cm.lookAt(0, 1.15, 0.1);
   DINOS.forEach((d, i) => {
     const m = makeCuteDino(d[1], d[3], false);
     m.rotation.y = 0.25; sc.add(m); r.render(sc, cm);
@@ -1117,7 +1119,7 @@ function loop(now) {
     camera.position.lerp(new THREE.Vector3(camX, 2.75, 7.2), Math.min(1, dt * 6));
     camera.lookAt(camX * 0.45, 1.55, 0);
     if (showcaseMesh) {
-      showcaseMesh.rotation.y = Math.sin(t * 0.7) * 0.55 + 0.35;
+      showcaseMesh.rotation.y = Math.sin(t * 0.7) * 0.45 - 0.35;
       if (showcaseMesh.userData.aura) showcaseMesh.userData.aura.rotation.z = t * 1.1;
       if (showcaseMesh.userData.orbs) showcaseMesh.userData.orbs.rotation.y = t * 1.6;
       animateCuteDino(showcaseMesh, t, false);
