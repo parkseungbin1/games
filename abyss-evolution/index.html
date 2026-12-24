@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>심해의 진화 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:#061a2e;color:#f3f9ff}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* 공통 오버레이 */
+.screen{position:fixed;inset:0;display:none;z-index:20}
+.screen.on{display:flex}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:999px;transition:transform .12s,filter .12s,box-shadow .15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:linear-gradient(180deg,#ffe47a,#f4b429);color:#2c1900;box-shadow:0 6px 20px rgba(244,180,41,.38),inset 0 2px 0 rgba(255,255,255,.55)}
+.btn-teal{background:rgba(14,72,96,.85);color:#dff8ff;border:1.5px solid rgba(120,224,255,.35);backdrop-filter:blur(6px)}
+.btn-dark{background:rgba(9,24,42,.82);color:#d7eeff;border:1.5px solid rgba(130,200,255,.26);backdrop-filter:blur(6px)}
+.btn-danger{background:linear-gradient(180deg,#ff7688,#d83c54);color:#fff}
+.btn-jelly{background:linear-gradient(135deg,#ff9ed2,#9b8cff);color:#fff;box-shadow:0 4px 16px rgba(255,158,210,.35)}
+body.theme-jelly .btn-teal{background:rgba(46,35,88,.85);border-color:rgba(255,179,209,.4);color:#fff0f7}
+body.theme-jelly .btn-dark{background:rgba(24,22,56,.86);border-color:rgba(141,240,212,.3)}
+
+/* 스플래시 */
+#splash{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(10,45,78,.28),rgba(4,16,32,.68));text-align:center;gap:14px}
+.logo-en{font-size:clamp(34px,6vw,64px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 6px 28px rgba(0,22,48,.75),0 0 24px rgba(110,220,255,.38)}
+.logo-ko{font-size:clamp(20px,3vw,30px);font-weight:900;color:#ffd966;text-shadow:0 4px 16px rgba(0,0,0,.65)}
+body.theme-jelly .logo-ko{color:#ffb3d1}
+.splash-cta{padding:15px 42px;font-size:19px;margin-top:10px}
+.splash-note{font-size:13px;color:rgba(225,245,255,.82);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+
+/* 인트로 */
+#intro{flex-direction:column;justify-content:flex-end;align-items:center;padding:36px 20px 48px;background:linear-gradient(180deg,rgba(2,10,24,.15) 60%,rgba(2,8,20,.82))}
+#intro-skip{position:fixed;top:18px;right:20px;padding:9px 18px;font-size:13.5px}
+#intro-sub{max-width:680px;text-align:center;font-size:clamp(17px,2.5vw,24px);font-weight:800;line-height:1.55;color:#eef8ff;text-shadow:0 3px 14px rgba(0,0,0,.9);min-height:66px;transition:opacity .4s}
+
+/* 메인 타이틀 */
+#title{align-items:center;justify-content:flex-start;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(4,20,38,.78) 0%,rgba(4,20,38,.42) 45%,transparent 80%)}
+body.theme-jelly #title{background:linear-gradient(90deg,rgba(20,18,50,.82) 0%,rgba(26,22,62,.42) 45%,transparent 80%)}
+.title-box{max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
+.title-top-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.title-link{text-decoration:none;font-size:12.5px;padding:6px 13px;display:inline-flex;align-items:center;gap:5px}
+.title-main-btn{padding:15px 28px;font-size:19px;width:100%}
+.title-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.title-row .btn{padding:10px 8px;font-size:13.5px}
+.title-rec{font-size:13px;color:#bfeaff;opacity:.92;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+body.theme-jelly .title-rec{color:#ffd6ec}
+
+/* 교육 모달 */
+.modal-bg{position:fixed;inset:0;background:rgba(3,12,26,.76);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal-bg.on{display:flex}
+.modal{background:linear-gradient(180deg,#0d2a42,#071a2d);border:1.5px solid rgba(120,218,255,.32);border-radius:22px;padding:22px;max-width:760px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+body.theme-jelly .modal{background:linear-gradient(180deg,#23204a,#151434);border-color:rgba(255,179,209,.38)}
+.modal h2{font-size:21px;color:#ffe07d;margin-bottom:10px}
+body.theme-jelly .modal h2{color:#ffb3d1}
+.modal p{font-size:14px;line-height:1.62;color:#dceeff;margin-bottom:10px}
+.edu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.edu-card{background:rgba(255,255,255,.06);border:1px solid rgba(130,215,255,.2);border-radius:14px;padding:12px}
+.edu-card h3{font-size:15px;color:#8ae9ff;margin-bottom:5px}
+body.theme-jelly .edu-card h3{color:#8df0d4}
+.edu-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0}
+.edu-table th,.edu-table td{border:1px solid rgba(140,210,255,.2);padding:7px 8px;text-align:left}
+.edu-table th{background:rgba(20,86,120,.45);color:#ffe484}
+body.theme-jelly .edu-table th{background:rgba(110,70,160,.38);color:#ffb3d1}
+.modal-foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.modal-foot .btn{padding:10px 20px;font-size:14px}
+
+/* 생물 선택 화면 */
+#select{flex-direction:column;background:linear-gradient(180deg,rgba(6,24,44,.92),rgba(4,16,32,.96));padding:14px 18px;gap:12px}
+body.theme-jelly #select{background:linear-gradient(180deg,rgba(24,22,58,.94),rgba(16,15,40,.97))}
+.sel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sel-head h2{font-size:clamp(17px,2.4vw,22px);color:#ffe484;flex:1}
+body.theme-jelly .sel-head h2{color:#ffb3d1}
+.clade-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tab-btn{padding:8px 14px;font-size:13px;border-radius:999px;border:1.5px solid rgba(130,210,255,.28);background:rgba(12,48,74,.65);color:#cdeeff;cursor:pointer;font-weight:700}
+.tab-btn.on{background:linear-gradient(180deg,#ffe07d,#f0b129);color:#2b1800;border-color:#fff2b3}
+body.theme-jelly .tab-btn.on{background:linear-gradient(135deg,#ff9ed2,#8df0d4);color:#1f1238;border-color:#fff}
+.sel-body{flex:1;min-height:0;display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:760px){.sel-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.sel-left{background:rgba(255,255,255,.05);border:1.5px solid rgba(130,215,255,.22);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#preview-cv{width:100%;height:175px;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(28,118,162,.55),rgba(6,26,48,.92))}
+body.theme-jelly #preview-cv{background:radial-gradient(circle at 50% 40%,rgba(90,65,155,.55),rgba(18,18,46,.95))}
+.sel-name{font-size:20px;font-weight:900;color:#fff}
+.sel-latin{font-size:12px;color:#8ee4ff}
+body.theme-jelly .sel-latin{color:#8df0d4}
+.sel-desc{font-size:13px;color:#d6ecff;line-height:1.45}
+.trait-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,216,102,.18);border:1px solid rgba(255,216,102,.45);color:#ffe484;font-size:12px;font-weight:800;width:fit-content}
+body.theme-jelly .trait-badge{background:rgba(255,179,209,.18);border-color:rgba(255,179,209,.5);color:#ffb3d1}
+.sel-rec{font-size:12px;color:#9fc9e8}
+.sel-start{padding:12px;font-size:16px;margin-top:auto}
+.sel-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;align-content:start;padding-right:4px}
+.sp-card{background:rgba(255,255,255,.06);border:1.5px solid rgba(130,210,255,.2);border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .12s,border-color .15s,background .15s}
+.sp-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.sp-card.on{border-color:#ffd966;background:rgba(255,217,102,.16);box-shadow:0 0 14px rgba(255,217,102,.25)}
+body.theme-jelly .sp-card.on{border-color:#ffb3d1;background:rgba(255,179,209,.18)}
+.sp-card canvas{width:100px;height:60px}
+.sp-card .n{font-size:12px;font-weight:800;text-align:center;color:#eef8ff}
+.sp-card .st{font-size:10.5px;color:#8ee4ff}
+
+/* 인게임 HUD */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
+#hud.on{display:block}
+.hud-tl{position:fixed;top:12px;left:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.face-wrap{position:relative;width:62px;height:62px;flex-shrink:0}
+#face{width:62px;height:62px;border-radius:50%;border:3px solid #ffd86b;background:radial-gradient(circle,#155e8a,#07223a);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+body.theme-jelly #face{border-color:#ffb3d1;background:radial-gradient(circle,#3c2e78,#161538)}
+.lv-badge{position:absolute;right:-4px;bottom:-4px;background:linear-gradient(180deg,#ff6278,#d62845);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.bars{display:flex;flex-direction:column;gap:4px;min-width:175px}
+.hud-name{font-size:13.5px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+.bar-row{position:relative;height:16px;border-radius:999px;background:rgba(5,16,30,.72);border:1px solid rgba(255,255,255,.22);overflow:hidden}
+.bar-fill{height:100%;transition:width .12s;border-radius:999px}
+.bar-hp{background:linear-gradient(90deg,#ff4d6d,#ff8fa3)}
+.bar-o2{background:linear-gradient(90deg,#2ec4f1,#8df0ff)}
+.bar-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:10.5px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+
+.hud-tr{position:fixed;top:12px;right:12px;display:flex;align-items:center;gap:7px;pointer-events:auto}
+.pill{background:rgba(6,22,40,.76);border:1.5px solid rgba(130,215,255,.28);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;backdrop-filter:blur(5px);color:#eef8ff}
+body.theme-jelly .pill{background:rgba(24,20,56,.8);border-color:rgba(255,179,209,.35)}
+#pause-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#4bc6ff,#1b7fb8);color:#fff;border:1.5px solid rgba(255,255,255,.45);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+.hud-bc{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(360px,82vw)}
+#upward{display:none;background:rgba(255,80,100,.9);color:#fff;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:900;animation:pulse .7s infinite alternate}
+#upward.on{display:block}
+#frenzy-banner{display:none;background:linear-gradient(90deg,#ff9f1c,#ffd166);color:#2b1600;padding:4px 16px;border-radius:999px;font-size:13px;font-weight:900;box-shadow:0 4px 16px rgba(255,180,40,.45)}
+#frenzy-banner.on{display:block}
+#combo{font-size:15px;font-weight:900;color:#ffe47a;text-shadow:0 2px 8px rgba(0,0,0,.8);min-height:20px}
+.food-bar{width:100%;height:20px;border-radius:999px;background:rgba(5,16,30,.78);border:1.5px solid rgba(140,220,255,.32);position:relative;overflow:hidden}
+.food-fill{height:100%;background:linear-gradient(90deg,#ffd166,#7ae582);transition:width .12s}
+body.theme-jelly .food-fill{background:linear-gradient(90deg,#ffb3d1,#8df0d4)}
+.food-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+/* 모바일 패드 */
+#pad{position:fixed;inset:0;pointer-events:none;display:none;z-index:16}
+#pad.on{display:block}
+#stick{position:fixed;left:22px;bottom:28px;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.32);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.pad-acts{position:fixed;right:20px;bottom:32px;display:flex;gap:12px;pointer-events:auto}
+.pad-btn{width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.45);font-size:14px;font-weight:900;color:#fff;touch-action:none}
+#btn-bite{background:radial-gradient(circle,#ff758f,#c9184a)}
+#btn-dash{background:radial-gradient(circle,#56cfe1,#1b7fb8)}
+
+/* 진화 / 게임오버 / 일시정지 / 도감 / 설정 */
+.center-card{background:linear-gradient(180deg,#0f3250,#081d32);border:2px solid rgba(255,216,102,.55);border-radius:24px;padding:24px;max-width:420px;width:92%;text-align:center;display:flex;flex-direction:column;gap:11px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+body.theme-jelly .center-card{background:linear-gradient(180deg,#262252,#161538);border-color:rgba(255,179,209,.65)}
+.center-card h2{font-size:24px;color:#ffe47a}
+body.theme-jelly .center-card h2{color:#ffb3d1}
+.center-card .btn{padding:11px 18px;font-size:14.5px;width:100%}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;background:rgba(255,255,255,.06);padding:11px;border-radius:14px;font-size:13px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13.5px}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:10px}
+.dex-item{background:rgba(255,255,255,.06);border:1px solid rgba(140,215,255,.2);border-radius:12px;padding:9px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.dex-item.done{border-color:#ffd966;background:rgba(255,217,102,.12)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- 1. 스플래시 -->
+<div id="splash" class="screen on">
+  <div class="logo-en" id="sp-en">ABYSS EVOLUTION</div>
+  <div class="logo-ko" id="sp-ko">심해의 진화</div>
+  <button class="btn btn-gold splash-cta" id="btn-splash">눌러서 시작</button>
+  <div class="splash-note">소리를 켜면 더 재미있어요</div>
+</div>
+
+<!-- 2. 인트로 컷신 -->
+<div id="intro" class="screen">
+  <button class="btn btn-dark" id="intro-skip">건너뛰기 ▶▶</button>
+  <div id="intro-sub"></div>
+</div>
+
+<!-- 3. 메인 타이틀 -->
+<div id="title" class="screen">
+  <div class="title-box">
+    <div class="title-top-links">
+      <a class="btn btn-dark title-link" href="../index.html">← 별빛 아케이드</a>
+      <button class="btn btn-jelly title-link" id="btn-theme-title">🌊 테마: 고대 바다</button>
+    </div>
+    <div class="logo-en" id="tt-en" style="font-size:clamp(30px,4.5vw,48px)">ABYSS EVOLUTION</div>
+    <div class="logo-ko" id="tt-ko" style="font-size:clamp(18px,2.5vw,24px);margin-top:-8px">심해의 진화</div>
+    <button class="btn btn-gold title-main-btn" id="btn-start">게임 시작</button>
+    <button class="btn btn-teal title-main-btn" id="btn-resume" style="display:none;padding:12px 24px;font-size:16px">이어하기</button>
+    <div class="title-row">
+      <button class="btn btn-teal" id="btn-dex">도감</button>
+      <button class="btn btn-teal" id="btn-set">설정</button>
+      <button class="btn btn-teal" id="btn-intro-replay">인트로</button>
+    </div>
+    <div class="title-rec" id="title-rec">최고 기록 Lv.1 · 먹은 물고기 0마리</div>
+  </div>
+</div>
+
+<!-- 4. 교육 모달 -->
+<div id="edu-modal" class="modal-bg">
+  <div class="modal" id="edu-body"></div>
+</div>
+
+<!-- 5. 생물 선택 화면 -->
+<div id="select" class="screen">
+  <div class="sel-head">
+    <button class="btn btn-dark" id="sel-back" style="padding:8px 16px;font-size:13px">처음으로</button>
+    <h2 id="sel-title">함께할 고대 생물을 골라요</h2>
+    <button class="btn btn-jelly" id="btn-theme-sel" style="padding:7px 14px;font-size:12.5px">🌊 테마: 고대 바다</button>
+  </div>
+  <div class="clade-tabs" id="clade-tabs"></div>
+  <div class="sel-body">
+    <div class="sel-left">
+      <canvas id="preview-cv" width="300" height="175"></canvas>
+      <div class="sel-name" id="sel-name">이크티오사우루스</div>
+      <div class="sel-latin" id="sel-latin">Ichthyosaurus · 어룡</div>
+      <div class="sel-desc" id="sel-desc"></div>
+      <div class="trait-badge" id="sel-trait"></div>
+      <div class="sel-rec" id="sel-rec">아직 키워 보지 않았어요</div>
+      <button class="btn btn-gold sel-start" id="sel-go">이 생물로 시작</button>
+    </div>
+    <div class="sel-grid" id="sel-grid"></div>
+  </div>
+</div>
+
+<!-- 6. 인게임 HUD -->
+<div id="hud">
+  <div class="hud-tl">
+    <div class="face-wrap">
+      <canvas id="face" width="124" height="124"></canvas>
+      <div class="lv-badge" id="hud-lv">Lv.1</div>
+    </div>
+    <div class="bars">
+      <div class="hud-name" id="hud-name">Lv.1 이크티오사우루스</div>
+      <div class="bar-row"><div class="bar-fill bar-hp" id="hp-fill" style="width:100%"></div><div class="bar-txt"><span>❤️ HP</span><span id="hp-txt">100/100</span></div></div>
+      <div class="bar-row"><div class="bar-fill bar-o2" id="o2-fill" style="width:100%"></div><div class="bar-txt"><span>🫧 O2</span><span id="o2-txt">100%</span></div></div>
+    </div>
+  </div>
+  <div class="hud-tr">
+    <div class="pill" id="hud-eaten">🐟 0</div>
+    <div class="pill" id="hud-time">⏱ 0:00</div>
+    <button id="pause-btn" title="일시정지 (Esc)">⏸</button>
+  </div>
+  <div class="hud-bc">
+    <div id="frenzy-banner">✨ 먹이 떼가 몰려와요!</div>
+    <div id="upward">▲ 수면으로 올라가 숨을 쉬세요!</div>
+    <div id="combo"></div>
+    <div class="food-bar">
+      <div class="food-fill" id="food-fill" style="width:0%"></div>
+      <div class="food-txt" id="food-txt">먹이 0 / 10</div>
+    </div>
+  </div>
+</div>
+
+<!-- 모바일 조작 패드 -->
+<div id="pad">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="pad-acts">
+    <button class="pad-btn" id="btn-bite">물기</button>
+    <button class="pad-btn" id="btn-dash">대시</button>
+  </div>
+</div>
+
+<!-- 7. 일시정지 모달 -->
+<div id="pause-modal" class="modal-bg">
+  <div class="center-card">
+    <h2>잠시 멈춤</h2>
+    <button class="btn btn-gold" id="p-resume">계속하기</button>
+    <button class="btn btn-teal" id="p-frenzy">보너스 먹이 부르기</button>
+    <button class="btn btn-jelly" id="p-theme">🌊 테마: 고대 바다</button>
+    <button class="btn btn-dark" id="p-dex">도감</button>
+    <button class="btn btn-dark" id="p-set">설정</button>
+    <button class="btn btn-dark" id="p-home">저장하고 처음으로</button>
+  </div>
+</div>
+
+<!-- 8. 진화 / 최종 완료 모달 -->
+<div id="evo-modal" class="modal-bg">
+  <div class="center-card">
+    <h2 id="evo-title">2단계 진화!</h2>
+    <canvas id="evo-cv" width="320" height="150" style="width:100%;height:140px;border-radius:14px;background:rgba(0,0,0,.28)"></canvas>
+    <div id="evo-sub" style="font-size:17px;font-weight:900;color:#8ef0ff"></div>
+    <div id="evo-desc" style="font-size:13.5px;color:#dceeff">몸집이 커지고 더 큰 먹이를 먹을 수 있어요</div>
+    <button class="btn btn-gold" id="evo-ok">계속하기</button>
+  </div>
+</div>
+
+<!-- 9. 게임오버 모달 -->
+<div id="over-modal" class="modal-bg">
+  <div class="center-card">
+    <h2>게임 오버</h2>
+    <canvas id="oc" width="300" height="120" style="width:100%;height:115px;border-radius:14px;background:rgba(0,0,0,.3)"></canvas>
+    <div class="stat-grid" id="over-stats"></div>
+    <button class="btn btn-gold" id="o-revive">부활하기 (한 판에 한 번)</button>
+    <button class="btn btn-teal" id="o-retry">다시 시작 (현재 진화 단계)</button>
+    <button class="btn btn-dark" id="o-pick">생물 바꾸기</button>
+    <button class="btn btn-dark" id="o-home">처음으로</button>
+  </div>
+</div>
+
+<!-- 10. 도감 모달 -->
+<div id="dex-modal" class="modal-bg">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 style="margin:0">📖 심해 도감</h2>
+      <button class="btn btn-dark" id="dex-close" style="padding:7px 16px;font-size:13px">닫기</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="tab-btn on" id="dex-t1">고대 생물 (75종)</button>
+      <button class="tab-btn" id="dex-t2">바다 생물 (21종)</button>
+    </div>
+    <div id="dex-summary" style="font-size:13px;color:#9edfff"></div>
+    <div class="dex-grid" id="dex-grid"></div>
+  </div>
+</div>
+
+<!-- 11. 설정 모달 -->
+<div id="set-modal" class="modal-bg">
+  <div class="center-card" style="text-align:left">
+    <h2 style="text-align:center">⚙️ 설정</h2>
+    <div class="set-row"><span>🎵 BGM 볼륨</span><input type="range" id="s-bgm" min="0" max="1" step="0.05" value="0.6"></div>
+    <div class="set-row"><span>🔊 효과음 볼륨</span><input type="range" id="s-sfx" min="0" max="1" step="0.05" value="0.8"></div>
+    <div class="set-row"><span>📳 화면 흔들림</span><input type="checkbox" id="s-shake" checked></div>
+    <div class="set-row"><span>🏷️ 적 안내 글자</span><input type="checkbox" id="s-tags" checked></div>
+    <div class="set-row"><span>🎨 세계관 테마</span><button class="btn btn-jelly" id="s-theme" style="width:auto;padding:6px 14px;font-size:12.5px">고대 바다</button></div>
+    <div style="font-size:12px;color:#9fc9e8;line-height:1.5;margin-top:4px">
+      <b>PC 조작</b>: 방향키 / WASD 이동 · Space 대시 · J / X 물기 · Esc 일시정지
+    </div>
+    <button class="btn btn-danger" id="s-reset" style="margin-top:6px">저장 기록 지우기</button>
+    <button class="btn btn-dark" id="s-close">닫기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== 1. 테마 & 세계관 데이터 ==================== */
+const THEMES = {
+  original: {
+    id: 'original',
+    label: '🌊 테마: 고대 바다',
+    short: '고대 바다',
+    en: 'ABYSS EVOLUTION',
+    ko: '심해의 진화',
+    selTitle: '함께할 고대 생물을 골라요',
+    skyTop: '#4fc3f7', skyBot: '#d8f4ff', sun: '#fff4b8',
+    waterTop: '#1696b8', waterMid: '#0b4e74', waterDeep: '#04172b',
+    sand: '#e2c58d', rock: '#335266', caveGlow: '#52f2ff',
+    rayColor: 'rgba(190,250,255,0.13)',
+    introLines: [
+      '마리아나 해구. 지구에서 가장 깊은 바다.',
+      '갈라진 바닥에서 푸른 빛이 새어 나오고…',
+      '수억 년 전 잠들어 있던 고대 바다 생물이 깨어납니다.',
+      '작은 아기 생물을 키워 10번 진화하고, 바다의 전설이 되어 보세요!'
+    ],
+    jellyFace: false
+  },
+  jelly: {
+    id: 'jelly',
+    label: '✨ 테마: 젤리마을 심해',
+    short: '젤리마을',
+    en: 'STARLIGHT ABYSS',
+    ko: '별빛 심해의 진화',
+    selTitle: '함께할 별빛 바다 친구를 골라요',
+    skyTop: '#1a1b3d', skyBot: '#392f6b', sun: '#ffe8a3',
+    waterTop: '#312b6e', waterMid: '#1d1b4a', waterDeep: '#101229',
+    sand: '#c9a6e8', rock: '#3f366e', caveGlow: '#ffb3d1',
+    rayColor: 'rgba(255,195,230,0.12)',
+    introLines: [
+      '별이 쏟아진 밤, 젤리 마을 앞 신비한 별빛 바다.',
+      '반짝이는 산호 틈에서 분홍빛 별가루가 피어오르고…',
+      '말랑한 아기 별빛 바다 친구가 눈을 뜹니다!',
+      '10번 진화해 별빛 심해의 전설이 되어 보세요!'
+    ],
+    jellyFace: true
+  }
+};
+
+/* ==================== 2. 5개 분류군 × 15종 = 75종 생물 ==================== */
+const CLADES = [
+  { id: 'ichthyosaur', name: '어룡', jName: '별빛 어룡', trait: '빠른 수영 (이동 속도 +15%)', mods: { speed: 1.15, reach: 1, atk: 1, hp: 1, o2: 1, o2Drain: 1 } },
+  { id: 'plesiosaur', name: '수장룡', jName: '말랑 수장룡', trait: '긴 사정거리 (물기 거리 +35%)', mods: { speed: 1, reach: 1.35, atk: 1, hp: 1.05, o2: 1.05, o2Drain: 1 } },
+  { id: 'mosasaur', name: '모사사우루스류', jName: '뾰롱 모사', trait: '강력한 턱 (공격력 +30%)', mods: { speed: 1, reach: 1, atk: 1.3, hp: 1.05, o2: 1, o2Drain: 1 } },
+  { id: 'reptile', name: '기타 해양 파충류', jName: '튼튼 젤리룡', trait: '튼튼한 몸 (체력 +30%)', mods: { speed: 0.95, reach: 1, atk: 1.05, hp: 1.3, o2: 1, o2Drain: 1 } },
+  { id: 'mollusk', name: '고대 연체동물', jName: '반짝 연체', trait: '아가미 호흡 (산소 소모 절반)', mods: { speed: 1, reach: 1.05, atk: 1, hp: 1, o2: 1, o2Drain: 0.5 } }
+];
+
+const RAW_SPECIES = [
+  // 어룡 15종
+  ['이크티오사우루스','Ichthyosaurus','돌고래처럼 날렵한 대표 어룡','#3da9fc','#90e0ef','#ffd166'],
+  ['쇼니사우루스','Shonisaurus','고래만큼 거대했던 초대형 어룡','#4361ee','#72efdd','#f72585'],
+  ['샤스타사우루스','Shastasaurus','이빨 없이 먹이를 빨아먹던 어룡','#4895ef','#a8dadc','#ffb703'],
+  ['템노돈토사우루스','Temnodontosaurus','커다란 눈과 날카로운 이빨의 사냥꾼','#2b5876','#80ed99','#ffd166'],
+  ['오프탈모사우루스','Ophthalmosaurus','깊은 심해에서도 잘 보이는 왕눈이 어룡','#3a86ff','#bde0fe','#ffbe0b'],
+  ['스테노프테리기우스','Stenopterygius','유선형 몸매로 빠르게 헤엄치는 어룡','#0096c7','#90e0ef','#ff9f1c'],
+  ['믹소사우루스','Mixosaurus','트라이아스기 바다를 누빈 작은 어룡','#00b4d8','#caf0f8','#ef476f'],
+  ['킴보스폰딜루스','Cymbospondylus','뱀장어처럼 길쭉한 초기 거대 어룡','#118ab2','#06d6a0','#ffd166'],
+  ['플라티프테리기우스','Platypterygius','넓은 지느러미를 가진 백악기 어룡','#219ebc','#8ecae6','#fb8500'],
+  ['캘리포르노사우루스','Californosaurus','둥근 머리가 매력적인 고대 어룡','#4ea8de','#b8f2e6','#ffadad'],
+  ['유리노사우루스','Eurhinosaurus','황새치처럼 위턱이 길게 뻗은 어룡','#5390d9','#80ffdb','#ffe66d'],
+  ['베사노사우루스','Besanosaurus','가느다란 주둥이로 물고기를 잡는 어룡','#5e60ce','#64dfdf','#ffd166'],
+  ['렙토넥테스','Leptonectes','가늘고 민첩한 고속 수영가','#48bfe3','#caffbf','#ffafcc'],
+  ['엑스칼리보사우루스','Excalibosaurus','검처럼 뾰족한 주둥이를 지닌 어룡','#0077b6','#90e0ef','#ffd60a'],
+  ['우타추사우루스','Utatsusaurus','가장 오래된 원시 어룡 중 하나','#38a3a5','#80ed99','#f9c74f'],
+  // 수장룡 15종
+  ['플레시오사우루스','Plesiosaurus','긴 목과 네 개의 지느러미를 가진 대표 수장룡','#2ec4b6','#cbf3f0','#ffbf69'],
+  ['엘라스모사우루스','Elasmosaurus','목이 몸보다 길었던 우아한 사냥꾼','#06d6a0','#a8f9ff','#ffd166'],
+  ['리오플레우로돈','Liopleurodon','짧은 목과 거대한 턱을 가진 바다 최강자','#1d3557','#457b9d','#e63946'],
+  ['크로노사우루스','Kronosaurus','거대한 머리로 바다를 지배한 플리오사우루스','#264653','#2a9d8f','#f4a261'],
+  ['크립토클리두스','Cryptoclidus','가느다란 이빨로 작은 물고기를 걸러 먹는 수장룡','#52b788','#b7e4c7','#ffd166'],
+  ['돌리코린콥스','Dolichorhynchops','길쭉한 주둥이로 빠르게 낚아채는 수장룡','#40916c','#95d5b2','#ff9f1c'],
+  ['스틱소사우루스','Styxosaurus','깊은 바다를 유영하던 긴 목 수장룡','#3a5a40','#a3b18a','#e9c46a'],
+  ['탈라소메돈','Thalassomedon','바다의 주인이라는 뜻의 대형 수장룡','#1b4332','#74c69d','#ffd166'],
+  ['무라에노사우루스','Muraenosaurus','뱀장어처럼 유연한 목을 가진 수장룡','#2d6a4f','#95d5b2','#ffadad'],
+  ['플리오사우루스','Pliosaurus','강력한 지느러미로 돌진하는 대형 포식자','#3d405b','#81b29a','#f2cc8f'],
+  ['로말레오사우루스','Rhomaleosaurus','튼튼한 몸집의 초기 대형 수장룡','#0a9396','#94d2bd','#ee9b00'],
+  ['브라카우케니우스','Brachauchenius','짧은 목을 가진 백악기의 포식자','#005f73','#0a9396','#e9d8a6'],
+  ['폴리코틸루스','Polycotylus','물개처럼 빠르게 방향을 바꾸는 수장룡','#43aa8b','#90be6d','#f9c74f'],
+  ['아리스토넥테스','Aristonectes','남극 바다를 누빈 신비로운 수장룡','#4d908e','#a8dadc','#ffd166'],
+  ['알베르토넥테스','Albertonectes','무려 76개의 목뼈를 가진 최장신 수장룡','#2b9348','#80b918','#ffe66d'],
+  // 모사사우루스류 15종
+  ['모사사우루스','Mosasaurus','백악기 최후의 바다 지배자','#5c6bc0','#9fa8da','#ffca28'],
+  ['틸로사우루스','Tylosaurus','단단한 주둥이로 박치기하던 거대 모사사우루스','#7b2cbf','#c77dff','#ff9e00'],
+  ['플라테카르푸스','Platecarpus','꼬리지느러미가 발달한 날렵한 사냥꾼','#3f37c9','#72efdd','#f72585'],
+  ['프로그나토돈','Prognathodon','거북 등껍질도 부수는 튼튼한 턱의 소유자','#6d597a','#b56576','#eaac8b'],
+  ['클리다스테스','Clidastes','작고 민첩하게 먹이를 쫓는 모사사우루스','#5a189a','#9d4edd','#ffd166'],
+  ['글로비덴스','Globidens','둥근 어금니로 조개와 암모나이트를 깨 먹는 사냥꾼','#4a4e69','#9a8c98','#f2e9e4'],
+  ['하인사우루스','Hainosaurus','유럽 바다를 주름잡던 초대형 모사사우루스','#3c096c','#7b2cbf','#ffbe0b'],
+  ['플로토사우루스','Plotosaurus','어룡처럼 매끈하게 진화한 고속 모사사우루스','#480ca8','#4cc9f0','#f72585'],
+  ['달라스사우루스','Dallasaurus','작지만 용감한 초기 모사사우루스','#560bad','#b5179e','#ffd166'],
+  ['할리사우루스','Halisaurus','얕은 해안을 순찰하던 영리한 사냥꾼','#7209b7','#f72585','#4cc9f0'],
+  ['카리노덴스','Carinodens','작은 이빨로 해저 먹이를 찾던 모사사우루스','#6930c3','#80ffdb','#ffd166'],
+  ['고로니오사우루스','Goronyosaurus','악어처럼 긴 주둥이를 가진 독특한 모사사우루스','#5e548e','#be95c4','#ffcb77'],
+  ['플리오플라테카르푸스','Plioplatecarpus','깊은 물에서 사냥하던 중형 모사사우루스','#4f5d75','#bfc0c0','#ef8354'],
+  ['타니와사우루스','Taniwhasaurus','남반구 바다의 전설적인 괴수','#3a0ca3','#4361ee','#ff9f1c'],
+  ['호프만니','M. hoffmannii','가장 거대하게 알려진 전설의 모사사우루스','#240046','#9d4edd','#ffd60a'],
+  // 기타 해양 파충류 15종
+  ['노토사우루스','Nothosaurus','바다와 육지를 오가던 물갈퀴 사냥꾼','#e76f51','#f4a261','#e9c46a'],
+  ['플라코두스','Placodus','단단한 판 이빨로 조개를 까먹던 바다 도마뱀','#d62828','#f77f00','#fcbf49'],
+  ['타니스트로페우스','Tanystropheus','기린보다 긴 목으로 물고기를 낚던 파충류','#bc6c25','#dda15e','#fefae0'],
+  ['아르켈론','Archelon','자동차만큼 거대했던 고대 바다거북','#2a9d8f','#e9c46a','#f4a261'],
+  ['다코사우루스','Dakosaurus','지느러미가 달린 고대 바다 악어','#6a994e','#a7c957','#f2e8cf'],
+  ['메트리오린쿠스','Metriorhynchus','완벽히 바다에 적응한 날렵한 바다 악어','#386641','#a7c957','#ffca3a'],
+  ['게오사우루스','Geosaurus','물고기 꼬리를 가진 쥐라기 바다 악어','#588157','#dad7cd','#ff9f1c'],
+  ['헤노두스','Henodus','거북처럼 납작한 등껍질을 가진 갑옷 파충류','#9c6644','#ddb892','#ffe8d6'],
+  ['아토포덴타투스','Atopodentatus','망치 모양 주둥이로 해조류를 뜯어 먹던 파충류','#b5838d','#ffb4a2','#ffcdb2'],
+  ['프로토스테가','Protostega','넓은 앞지느러미로 우아하게 나는 거대 거북','#52796f','#84a98c','#cad2c5'],
+  ['탈라토사우루스','Thalattosaurus','길고 힘찬 꼬리로 추진하는 고대 바다 도마뱀','#c8553d','#f28f3b','#ffd5c2'],
+  ['아스켑토사우루스','Askeptosaurus','날씬한 몸으로 산호 사이를 누비던 파충류','#7f5539','#b08968','#ede0d4'],
+  ['텔레오사우루스','Teleosaurus','가늘고 긴 주둥이의 쥐라기 바다 악어','#606c38','#a3b18a','#dda15e'],
+  ['랑코사우루스','Lariosaurus','작고 귀여운 초기 바다 파충류','#e07a5f','#f2cc8f','#81b29a'],
+  ['시모사우루스','Simosaurus','둥근 이빨로 단단한 먹이를 먹던 노토사우루스 친척','#9b2226','#ca6702','#e9d8a6'],
+  // 고대 연체동물 15종
+  ['닥틸리오케라스','Dactylioceras','촘촘한 갈비뼈 무늬 껍데기를 가진 암모나이트','#f72585','#ff9ebb','#ffd166'],
+  ['벨렘나이트','Belemnite','총알 모양 껍질을 품고 로켓처럼 쏘는 고대 오징어','#ff595e','#ffca3a','#8ac926'],
+  ['카메로케라스','Cameroceras','거대한 원뿔 껍질을 가진 고생대 최강 두족류','#ff6d00','#ff9e00','#ffd166'],
+  ['오르토케라스','Orthoceras','곧게 뻗은 뿔 껍데기로 떠다니는 고대 앵무조개','#e05780','#ff9ebb','#fff0f3'],
+  ['투소테우티스','Tusoteuthis','백악기 심해에 살았던 초대형 대왕 오징어','#d90429','#ef233c','#ffd166'],
+  ['파라푸조시아','Parapuzosia','수레바퀴만큼 거대했던 초대형 암모나이트','#fb5607','#ffbe0b','#ff006e'],
+  ['암모나이트','Ammonite','아름다운 나선 껍데기의 고대 바다 상징','#ff70a6','#ff9770','#ffd670'],
+  ['바쿨리테스','Baculites','곧은 막대기 모양으로 진화한 특이한 암모나이트','#f15bb5','#fee440','#00bbf9'],
+  ['니포니테스','Nipponites','매듭처럼 꼬인 신비로운 껍질의 암모나이트','#9b5de5','#f15bb5','#fee440'],
+  ['엔도케라스','Endoceras','고생대 바다를 호령하던 거대 뿔 두족류','#c9184a','#ff758f','#ffb3c1'],
+  ['아노말로카리스','Anomalocaris','물결치는 지느러미로 날아다니던 캄브리아기 최강자','#ff4d6d','#ff8fa3','#ffe5ec'],
+  ['오파비니아','Opabinia','다섯 개의 눈과 긴 코를 가진 신기한 고대 생물','#ff85a1','#fbb1bd','#ffd166'],
+  ['에우리프테루스','Eurypterus','바다 전갈이라 불리는 날렵한 고생대 사냥꾼','#e63946','#f4a261','#e9c46a'],
+  ['프테리고투스','Pterygotus','거대한 집게를 가진 최강의 바다 전갈','#b5179e','#f72585','#ffd166'],
+  ['트릴로바이트','Trilobite','단단한 세 갈래 갑옷을 입은 고생대 삼엽충','#f48c06','#faa307','#ffba08']
+];
+
+const JELLY_PREFIX = ['말랑 ', '별빛 ', '반짝 ', '달콤 ', '몽글 '];
+const SPECIES = RAW_SPECIES.map((r, i) => {
+  const ci = Math.floor(i / 15);
+  return {
+    id: i, cladeIdx: ci, clade: CLADES[ci],
+    name: r[0], latin: r[1], desc: r[2],
+    c1: r[3], c2: r[4], c3: r[5],
+    jName: JELLY_PREFIX[ci] + r[0],
+    pattern: i % 4
+  };
+});
+
+/* ==================== 3. 10단계 진화 & 생태계 데이터 ==================== */
+const STAGES = [
+  { minLv: 1,  title: '아주 작은 아기',    len: 1.5, speed: 6.2 },
+  { minLv: 10, title: '조금 자란 아기',    len: 1.9, speed: 6.95 },
+  { minLv: 20, title: '어린',              len: 2.3, speed: 7.7 },
+  { minLv: 30, title: '청소년',            len: 2.8, speed: 8.45 },
+  { minLv: 40, title: '성장한',            len: 3.4, speed: 9.2 },
+  { minLv: 50, title: '준성체',            len: 4.1, speed: 9.95 },
+  { minLv: 60, title: '성체',              len: 4.9, speed: 10.7 },
+  { minLv: 70, title: '강력한 성체',       len: 5.8, speed: 11.45 },
+  { minLv: 80, title: '위엄 있는 거대',    len: 6.8, speed: 12.2 },
+  { minLv: 90, title: '전설의 최종 진화',  len: 8.2, speed: 13.0 }
+];
+
+const PREY_TYPES = [
+  { id: 'p0', name: '멸치', jName: '별빛 멸치', minLv: 1,  food: 1,  r: 0.42, spd: 3.0, c1: '#b8e1ff', c2: '#6fb3e8', minD: 1, maxD: 22 },
+  { id: 'p1', name: '새우', jName: '젤리 새우', minLv: 1,  food: 1,  r: 0.44, spd: 2.4, c1: '#ff9b85', c2: '#ffd0b8', minD: 10, maxD: 45 },
+  { id: 'p2', name: '작은 열대어', jName: '별사탕 열대어', minLv: 1, food: 1, r: 0.48, spd: 2.8, c1: '#ff8c42', c2: '#fff3e2', minD: 1, maxD: 18 },
+  { id: 'p3', name: '파란 열대어', jName: '하늘 젤리어', minLv: 1, food: 1, r: 0.50, spd: 3.1, c1: '#3a86ff', c2: '#ffd166', minD: 1, maxD: 20 },
+  { id: 'p4', name: '정어리', jName: '민트 정어리', minLv: 10, food: 2, r: 0.62, spd: 3.6, c1: '#89c2d9', c2: '#e0fbfc', minD: 3, maxD: 28 },
+  { id: 'p5', name: '작은 오징어', jName: '말랑 오징어', minLv: 10, food: 3, r: 0.68, spd: 3.5, c1: '#ff99c8', c2: '#fcf6bd', minD: 12, maxD: 48 },
+  { id: 'p6', name: '고등어', jName: '반짝 고등어', minLv: 20, food: 4, r: 0.85, spd: 4.3, c1: '#457b9d', c2: '#a8dadc', minD: 4, maxD: 32 },
+  { id: 'p7', name: '붉은 돔', jName: '딸기 돔', minLv: 30, food: 7, r: 1.05, spd: 4.4, c1: '#e63946', c2: '#ffb4a2', minD: 8, maxD: 38 },
+  { id: 'p8', name: '참치', jName: '은하 참치', minLv: 40, food: 8, r: 1.32, spd: 5.2, c1: '#1d3557', c2: '#a8dadc', minD: 6, maxD: 42 },
+  { id: 'p9', name: '만새기', jName: '무지개 만새기', minLv: 50, food: 10, r: 1.55, spd: 5.5, c1: '#2ec4b6', c2: '#ffd166', minD: 3, maxD: 34 },
+  { id: 'p10', name: '개복치', jName: '보름달 개복치', minLv: 60, food: 15, r: 1.95, spd: 3.2, c1: '#8d99ae', c2: '#edf2f4', minD: 8, maxD: 46 },
+  { id: 'p11', name: '청새치', jName: '혜성 청새치', minLv: 70, food: 15, r: 2.05, spd: 6.4, c1: '#0077b6', c2: '#90e0ef', minD: 4, maxD: 44 }
+];
+
+const PRED_TYPES = [
+  { id: 'e0', name: '게', jName: '가시 젤리게', eatLv: 20, hp: 22, dmg: 8, food: 6, r: 0.95, spd: 2.8, ai: 'crab', c1: '#e76f51', c2: '#f4a261' },
+  { id: 'e1', name: '까치돔', jName: '줄무늬 돔', eatLv: 20, hp: 24, dmg: 7, food: 6, r: 1.0, spd: 4.2, ai: 'lunge', c1: '#495057', c2: '#f8f9fa' },
+  { id: 'e2', name: '꼬치고기', jName: '번개 꼬치고기', eatLv: 40, hp: 60, dmg: 13, food: 12, r: 1.45, spd: 5.8, ai: 'lunge', c1: '#6c757d', c2: '#ced4da' },
+  { id: 'e3', name: '공격적인 오징어', jName: '매콤 오징어', eatLv: 50, hp: 90, dmg: 15, food: 16, r: 1.65, spd: 5.2, ai: 'lunge', c1: '#c9184a', c2: '#ff8fa3' },
+  { id: 'e4', name: '거대 그루퍼', jName: '왕 젤리 그루퍼', eatLv: 60, hp: 150, dmg: 18, food: 22, r: 2.1, spd: 4.5, ai: 'chase', c1: '#588157', c2: '#a3b18a' },
+  { id: 'e5', name: '백상아리', jName: '별빛 상어', eatLv: 70, hp: 240, dmg: 22, food: 30, r: 2.55, spd: 6.1, ai: 'chase', c1: '#4a5759', c2: '#edf2f4' },
+  { id: 'e6', name: '사나운 틸로사우루스', jName: '사나운 보라룡', eatLv: 80, hp: 360, dmg: 26, food: 42, r: 3.1, spd: 6.5, ai: 'chase', c1: '#5a189a', c2: '#c77dff' },
+  { id: 'e7', name: '심해 대왕오징어', jName: '심해 왕오징어', eatLv: 90, hp: 480, dmg: 28, food: 55, r: 3.45, spd: 6.0, ai: 'lunge', c1: '#9d0208', c2: '#ffba08' },
+  { id: 'e8', name: '폭군 크로노사우루스', jName: '별빛 폭군 보스', eatLv: 999, hp: 700, dmg: 34, food: 80, r: 4.1, spd: 6.4, ai: 'boss', c1: '#1d1e2c', c2: '#ff4d6d' }
+];
+
+function foodForLevel(lv) {
+  if (lv < 10) return lv * 10;
+  if (lv >= 99) return 1000;
+  return Math.floor(lv / 10) * 100;
+}
+function stageForLevel(lv) {
+  if (lv < 10) return 0;
+  return Math.min(9, Math.floor(lv / 10));
+}
+
+/* ==================== 4. 세이브 데이터 ==================== */
+const SAVE_KEY = 'abyss-evolution-v1';
+function defaultSave() {
+  return {
+    theme: 'original',
+    introSeen: false,
+    eduSeen: false,
+    settings: { bgm: 0.6, sfx: 0.8, shake: true, tags: true },
+    best: { lv: 1, eaten: 0, time: 0 },
+    dexSpecies: {}, // speciesId -> maxStage (0..9)
+    dexSea: {},     // prey/pred id -> count
+    lastSpecies: 0,
+    run: null
+  };
+}
+let SAVE = defaultSave();
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      SAVE = Object.assign(defaultSave(), parsed);
+      SAVE.settings = Object.assign(defaultSave().settings, parsed.settings || {});
+      SAVE.best = Object.assign(defaultSave().best, parsed.best || {});
+      SAVE.dexSpecies = parsed.dexSpecies || {};
+      SAVE.dexSea = parsed.dexSea || {};
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+}
+loadSave();
+
+/* ==================== 5. Web Audio 절차적 사운드 ==================== */
+const Audio = (() => {
+  let ctx = null, master, bgmGain, sfxGain, ambNode = null, bgmTimer = null;
+  const NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 392.0, 329.63];
+  let noteIdx = 0;
+
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain();
+    bgmGain = ctx.createGain();
+    sfxGain = ctx.createGain();
+    bgmGain.gain.value = SAVE.settings.bgm;
+    sfxGain.gain.value = SAVE.settings.sfx;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2600;
+    bgmGain.connect(lp); lp.connect(comp);
+    sfxGain.connect(comp);
+    comp.connect(master); master.connect(ctx.destination);
+
+    // 수중 저주파 앰비언스
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 2.5; }
+    ambNode = ctx.createBufferSource();
+    ambNode.buffer = buf; ambNode.loop = true;
+    const ambLp = ctx.createBiquadFilter(); ambLp.type = 'lowpass'; ambLp.frequency.value = 260;
+    const ambG = ctx.createGain(); ambG.gain.value = 0.22;
+    ambNode.connect(ambLp); ambLp.connect(ambG); ambG.connect(bgmGain);
+    ambNode.start();
+
+    bgmTimer = setInterval(() => {
+      if (!ctx || ctx.state !== 'running' || SAVE.settings.bgm <= 0.01) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = SAVE.theme === 'jelly' ? 'triangle' : 'sine';
+      const f = NOTES[noteIdx++ % NOTES.length] * (SAVE.theme === 'jelly' ? 1.25 : 0.75);
+      o.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.06, now + 0.15);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+      o.connect(g); g.connect(bgmGain);
+      o.start(now); o.stop(now + 1.45);
+    }, 1500);
+  }
+
+  function updateVol() {
+    if (!ctx) return;
+    bgmGain.gain.setTargetAtTime(SAVE.settings.bgm, ctx.currentTime, 0.05);
+    sfxGain.gain.setTargetAtTime(SAVE.settings.sfx, ctx.currentTime, 0.05);
+  }
+
+  function sfx(type) {
+    if (!ctx || SAVE.settings.sfx <= 0.01) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(sfxGain);
+    if (type === 'eat') {
+      o.type = 'sine'; o.frequency.setValueAtTime(420, now); o.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      o.start(now); o.stop(now + 0.12);
+    } else if (type === 'bite') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(75, now + 0.12);
+      g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      o.start(now); o.stop(now + 0.14);
+    } else if (type === 'dash') {
+      o.type = 'triangle'; o.frequency.setValueAtTime(180, now); o.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      o.start(now); o.stop(now + 0.19);
+    } else if (type === 'bubble') {
+      o.type = 'sine'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+      g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.start(now); o.stop(now + 0.17);
+    } else if (type === 'hurt') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.22);
+      g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      o.start(now); o.stop(now + 0.25);
+    } else if (type === 'lv' || type === 'evo') {
+      const seq = type === 'evo' ? [392, 523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+      seq.forEach((f, idx) => {
+        const os = ctx.createOscillator(), gn = ctx.createGain();
+        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + idx * 0.08);
+        gn.gain.setValueAtTime(0.16, now + idx * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+        os.connect(gn); gn.connect(sfxGain);
+        os.start(now + idx * 0.08); os.stop(now + idx * 0.08 + 0.3);
+      });
+    } else if (type === 'click') {
+      o.type = 'sine'; o.frequency.setValueAtTime(620, now);
+      g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      o.start(now); o.stop(now + 0.06);
+    }
+  }
+  return { init, updateVol, sfx };
+})();
+
+/* ==================== 6. 월드 & 엔티티 상태 ==================== */
+const WORLD = { half: 150, caveX: 62 };
+function floorY(x) {
+  const t = Math.max(0, Math.min(1, (x + WORLD.half) / (WORLD.half * 2)));
+  const base = -17 - t * 38;
+  const wave = Math.sin(x * 0.07) * 1.4 + Math.cos(x * 0.19) * 0.7;
+  return base + wave;
+}
+
+const VENTS = [-115, -72, -28, 12, 54, 92, 126].map(x => ({ x, y: floorY(x), cd: Math.random() * 2 }));
+const CORALS = Array.from({ length: 48 }, (_, i) => {
+  const x = -142 + i * 6.1 + Math.sin(i * 3.1) * 2;
+  return { x, y: floorY(x), kind: i % 3, h: 1.4 + (i % 5) * 0.55, hue: (i * 47) % 360 };
+});
+
+const G = {
+  mode: 'splash', // splash, intro, title, select, play, pause, evo, over
+  t: 0,
+  introT: 0,
+  cam: { x: -45, y: -7, scale: 34, shake: 0 },
+  player: null,
+  prey: [],
+  preds: [],
+  bubbles: [],
+  particles: [],
+  floats: [],
+  frenzyT: 0,
+  frenzyCd: 0,
+  saveTimer: 0,
+  selectedClade: 0,
+  selectedSpecies: SAVE.lastSpecies || 0,
+  keys: {},
+  joy: { active: false, dx: 0, dy: 0 }
+};
+
+function makePlayer(spId, restore) {
+  const sp = SPECIES[spId] || SPECIES[0];
+  const mods = sp.clade.mods;
+  const lv = restore ? restore.lv : 1;
+  const st = stageForLevel(lv);
+  const maxHp = Math.round((100 + (lv - 1) * 4) * mods.hp);
+  const maxO2 = Math.round((100 + st * 6) * mods.o2);
+  return {
+    spId: sp.id, sp, mods,
+    x: restore ? restore.x : -60,
+    y: restore ? restore.y : -7,
+    vx: 0, vy: 0, dir: 1, angle: 0,
+    lv, stage: st,
+    food: restore ? restore.food : 0,
+    eaten: restore ? restore.eaten : 0,
+    time: restore ? restore.time : 0,
+    hp: restore ? Math.min(maxHp, restore.hp) : maxHp, maxHp,
+    o2: restore ? Math.min(maxO2, restore.o2) : maxO2, maxO2,
+    invuln: 1.0,
+    dashT: 0, dashCd: 0,
+    biteT: 0, biteCd: 0,
+    combo: 0, comboT: 0,
+    revived: restore ? !!restore.revived : false,
+    won: restore ? !!restore.won : false,
+    hurtFlash: 0, cheerT: 0
+  };
+}
+
+function spawnPrey(frenzy) {
+  const p = G.player;
+  const curLv = p ? p.lv : 1;
+  const avail = PREY_TYPES.filter(pt => pt.minLv <= Math.max(1, curLv + 10));
+  const type = avail[Math.floor(Math.random() * avail.length)];
+  const x = frenzy && p
+    ? Math.max(-WORLD.half + 5, Math.min(WORLD.half - 5, p.x + (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 14)))
+    : -WORLD.half + 8 + Math.random() * (WORLD.half * 2 - 16);
+  const fy = floorY(x);
+  const minY = Math.max(fy + 1.2, -type.maxD);
+  const maxY = Math.min(-1.0, -type.minD);
+  const y = minY + Math.random() * Math.max(1, maxY - minY);
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  G.prey.push({ type, x, y, vx: dir * type.spd, vy: 0, dir, phase: Math.random() * 6.28 });
+}
+
+function spawnPred() {
+  const p = G.player;
+  const st = p ? p.stage : 0;
+  const maxIdx = Math.min(PRED_TYPES.length - 1, st + 2);
+  const minIdx = Math.max(0, st - 2);
+  const idx = minIdx + Math.floor(Math.random() * (maxIdx - minIdx + 1));
+  const type = PRED_TYPES[idx];
+  if (type.ai === 'boss' && G.preds.some(e => e.type.ai === 'boss')) return;
+  let x = (p ? p.x : -40) + (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 28);
+  x = Math.max(-WORLD.half + 10, Math.min(WORLD.half - 10, x));
+  const fy = floorY(x);
+  const y = type.ai === 'crab' ? fy + type.r * 0.7 : fy + 3 + Math.random() * Math.max(3, -fy - 6);
+  G.preds.push({
+    type, x, y, vx: (Math.random() < 0.5 ? 1 : -1) * type.spd * 0.5, vy: 0, dir: 1,
+    hp: type.hp, maxHp: type.hp, lungeCd: 1 + Math.random() * 2, hitT: 0, phase: Math.random() * 6.28
+  });
+}
+
+function addFloat(x, y, text, color) {
+  G.floats.push({ x, y, text, color, life: 1.0, max: 1.0 });
+}
+function addParticles(x, y, color, count, spd = 5) {
+  for (let i = 0; i < count && G.particles.length < 130; i++) {
+    const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random() * 0.7) * spd;
+    G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 0.14 + Math.random() * 0.22, color, life: 0.55 + Math.random() * 0.35, max: 0.9 });
+  }
+}
+
+/* ==================== 7. 절차적 생물 렌더러 (고대 바다 + 젤리마을) ==================== */
+function drawCreature(ctx, sp, len, stage, t, opts = {}) {
+  const jelly = THEMES[SAVE.theme].jellyFace;
+  const pxLen = len * (opts.scale || 1);
+  const tailWag = Math.sin(t * (opts.fast ? 13 : 7)) * 0.22;
+  const c1 = jelly ? blendPastel(sp.c1) : sp.c1;
+  const c2 = jelly ? blendPastel(sp.c2) : sp.c2;
+  const c3 = sp.c3;
+  const cid = sp.clade.id;
+
+  ctx.save();
+  if (opts.dir === -1) ctx.scale(-1, 1);
+  if (opts.angle) ctx.rotate(opts.angle);
+  if (opts.hurt) ctx.filter = 'brightness(1.8)';
+
+  // 진화 9단계 황금 오라
+  if (stage >= 9) {
+    const aura = ctx.createRadialGradient(0, 0, pxLen * 0.15, 0, 0, pxLen * 0.8);
+    aura.addColorStop(0, 'rgba(255,228,110,0.34)');
+    aura.addColorStop(1, 'rgba(255,228,110,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(0, 0, pxLen * 0.8, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 체형별 몸통
+  if (cid === 'mollusk') {
+    // 껍질 + 촉수
+    ctx.fillStyle = c2;
+    for (let i = 0; i < 5; i++) {
+      const off = (i - 2) * pxLen * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(pxLen * 0.05, off);
+      ctx.quadraticCurveTo(pxLen * 0.32, off + Math.sin(t * 7 + i) * pxLen * 0.08, pxLen * 0.52, off + Math.cos(t * 6 + i) * pxLen * 0.09);
+      ctx.lineWidth = Math.max(2, pxLen * 0.06);
+      ctx.strokeStyle = c2; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.ellipse(-pxLen * 0.12, 0, pxLen * 0.38, pxLen * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 나선 껍데기 문양
+    ctx.strokeStyle = c3; ctx.lineWidth = Math.max(1.5, pxLen * 0.04);
+    ctx.beginPath(); ctx.arc(-pxLen * 0.16, 0, pxLen * 0.16, 0, Math.PI * 1.6); ctx.stroke();
+  } else {
+    // 꼬리
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.moveTo(-pxLen * 0.25, -pxLen * 0.12);
+    ctx.quadraticCurveTo(-pxLen * 0.5, tailWag * pxLen, -pxLen * 0.66, -pxLen * 0.22 + tailWag * pxLen);
+    ctx.lineTo(-pxLen * 0.55, tailWag * pxLen);
+    ctx.lineTo(-pxLen * 0.66, pxLen * 0.22 + tailWag * pxLen);
+    ctx.quadraticCurveTo(-pxLen * 0.5, tailWag * pxLen, -pxLen * 0.25, pxLen * 0.12);
+    ctx.closePath(); ctx.fill();
+
+    // 등지느러미 (어룡/모사)
+    if (cid === 'ichthyosaur' || cid === 'mosasaur') {
+      ctx.fillStyle = c2;
+      ctx.beginPath();
+      ctx.moveTo(-pxLen * 0.06, -pxLen * 0.18);
+      ctx.quadraticCurveTo(-pxLen * 0.14, -pxLen * 0.42, -pxLen * 0.26, -pxLen * 0.16);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // 몸통
+    const bodyRx = cid === 'reptile' ? pxLen * 0.36 : pxLen * 0.38;
+    const bodyRy = cid === 'reptile' ? pxLen * 0.26 : pxLen * 0.21;
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.ellipse(0, 0, bodyRx, bodyRy, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 배 색
+    ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.ellipse(pxLen * 0.04, bodyRy * 0.38, bodyRx * 0.72, bodyRy * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 수장룡 긴 목 & 머리
+    if (cid === 'plesiosaur') {
+      ctx.strokeStyle = c1; ctx.lineWidth = Math.max(4, pxLen * 0.13); ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pxLen * 0.22, -pxLen * 0.04);
+      ctx.quadraticCurveTo(pxLen * 0.42, -pxLen * 0.16 + tailWag * pxLen * 0.3, pxLen * 0.55, -pxLen * 0.06);
+      ctx.stroke();
+      ctx.fillStyle = c1;
+      ctx.beginPath(); ctx.ellipse(pxLen * 0.58, -pxLen * 0.06, pxLen * 0.13, pxLen * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // 주둥이 / 입
+      ctx.fillStyle = c1;
+      ctx.beginPath();
+      ctx.moveTo(pxLen * 0.22, -pxLen * 0.13);
+      ctx.lineTo(pxLen * 0.56, -pxLen * 0.02);
+      ctx.lineTo(pxLen * 0.22, pxLen * 0.12);
+      ctx.closePath(); ctx.fill();
+      if (opts.biting) {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(pxLen * 0.26, 0); ctx.lineTo(pxLen * 0.52, pxLen * 0.06); ctx.lineTo(pxLen * 0.32, pxLen * 0.12);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // 앞지느러미
+    ctx.fillStyle = c2;
+    ctx.save();
+    ctx.translate(pxLen * 0.06, pxLen * 0.12);
+    ctx.rotate(0.4 + Math.sin(t * 6) * 0.25);
+    ctx.beginPath(); ctx.ellipse(0, pxLen * 0.1, pxLen * 0.09, pxLen * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 진화 단계별 장식 (Stage 7: 줄무늬/등가시, Stage 8: 마그마 빛, Stage 9: 황금 갑옷)
+  if (stage >= 7) {
+    ctx.fillStyle = stage >= 9 ? '#ffe066' : (stage >= 8 ? '#ff595e' : c3);
+    for (let i = 0; i < 4; i++) {
+      const sx = -pxLen * 0.22 + i * pxLen * 0.13;
+      ctx.beginPath();
+      ctx.moveTo(sx - pxLen * 0.04, -pxLen * 0.17);
+      ctx.lineTo(sx, -pxLen * (stage >= 8 ? 0.34 : 0.28));
+      ctx.lineTo(sx + pxLen * 0.04, -pxLen * 0.17);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  if (stage >= 8) {
+    ctx.strokeStyle = stage >= 9 ? '#fff3a1' : '#ff6b6b';
+    ctx.lineWidth = Math.max(1.5, pxLen * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(-pxLen * 0.25, 0); ctx.lineTo(pxLen * 0.2, 0);
+    ctx.stroke();
+  }
+
+  // 눈 & 표정 (젤리마을 모드면 WORLD.md 규칙: 큰 까만 눈 + 하이라이트 2개 + 볼터치)
+  const ex = cid === 'plesiosaur' ? pxLen * 0.58 : (cid === 'mollusk' ? pxLen * 0.14 : pxLen * 0.28);
+  const ey = cid === 'plesiosaur' ? -pxLen * 0.08 : -pxLen * 0.05;
+  const er = Math.max(2.6, pxLen * (jelly ? 0.085 : 0.055));
+  const blink = Math.sin(t * 0.8) > 0.97;
+
+  if (blink && !opts.hurt) {
+    ctx.strokeStyle = '#141428'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ex - er, ey); ctx.lineTo(ex + er, ey); ctx.stroke();
+  } else {
+    ctx.fillStyle = jelly ? '#16152c' : '#fff';
+    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+    if (!jelly) {
+      ctx.fillStyle = '#0a1624';
+      ctx.beginPath(); ctx.arc(ex + er * 0.25, ey, er * 0.55, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex - er * 0.25, ey - er * 0.28, er * 0.32, 0, Math.PI * 2); ctx.fill();
+    if (jelly) {
+      ctx.beginPath(); ctx.arc(ex + er * 0.28, ey + er * 0.25, er * 0.16, 0, Math.PI * 2); ctx.fill();
+      // 분홍 볼터치
+      ctx.fillStyle = 'rgba(255,140,185,0.55)';
+      ctx.beginPath(); ctx.ellipse(ex - er * 0.35, ey + er * 1.15, er * 0.85, er * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function blendPastel(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.round(((n >> 16) & 255) * 0.65 + 255 * 0.35));
+  const g = Math.min(255, Math.round(((n >> 8) & 255) * 0.65 + 215 * 0.35));
+  const b = Math.min(255, Math.round((n & 255) * 0.65 + 245 * 0.35));
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ==================== 8. 메인 캔버스 렌더링 ==================== */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const faceCv = document.getElementById('face');
+const faceCtx = faceCv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function w2s(wx, wy) {
+  return {
+    x: W * 0.5 + (wx - G.cam.x) * G.cam.scale,
+    y: H * 0.5 - (wy - G.cam.y) * G.cam.scale
+  };
+}
+
+function renderWorld() {
+  const th = THEMES[SAVE.theme];
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sx = G.cam.shake > 0 ? (Math.random() - 0.5) * G.cam.shake * 14 : 0;
+  const sy = G.cam.shake > 0 ? (Math.random() - 0.5) * G.cam.shake * 14 : 0;
+  ctx.translate(sx, sy);
+
+  const surfY = w2s(0, 0).y;
+  const depthFactor = Math.max(0, Math.min(1, (-G.cam.y) / 42));
+
+  // 1. 하늘 (y > 0)
+  if (surfY > 0) {
+    const skyG = ctx.createLinearGradient(0, 0, 0, surfY);
+    skyG.addColorStop(0, th.skyTop); skyG.addColorStop(1, th.skyBot);
+    ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, surfY + 2);
+
+    // 해 / 달 & 별
+    ctx.fillStyle = th.sun;
+    ctx.beginPath(); ctx.arc(W * 0.78, Math.min(surfY - 45, 76), 28, 0, Math.PI * 2); ctx.fill();
+    if (th.jellyFace) {
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < 24; i++) {
+        ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(G.t * 1.6 + i));
+        ctx.fillRect((i * 89) % W, (i * 37) % Math.max(20, surfY - 12), 2.5, 2.5);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 좌측 열대/별빛 해변 섬 & 야자수 & 보트
+    const beachS = w2s(-110, 0);
+    if (beachS.x > -260 && beachS.x < W + 260) {
+      ctx.fillStyle = th.sand;
+      ctx.beginPath(); ctx.ellipse(beachS.x, surfY + 6, 170, 32, 0, Math.PI, 0); ctx.fill();
+      // 야자수 / 별빛 텐트
+      ctx.strokeStyle = th.jellyFace ? '#ffb3d1' : '#7f4f24'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(beachS.x - 40, surfY - 10); ctx.quadraticCurveTo(beachS.x - 52, surfY - 52, beachS.x - 28, surfY - 72); ctx.stroke();
+      ctx.fillStyle = th.jellyFace ? '#8df0d4' : '#38b000';
+      for (let k = -2; k <= 2; k++) {
+        ctx.beginPath(); ctx.ellipse(beachS.x - 28 + k * 14, surfY - 70 + Math.abs(k) * 4, 16, 6, k * 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const boatS = w2s(-25 + Math.sin(G.t * 0.4) * 4, 0);
+    if (boatS.x > -100 && boatS.x < W + 100) {
+      const by = surfY + Math.sin(G.t * 2.5) * 3;
+      ctx.fillStyle = th.jellyFace ? '#ffb3d1' : '#e63946';
+      ctx.beginPath(); ctx.moveTo(boatS.x - 26, by - 4); ctx.lineTo(boatS.x + 26, by - 4); ctx.lineTo(boatS.x + 18, by + 6); ctx.lineTo(boatS.x - 18, by + 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(boatS.x, by - 30); ctx.lineTo(boatS.x + 18, by - 6); ctx.lineTo(boatS.x, by - 6); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // 2. 바닷속 배경 그라데이션
+  const wTop = Math.max(0, surfY);
+  const watG = ctx.createLinearGradient(0, wTop, 0, H);
+  watG.addColorStop(0, depthFactor > 0.65 ? th.waterMid : th.waterTop);
+  watG.addColorStop(0.55, th.waterMid);
+  watG.addColorStop(1, th.waterDeep);
+  ctx.fillStyle = watG; ctx.fillRect(0, wTop, W, H - wTop + 4);
+
+  // 3. 수면 빛줄기 (볼류메트릭 라이트)
+  if (depthFactor < 0.85) {
+    ctx.save();
+    ctx.fillStyle = th.rayColor;
+    for (let i = 0; i < 6; i++) {
+      const rx = ((i * 230 - G.cam.x * 12) % (W + 320) + (W + 320)) % (W + 320) - 120;
+      ctx.beginPath();
+      ctx.moveTo(rx, wTop); ctx.lineTo(rx + 60, wTop);
+      ctx.lineTo(rx + 140 + Math.sin(G.t + i) * 20, H); ctx.lineTo(rx + 25 + Math.sin(G.t + i) * 20, H);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 4. 빛나는 수정 동굴 (x = 62)
+  const caveS = w2s(WORLD.caveX, floorY(WORLD.caveX) + 5);
+  if (caveS.x > -300 && caveS.x < W + 300) {
+    const cg = ctx.createRadialGradient(caveS.x, caveS.y, 10, caveS.x, caveS.y, 190);
+    cg.addColorStop(0, th.jellyFace ? 'rgba(255,179,209,0.42)' : 'rgba(82,242,255,0.38)');
+    cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(caveS.x, caveS.y, 190, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = th.caveGlow;
+    for (let k = -2; k <= 2; k++) {
+      const cx = caveS.x + k * 24, cy = caveS.y + 52;
+      ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.lineTo(cx, cy - 34 - Math.abs(k) * 5); ctx.lineTo(cx + 8, cy); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // 5. 해저 지형 & 산호/해초
+  ctx.beginPath();
+  let first = true;
+  for (let px = -20; px <= W + 40; px += 24) {
+    const wx = G.cam.x + (px - W * 0.5) / G.cam.scale;
+    const wy = floorY(wx);
+    const pt = w2s(wx, wy);
+    if (first) { ctx.moveTo(pt.x, pt.y); first = false; } else ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.lineTo(W + 40, H + 40); ctx.lineTo(-20, H + 40); ctx.closePath();
+  ctx.fillStyle = th.rock; ctx.fill();
+  ctx.strokeStyle = th.sand; ctx.lineWidth = 5; ctx.stroke();
+
+  for (const c of CORALS) {
+    const pt = w2s(c.x, c.y);
+    if (pt.x < -60 || pt.x > W + 60) continue;
+    const h = c.h * G.cam.scale;
+    if (c.kind === 0) {
+      // 흔들리는 해초
+      ctx.strokeStyle = th.jellyFace ? '#8df0d4' : '#2a9d8f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.quadraticCurveTo(pt.x + Math.sin(G.t * 2 + c.x) * 14, pt.y - h * 0.5, pt.x + Math.sin(G.t * 2.3 + c.x) * 18, pt.y - h);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = th.jellyFace ? (c.kind === 1 ? '#ffb3d1' : '#8cd3ff') : `hsl(${c.hue},70%,58%)`;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y - h * 0.35, h * 0.36, Math.PI, 0); ctx.fill();
+    }
+  }
+
+  // 6. 기포 분출구 & 상승 산소 방울
+  for (const v of VENTS) {
+    const pt = w2s(v.x, v.y);
+    if (pt.x < -40 || pt.x > W + 40) continue;
+    ctx.fillStyle = '#1b3a4b';
+    ctx.beginPath(); ctx.ellipse(pt.x, pt.y, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const b of G.bubbles) {
+    const pt = w2s(b.x, b.y);
+    const br = b.r * G.cam.scale;
+    ctx.fillStyle = 'rgba(170,245,255,0.34)';
+    ctx.strokeStyle = 'rgba(220,252,255,0.85)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(pt.x - br * 0.3, pt.y - br * 0.3, br * 0.24, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 7. 먹이 12종
+  for (const f of G.prey) {
+    const pt = w2s(f.x, f.y);
+    if (pt.x < -80 || pt.x > W + 80 || pt.y < -80 || pt.y > H + 80) continue;
+    const rad = f.type.r * G.cam.scale;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    if (f.dir < 0) ctx.scale(-1, 1);
+    const wag = Math.sin(G.t * 9 + f.phase) * rad * 0.22;
+    ctx.fillStyle = th.jellyFace ? blendPastel(f.type.c1) : f.type.c1;
+    ctx.beginPath(); ctx.ellipse(0, 0, rad, rad * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = f.type.c2;
+    ctx.beginPath(); ctx.moveTo(-rad * 0.85, 0); ctx.lineTo(-rad * 1.45, -rad * 0.45 + wag); ctx.lineTo(-rad * 1.45, rad * 0.45 + wag); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#141428';
+    ctx.beginPath(); ctx.arc(rad * 0.48, -rad * 0.1, Math.max(1.8, rad * 0.16), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 8. 포식자 & 보스
+  const p = G.player;
+  for (const e of G.preds) {
+    const pt = w2s(e.x, e.y);
+    if (pt.x < -160 || pt.x > W + 160 || pt.y < -160 || pt.y > H + 160) continue;
+    const rad = e.type.r * G.cam.scale;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    if (e.dir < 0) ctx.scale(-1, 1);
+    if (e.hitT > 0) ctx.filter = 'brightness(1.9)';
+    ctx.fillStyle = th.jellyFace ? blendPastel(e.type.c1) : e.type.c1;
+    ctx.beginPath(); ctx.ellipse(0, 0, rad * 1.15, rad * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = e.type.c2;
+    ctx.beginPath(); ctx.moveTo(-rad * 0.9, 0); ctx.lineTo(-rad * 1.6, -rad * 0.55); ctx.lineTo(-rad * 1.6, rad * 0.55); ctx.closePath(); ctx.fill();
+    // 등지느러미
+    ctx.beginPath(); ctx.moveTo(-rad * 0.1, -rad * 0.5); ctx.lineTo(-rad * 0.35, -rad * 1.05); ctx.lineTo(-rad * 0.55, -rad * 0.45); ctx.closePath(); ctx.fill();
+    // 눈
+    ctx.fillStyle = e.type.ai === 'boss' ? '#ff3860' : '#ffd166';
+    ctx.beginPath(); ctx.arc(rad * 0.55, -rad * 0.15, Math.max(3, rad * 0.14), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // HP바 & 먹을 수 있는 레벨 태그
+    if (e.hp < e.maxHp) {
+      const bw = Math.max(44, rad * 1.4);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(pt.x - bw / 2, pt.y - rad - 14, bw, 6);
+      ctx.fillStyle = '#ff4d6d'; ctx.fillRect(pt.x - bw / 2, pt.y - rad - 14, bw * (e.hp / e.maxHp), 6);
+    }
+    if (SAVE.settings.tags && p && (e.type.eatLv > p.lv)) {
+      ctx.font = 'bold 11.5px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+      const label = e.type.ai === 'boss' ? '⚔️ 물어서 쓰러뜨리기' : `Lv.${e.type.eatLv}부터 먹기`;
+      ctx.fillStyle = 'rgba(8,18,32,0.72)';
+      const tw = ctx.measureText(label).width + 12;
+      ctx.fillRect(pt.x - tw / 2, pt.y - rad - 33, tw, 18);
+      ctx.fillStyle = e.type.ai === 'boss' ? '#ff8fa3' : '#ffe47a';
+      ctx.fillText(label, pt.x, pt.y - rad - 20);
+    }
+  }
+
+  // 9. 플레이어
+  if (p) {
+    const pt = w2s(p.x, p.y);
+    const len = STAGES[p.stage].len;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    if (p.invuln > 0 && Math.floor(G.t * 14) % 2 === 0) ctx.globalAlpha = 0.55;
+    drawCreature(ctx, p.sp, len, p.stage, G.t, {
+      scale: G.cam.scale, dir: p.dir, angle: p.angle,
+      fast: p.dashT > 0, biting: p.biteT > 0, hurt: p.hurtFlash > 0
+    });
+    ctx.restore();
+  }
+
+  // 10. 파티클 & 팝업 텍스트
+  for (const ptc of G.particles) {
+    const s = w2s(ptc.x, ptc.y);
+    ctx.globalAlpha = Math.max(0, ptc.life / ptc.max);
+    ctx.fillStyle = ptc.color;
+    ctx.beginPath(); ctx.arc(s.x, s.y, ptc.r * G.cam.scale, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const fl of G.floats) {
+    const s = w2s(fl.x, fl.y);
+    ctx.globalAlpha = Math.max(0, fl.life / fl.max);
+    ctx.font = '900 15px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = fl.color; ctx.fillText(fl.text, s.x, s.y);
+  }
+  ctx.globalAlpha = 1;
+
+  // 11. 수면 물결선
+  if (surfY > -20 && surfY < H + 20) {
+    ctx.strokeStyle = th.jellyFace ? 'rgba(255,210,235,0.75)' : 'rgba(210,250,255,0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 20) {
+      const y = surfY + Math.sin(G.t * 3 + x * 0.03) * 3.5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+/* ==================== 9. 게임 업데이트 루프 ==================== */
+function triggerDash() {
+  const p = G.player;
+  if (!p || p.dashCd > 0) return;
+  p.dashT = 0.32; p.dashCd = 1.1;
+  Audio.sfx('dash');
+  addParticles(p.x - p.dir * 0.8, p.y, '#9ef0ff', 7, 4);
+}
+function triggerBite() {
+  const p = G.player;
+  if (!p || p.biteCd > 0) return;
+  p.biteT = 0.22; p.biteCd = 0.42;
+  Audio.sfx('bite');
+  const len = STAGES[p.stage].len;
+  const reach = (len * 0.55 + 1.0) * p.mods.reach;
+  const mx = p.x + p.dir * (len * 0.45);
+  const dmg = Math.round((12 + 1.3 * (p.lv - 1)) * p.mods.atk);
+  for (let i = G.preds.length - 1; i >= 0; i--) {
+    const e = G.preds[i];
+    if (Math.hypot(e.x - mx, e.y - p.y) < reach + e.type.r) {
+      e.hp -= dmg; e.hitT = 0.16;
+      e.vx += p.dir * 6;
+      addFloat(e.x, e.y + e.type.r, `-${dmg}`, '#ff9f1c');
+      addParticles(e.x, e.y, '#ff6b6b', 6, 5);
+      if (SAVE.settings.shake) G.cam.shake = Math.max(G.cam.shake, 0.35);
+      if (e.hp <= 0) {
+        onEat(e.type.food, e.type.id, e.x, e.y, true);
+        G.preds.splice(i, 1);
+      }
+    }
+  }
+}
+
+function onEat(foodVal, seaId, x, y, isPred) {
+  const p = G.player;
+  p.combo = p.comboT > 0 ? p.combo + 1 : 1;
+  p.comboT = 1.7;
+  const mult = Math.min(1.5, 1 + Math.floor(p.combo / 10) * 0.1);
+  const gain = Math.max(1, Math.round(foodVal * mult));
+  p.food += gain;
+  p.eaten += 1;
+  p.hp = Math.min(p.maxHp, p.hp + foodVal * 0.7);
+  SAVE.dexSea[seaId] = (SAVE.dexSea[seaId] || 0) + 1;
+
+  Audio.sfx('eat');
+  addFloat(x, y + 0.6, `+${gain}`, isPred ? '#ffe066' : '#8ef0ff');
+  addParticles(x, y, '#ffe47a', isPred ? 12 : 5, 4);
+
+  // 레벨업 체크
+  let need = foodForLevel(p.lv);
+  while (p.lv < 100 && p.food >= need) {
+    p.food -= need;
+    p.lv += 1;
+    const oldSt = p.stage;
+    p.stage = stageForLevel(p.lv);
+    p.maxHp = Math.round((100 + (p.lv - 1) * 4) * p.mods.hp);
+    p.maxO2 = Math.round((100 + p.stage * 6) * p.mods.o2);
+    p.hp = p.maxHp;
+    p.o2 = Math.max(p.o2, p.maxO2 * 0.6);
+    p.cheerT = 1.2;
+
+    if (p.lv > SAVE.best.lv) SAVE.best.lv = p.lv;
+    if ((SAVE.dexSpecies[p.spId] ?? -1) < p.stage) SAVE.dexSpecies[p.spId] = p.stage;
+
+    if (p.lv === 100 && !p.won) {
+      p.won = true;
+      Audio.sfx('evo');
+      showEvoModal(true);
+      break;
+    } else if (p.stage > oldSt) {
+      Audio.sfx('evo');
+      showEvoModal(false);
+      break;
+    } else {
+      Audio.sfx('lv');
+      addFloat(p.x, p.y + 1.8, `LEVEL UP! Lv.${p.lv}`, '#ffe47a');
+    }
+    need = foodForLevel(p.lv);
+  }
+  if (p.eaten > SAVE.best.eaten) SAVE.best.eaten = p.eaten;
+}
+
+function updateGame(dt) {
+  G.t += dt;
+  if (G.cam.shake > 0) G.cam.shake = Math.max(0, G.cam.shake - dt * 2.5);
+
+  // 배경/타이틀/인트로 데모 움직임
+  if (G.mode === 'splash' || G.mode === 'title') {
+    G.cam.x = -55 + Math.sin(G.t * 0.18) * 14;
+    G.cam.y = -6.5 + Math.cos(G.t * 0.25) * 1.5;
+    G.cam.scale = Math.min(W, H) / 22;
+    if (G.prey.length < 22) spawnPrey(false);
+    for (const f of G.prey) {
+      f.x += f.vx * dt * 0.6;
+      if (f.x < -WORLD.half + 5) { f.x = -WORLD.half + 5; f.vx = Math.abs(f.vx); f.dir = 1; }
+      if (f.x > WORLD.half - 5) { f.x = WORLD.half - 5; f.vx = -Math.abs(f.vx); f.dir = -1; }
+    }
+    if (G.player) {
+      G.player.x = G.cam.x + 6 + Math.sin(G.t * 0.7) * 2.5;
+      G.player.y = G.cam.y - 0.8 + Math.sin(G.t * 1.4) * 0.7;
+      G.player.dir = Math.cos(G.t * 0.7) >= 0 ? 1 : -1;
+    }
+    return;
+  }
+
+  if (G.mode === 'intro') {
+    G.introT += dt;
+    const lines = THEMES[SAVE.theme].introLines;
+    const idx = Math.floor(G.introT / 3.2);
+    G.cam.x = -80 + G.introT * 11;
+    G.cam.y = -4 - G.introT * 2.4;
+    G.cam.scale = Math.min(W, H) / 24;
+    if (idx >= lines.length) {
+      SAVE.introSeen = true; persistSave();
+      setMode('title');
+    } else {
+      document.getElementById('intro-sub').textContent = lines[idx];
+    }
+    return;
+  }
+
+  if (G.mode !== 'play') return;
+  const p = G.player;
+  p.time += dt;
+  if (p.time > SAVE.best.time) SAVE.best.time = Math.floor(p.time);
+  if (p.invuln > 0) p.invuln -= dt;
+  if (p.dashT > 0) p.dashT -= dt;
+  if (p.dashCd > 0) p.dashCd -= dt;
+  if (p.biteT > 0) p.biteT -= dt;
+  if (p.biteCd > 0) p.biteCd -= dt;
+  if (p.hurtFlash > 0) p.hurtFlash -= dt;
+  if (p.cheerT > 0) p.cheerT -= dt;
+  if (p.comboT > 0) { p.comboT -= dt; if (p.comboT <= 0) p.combo = 0; }
+  if (G.frenzyT > 0) G.frenzyT -= dt;
+  if (G.frenzyCd > 0) G.frenzyCd -= dt;
+
+  // 입력 벡터
+  let ix = 0, iy = 0;
+  if (G.keys['ArrowLeft'] || G.keys['KeyA']) ix -= 1;
+  if (G.keys['ArrowRight'] || G.keys['KeyD']) ix += 1;
+  if (G.keys['ArrowUp'] || G.keys['KeyW']) iy += 1;
+  if (G.keys['ArrowDown'] || G.keys['KeyS']) iy -= 1;
+  if (G.joy.active) { ix += G.joy.dx; iy -= G.joy.dy; }
+  const mag = Math.hypot(ix, iy);
+  if (mag > 1) { ix /= mag; iy /= mag; }
+  if (G.keys['KeyJ'] || G.keys['KeyX']) triggerBite();
+
+  const spd = STAGES[p.stage].speed * p.mods.speed * (p.dashT > 0 ? 2.4 : 1);
+  p.vx += (ix * spd - p.vx) * Math.min(1, dt * 7);
+  p.vy += (iy * spd - p.vy) * Math.min(1, dt * 7);
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+
+  if (Math.abs(p.vx) > 0.3) p.dir = p.vx > 0 ? 1 : -1;
+  const targetAng = Math.atan2(p.vy, Math.abs(p.vx) + 1.5) * -0.45;
+  p.angle += (targetAng - p.angle) * Math.min(1, dt * 8);
+
+  // 경계 & 수면/해저 제한
+  const len = STAGES[p.stage].len;
+  p.x = Math.max(-WORLD.half + len, Math.min(WORLD.half - len, p.x));
+  const fy = floorY(p.x) + len * 0.28;
+  if (p.y < fy) { p.y = fy; if (p.vy < 0) p.vy = 0; }
+  if (p.y > -0.25) { p.y = -0.25; if (p.vy > 0) p.vy = 0; }
+
+  // 산소 시스템
+  if (p.y > -0.95) {
+    p.o2 = Math.min(p.maxO2, p.o2 + 45 * dt);
+  } else {
+    p.o2 = Math.max(0, p.o2 - 1.8 * p.mods.o2Drain * dt);
+    if (p.o2 <= 0) {
+      p.hp -= 9 * dt;
+      if (p.hp <= 0) { triggerGameOver(); return; }
+    }
+  }
+
+  // 카메라 동적 줌아웃
+  const aspectFactor = W < H ? 0.72 : 1.0;
+  const viewH = (9.2 + len * 3.1) / aspectFactor;
+  const wantScale = H / viewH;
+  G.cam.scale += (wantScale - G.cam.scale) * Math.min(1, dt * 3);
+  G.cam.x += (p.x + p.dir * len * 0.7 - G.cam.x) * Math.min(1, dt * 4.5);
+  G.cam.y += (p.y - G.cam.y) * Math.min(1, dt * 4.5);
+
+  // 기포 분출구
+  for (const v of VENTS) {
+    v.cd -= dt;
+    if (v.cd <= 0) {
+      v.cd = 1.6 + Math.random() * 1.4;
+      G.bubbles.push({ x: v.x + (Math.random() - 0.5) * 1.2, y: v.y + 0.5, r: 0.45 + Math.random() * 0.25, vy: 2.2 + Math.random() * 1.2 });
+    }
+  }
+  for (let i = G.bubbles.length - 1; i >= 0; i--) {
+    const b = G.bubbles[i];
+    b.y += b.vy * dt; b.x += Math.sin(G.t * 3 + i) * 0.4 * dt;
+    if (Math.hypot(b.x - p.x, b.y - p.y) < len * 0.45 + b.r) {
+      p.o2 = Math.min(p.maxO2, p.o2 + 22);
+      Audio.sfx('bubble');
+      addFloat(b.x, b.y, '+22 O2', '#8df0ff');
+      G.bubbles.splice(i, 1);
+    } else if (b.y > -0.3) G.bubbles.splice(i, 1);
+  }
+
+  // 먹이 스폰 & 군집 이동 & 섭취
+  const preyCap = G.frenzyT > 0 ? 85 : (W < 768 ? 50 : 65);
+  if (G.prey.length < preyCap) spawnPrey(G.frenzyT > 0);
+  const eatR = (len * 0.24 + 0.45) * p.mods.reach;
+  const mouthX = p.x + p.dir * len * 0.32;
+  for (let i = G.prey.length - 1; i >= 0; i--) {
+    const f = G.prey[i];
+    const dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);
+    if (d < 7 + len) { // 도망
+      f.vx += (-dx / (d + 0.1) * f.type.spd * 1.35 - f.vx) * dt * 3;
+      f.vy += (-dy / (d + 0.1) * f.type.spd * 1.1 - f.vy) * dt * 3;
+    } else {
+      f.vy += (Math.sin(G.t * 2 + f.phase) * 0.8 - f.vy) * dt * 2;
+    }
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    if (Math.abs(f.vx) > 0.2) f.dir = f.vx > 0 ? 1 : -1;
+    if (f.x < -WORLD.half + 3 || f.x > WORLD.half - 3) f.vx *= -1;
+    const fy2 = floorY(f.x) + f.type.r + 0.5;
+    if (f.y < fy2) { f.y = fy2; f.vy = Math.abs(f.vy); }
+    if (f.y > -0.8) { f.y = -0.8; f.vy = -Math.abs(f.vy); }
+
+    if (Math.hypot(f.x - mouthX, f.y - p.y) < eatR + f.type.r && p.lv >= f.type.minLv) {
+      onEat(f.type.food, f.type.id, f.x, f.y, false);
+      G.prey.splice(i, 1);
+    }
+  }
+
+  // 포식자 스폰 & AI & 충돌
+  const predCap = Math.min(7, 2 + Math.floor(p.stage * 0.6));
+  if (G.preds.length < predCap) spawnPred();
+  for (let i = G.preds.length - 1; i >= 0; i--) {
+    const e = G.preds[i];
+    if (e.hitT > 0) e.hitT -= dt;
+    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
+    const edible = p.lv >= e.type.eatLv;
+
+    if (edible && d < 12 + len) {
+      // 플레이어가 더 크면 도망
+      e.vx += (-dx / (d + 0.1) * e.type.spd - e.vx) * dt * 3;
+      e.vy += (-dy / (d + 0.1) * e.type.spd - e.vy) * dt * 3;
+    } else if (!edible && d < 14 + e.type.r * 2) {
+      if (e.type.ai === 'lunge') {
+        e.lungeCd -= dt;
+        if (e.lungeCd <= 0) {
+          e.lungeCd = 2.2;
+          e.vx = (dx / (d + 0.1)) * e.type.spd * 1.9;
+          e.vy = (dy / (d + 0.1)) * e.type.spd * 1.9;
+        }
+      } else if (e.type.ai === 'crab') {
+        e.vx += (Math.sign(dx) * e.type.spd - e.vx) * dt * 3;
+      } else {
+        e.vx += (dx / (d + 0.1) * e.type.spd - e.vx) * dt * 2.5;
+        e.vy += (dy / (d + 0.1) * e.type.spd - e.vy) * dt * 2.5;
+      }
+    } else {
+      e.vy *= 0.96;
+      if (Math.abs(e.vx) < 1) e.vx = (Math.random() < 0.5 ? 1 : -1) * e.type.spd * 0.5;
+    }
+
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    if (Math.abs(e.vx) > 0.2) e.dir = e.vx > 0 ? 1 : -1;
+    if (e.x < -WORLD.half + 5 || e.x > WORLD.half - 5) e.vx *= -1;
+    const efy = floorY(e.x) + e.type.r * 0.7;
+    if (e.type.ai === 'crab') e.y = efy;
+    else {
+      if (e.y < efy) { e.y = efy; e.vy = Math.abs(e.vy) * 0.5; }
+      if (e.y > -1.2) { e.y = -1.2; e.vy = -Math.abs(e.vy) * 0.5; }
+    }
+
+    if (d < len * 0.36 + e.type.r * 0.85) {
+      if (edible) {
+        onEat(e.type.food, e.type.id, e.x, e.y, true);
+        G.preds.splice(i, 1);
+      } else if (p.invuln <= 0) {
+        p.hp -= e.type.dmg;
+        p.invuln = 1.1; p.hurtFlash = 0.22;
+        p.vx = (dx / (d + 0.1)) * 9; p.vy = (dy / (d + 0.1)) * 7;
+        Audio.sfx('hurt');
+        addFloat(p.x, p.y + 1, `-${e.type.dmg}`, '#ff4d6d');
+        if (SAVE.settings.shake) G.cam.shake = 0.65;
+        if (p.hp <= 0) { triggerGameOver(); return; }
+      }
+    }
+  }
+
+  // 파티클 & 플로트 업데이트
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const pt = G.particles[i];
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+    if (pt.life <= 0) G.particles.splice(i, 1);
+  }
+  for (let i = G.floats.length - 1; i >= 0; i--) {
+    const fl = G.floats[i];
+    fl.y += 1.6 * dt; fl.life -= dt;
+    if (fl.life <= 0) G.floats.splice(i, 1);
+  }
+
+  // 5초마다 자동 저장
+  G.saveTimer += dt;
+  if (G.saveTimer >= 5) { G.saveTimer = 0; saveRun(); }
+
+  updateHUD();
+}
+
+function saveRun() {
+  if (!G.player) return;
+  const p = G.player;
+  SAVE.run = {
+    spId: p.spId, lv: p.lv, food: p.food, eaten: p.eaten, time: p.time,
+    hp: p.hp, o2: p.o2, x: p.x, y: p.y, revived: p.revived, won: p.won
+  };
+  persistSave();
+}
+
+/* ==================== 10. HUD & UI 컨트롤 ==================== */
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function updateHUD() {
+  const p = G.player; if (!p) return;
+  const jelly = THEMES[SAVE.theme].jellyFace;
+  const nm = jelly ? p.sp.jName : p.sp.name;
+  document.getElementById('hud-lv').textContent = `Lv.${p.lv}`;
+  document.getElementById('hud-name').textContent = `Lv.${p.lv} ${nm}`;
+  document.getElementById('hp-fill').style.width = `${Math.max(0, p.hp / p.maxHp * 100)}%`;
+  document.getElementById('hp-txt').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+  const o2Pct = Math.round(p.o2 / p.maxO2 * 100);
+  document.getElementById('o2-fill').style.width = `${o2Pct}%`;
+  document.getElementById('o2-txt').textContent = `${o2Pct}%`;
+  document.getElementById('hud-eaten').textContent = `🐟 ${p.eaten}`;
+  document.getElementById('hud-time').textContent = `⏱ ${fmtTime(p.time)}`;
+
+  const need = foodForLevel(p.lv);
+  const fPct = p.lv >= 100 ? 100 : Math.min(100, p.food / need * 100);
+  document.getElementById('food-fill').style.width = `${fPct}%`;
+  document.getElementById('food-txt').textContent = p.lv >= 100 ? 'MAX Lv.100 전설 달성!' : `먹이 ${p.food} / ${need}`;
+  document.getElementById('upward').classList.toggle('on', o2Pct < 28);
+  document.getElementById('frenzy-banner').classList.toggle('on', G.frenzyT > 0);
+  document.getElementById('combo').textContent = p.combo >= 3 ? `🔥 ${p.combo} 콤보! (x${Math.min(1.5, 1 + Math.floor(p.combo / 10) * 0.1).toFixed(1)})` : '';
+
+  // 초상화 미니 캔버스
+  faceCtx.clearRect(0, 0, 124, 124);
+  faceCtx.save();
+  faceCtx.translate(62, 66);
+  drawCreature(faceCtx, p.sp, 1.8, p.stage, G.t, { scale: 42, dir: 1 });
+  faceCtx.restore();
+}
+
+function applyThemeUI() {
+  const th = THEMES[SAVE.theme];
+  document.body.classList.toggle('theme-jelly', SAVE.theme === 'jelly');
+  document.getElementById('sp-en').textContent = th.en;
+  document.getElementById('sp-ko').textContent = th.ko;
+  document.getElementById('tt-en').textContent = th.en;
+  document.getElementById('tt-ko').textContent = th.ko;
+  document.getElementById('sel-title').textContent = th.selTitle;
+  ['btn-theme-title', 'btn-theme-sel', 'p-theme'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.textContent = th.label;
+  });
+  document.getElementById('s-theme').textContent = th.short;
+  if (G.mode === 'select') renderSelectScreen();
+}
+
+function toggleTheme() {
+  Audio.sfx('click');
+  SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original';
+  persistSave();
+  applyThemeUI();
+}
+
+function setMode(m) {
+  G.mode = m;
+  ['splash', 'intro', 'title', 'select'].forEach(id => document.getElementById(id).classList.toggle('on', id === m));
+  document.getElementById('hud').classList.toggle('on', m === 'play' || m === 'pause' || m === 'evo' || m === 'over');
+  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  document.getElementById('pad').classList.toggle('on', m === 'play' && isTouch);
+  if (m === 'title') {
+    G.player = makePlayer(G.selectedSpecies, null);
+    document.getElementById('btn-resume').style.display = SAVE.run ? 'block' : 'none';
+    document.getElementById('title-rec').textContent = `최고 기록 Lv.${SAVE.best.lv} · 먹은 물고기 ${SAVE.best.eaten}마리`;
+  }
+  if (m === 'select') renderSelectScreen();
+}
+
+/* ==================== 11. 교육 모달 (2페이지) ==================== */
+let eduPage = 0;
+function openEduModal() {
+  eduPage = 0;
+  renderEduPage();
+  document.getElementById('edu-modal').classList.add('on');
+}
+function renderEduPage() {
+  const box = document.getElementById('edu-body');
+  if (eduPage === 0) {
+    box.innerHTML = `
+      <h2>🌊 고대 바다의 지배자들</h2>
+      <p>중생대 바다에는 거대한 해양 파충류들이 살았습니다. 흔히 '바다 공룡'이라 부르지만, <b>어룡·수장룡·모사사우루스류는 모두 공룡이 아닌 별개의 해양 파충류</b>입니다!</p>
+      <div class="edu-cards">
+        <div class="edu-card"><h3>🐬 어룡 (Ichthyosaur)</h3><p>돌고래처럼 유선형 몸매를 지녔으며 꼬리지느러미를 흔들어 빠르게 헤엄칩니다.</p></div>
+        <div class="edu-card"><h3>🦕 수장룡 (Plesiosaur)</h3><p>긴 목과 네 개의 노 모양 지느러미로 우아하게 헤엄치며 멀리 있는 먹이를 낚아챕니다.</p></div>
+        <div class="edu-card"><h3>🐊 모사사우루스류 (Mosasaur)</h3><p>왕도마뱀과 가까운 백악기 최강 포식자. 강력한 턱으로 무엇이든 물어뜯습니다.</p></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" id="edu-skip">바로 생물 고르기</button>
+        <button class="btn btn-gold" id="edu-next">다음: 한눈에 비교하기 ▶</button>
+      </div>`;
+    document.getElementById('edu-skip').onclick = () => { SAVE.eduSeen = true; persistSave(); document.getElementById('edu-modal').classList.remove('on'); setMode('select'); };
+    document.getElementById('edu-next').onclick = () => { Audio.sfx('click'); eduPage = 1; renderEduPage(); };
+  } else {
+    box.innerHTML = `
+      <h2>📊 한눈에 비교하기</h2>
+      <table class="edu-table">
+        <tr><th>구분</th><th>어룡</th><th>수장룡</th><th>모사사우루스류</th><th>고대 연체동물</th></tr>
+        <tr><td>공룡인가요?</td><td>아니오</td><td>아니오</td><td>아니오</td><td>아니오</td></tr>
+        <tr><td>몸 모양</td><td>돌고래형</td><td>긴 목 + 4지느러미</td><td>거대한 바다 도마뱀</td><td>껍데기 + 촉수</td></tr>
+        <tr><td>호흡 방식</td><td>수면 폐호흡</td><td>수면 폐호흡</td><td>수면 폐호흡</td><td>아가미 (산소 절약)</td></tr>
+        <tr><td>게임 특성</td><td>이동 속도 +15%</td><td>물기 거리 +35%</td><td>공격력 +30%</td><td>산소 소모 절반</td></tr>
+      </table>
+      <div class="modal-foot">
+        <button class="btn btn-dark" id="edu-prev">◀ 이전</button>
+        <button class="btn btn-gold" id="edu-go">75종 생물 고르기 ▶</button>
+      </div>`;
+    document.getElementById('edu-prev').onclick = () => { Audio.sfx('click'); eduPage = 0; renderEduPage(); };
+    document.getElementById('edu-go').onclick = () => { Audio.sfx('click'); SAVE.eduSeen = true; persistSave(); document.getElementById('edu-modal').classList.remove('on'); setMode('select'); };
+  }
+}
+
+/* ==================== 12. 75종 생물 선택 화면 ==================== */
+const prevCv = document.getElementById('preview-cv');
+const prevCtx = prevCv.getContext('2d');
+function renderSelectScreen() {
+  const jelly = THEMES[SAVE.theme].jellyFace;
+  const tabs = document.getElementById('clade-tabs');
+  tabs.innerHTML = '';
+  CLADES.forEach((c, idx) => {
+    const b = document.createElement('button');
+    b.className = 'tab-btn' + (idx === G.selectedClade ? ' on' : '');
+    b.textContent = `${jelly ? c.jName : c.name} (15)`;
+    b.onclick = () => { Audio.sfx('click'); G.selectedClade = idx; G.selectedSpecies = idx * 15; renderSelectScreen(); };
+    tabs.appendChild(b);
+  });
+
+  const grid = document.getElementById('sel-grid');
+  grid.innerHTML = '';
+  const list = SPECIES.slice(G.selectedClade * 15, G.selectedClade * 15 + 15);
+  list.forEach(sp => {
+    const card = document.createElement('div');
+    card.className = 'sp-card' + (sp.id === G.selectedSpecies ? ' on' : '');
+    const c = document.createElement('canvas'); c.width = 120; c.height = 72;
+    const cctx = c.getContext('2d');
+    cctx.translate(60, 38);
+    drawCreature(cctx, sp, 1.5, 0, 0.5, { scale: 42, dir: 1 });
+    const maxSt = SAVE.dexSpecies[sp.id];
+    card.innerHTML = `<div class="n">${jelly ? sp.jName : sp.name}</div><div class="st">${maxSt !== undefined ? `${maxSt + 1}단계 달성` : '미육성'}</div>`;
+    card.prepend(c);
+    card.onclick = () => { Audio.sfx('click'); G.selectedSpecies = sp.id; renderSelectScreen(); };
+    grid.appendChild(card);
+  });
+
+  const sp = SPECIES[G.selectedSpecies];
+  document.getElementById('sel-name').textContent = jelly ? sp.jName : sp.name;
+  document.getElementById('sel-latin').textContent = `${sp.latin} · ${jelly ? sp.clade.jName : sp.clade.name}`;
+  document.getElementById('sel-desc').textContent = sp.desc;
+  document.getElementById('sel-trait').textContent = `✨ 특성: ${sp.clade.trait}`;
+  const rec = SAVE.dexSpecies[sp.id];
+  document.getElementById('sel-rec').textContent = rec !== undefined ? `최고 진화 기록: ${rec + 1}단계 (${STAGES[rec].title})` : '아직 키워 보지 않았어요';
+}
+
+/* ==================== 13. 시작 / 진화 / 게임오버 / 도감 ==================== */
+function startRun(spId, restore) {
+  SAVE.lastSpecies = spId;
+  if (SAVE.dexSpecies[spId] === undefined) SAVE.dexSpecies[spId] = 0;
+  G.player = makePlayer(spId, restore);
+  G.prey = []; G.preds = []; G.bubbles = []; G.particles = []; G.floats = [];
+  G.frenzyT = 0; G.frenzyCd = 0;
+  for (let i = 0; i < 36; i++) spawnPrey(false);
+  for (let i = 0; i < 2; i++) spawnPred();
+  G.cam.x = G.player.x; G.cam.y = G.player.y;
+  saveRun();
+  setMode('play');
+  updateHUD();
+}
+
+function showEvoModal(isWin) {
+  G.mode = 'evo';
+  const p = G.player;
+  const jelly = THEMES[SAVE.theme].jellyFace;
+  const nm = jelly ? p.sp.jName : p.sp.name;
+  document.getElementById('evo-title').textContent = isWin ? '👑 최종 진화 완성!' : `✨ ${p.stage + 1}단계 진화!`;
+  document.getElementById('evo-sub').textContent = `${STAGES[p.stage].title} ${nm}`;
+  document.getElementById('evo-desc').textContent = isWin
+    ? '레벨 100, 바다의 전설이 되었어요! 계속 자유롭게 헤엄칠 수 있습니다.'
+    : '몸집이 커지고 더 큰 먹이와 포식자를 먹을 수 있어요!';
+  const ec = document.getElementById('evo-cv').getContext('2d');
+  ec.clearRect(0, 0, 320, 150);
+  ec.save(); ec.translate(160, 78);
+  drawCreature(ec, p.sp, 2.2, p.stage, G.t, { scale: 52, dir: 1 });
+  ec.restore();
+  document.getElementById('evo-modal').classList.add('on');
+  saveRun();
+}
+
+function triggerGameOver() {
+  G.mode = 'over';
+  const p = G.player;
+  const oc = document.getElementById('oc').getContext('2d');
+  oc.clearRect(0, 0, 300, 120);
+  oc.save(); oc.translate(150, 64);
+  drawCreature(oc, p.sp, 1.8, p.stage, 0, { scale: 45, dir: 1, hurt: true });
+  oc.restore();
+  document.getElementById('over-stats').innerHTML = `
+    <div>도달 레벨: <b>Lv.${p.lv}</b></div>
+    <div>먹은 물고기: <b>${p.eaten}마리</b></div>
+    <div>생존 시간: <b>${fmtTime(p.time)}</b></div>
+    <div>최고 기록: <b>Lv.${SAVE.best.lv}</b></div>`;
+  const revBtn = document.getElementById('o-revive');
+  revBtn.style.display = p.revived ? 'none' : 'block';
+  document.getElementById('over-modal').classList.add('on');
+}
+
+let dexTab = 0;
+function openDex() {
+  renderDex();
+  document.getElementById('dex-modal').classList.add('on');
+}
+function renderDex() {
+  const jelly = THEMES[SAVE.theme].jellyFace;
+  document.getElementById('dex-t1').classList.toggle('on', dexTab === 0);
+  document.getElementById('dex-t2').classList.toggle('on', dexTab === 1);
+  const grid = document.getElementById('dex-grid');
+  grid.innerHTML = '';
+  if (dexTab === 0) {
+    const cnt = Object.keys(SAVE.dexSpecies).length;
+    document.getElementById('dex-summary').textContent = `육성한 고대 생물: ${cnt} / 75종`;
+    SPECIES.forEach(sp => {
+      const st = SAVE.dexSpecies[sp.id];
+      const el = document.createElement('div');
+      el.className = 'dex-item' + (st !== undefined ? ' done' : '');
+      el.innerHTML = `<b>${jelly ? sp.jName : sp.name}</b><span style="color:#8ee4ff">${jelly ? sp.clade.jName : sp.clade.name}</span><span>${st !== undefined ? `최고 ${st + 1}단계` : '미발견'}</span>`;
+      grid.appendChild(el);
+    });
+  } else {
+    const allSea = [...PREY_TYPES, ...PRED_TYPES];
+    const cnt = allSea.filter(s => SAVE.dexSea[s.id]).length;
+    document.getElementById('dex-summary').textContent = `발견/섭취한 바다 생물: ${cnt} / ${allSea.length}종`;
+    allSea.forEach(s => {
+      const n = SAVE.dexSea[s.id] || 0;
+      const el = document.createElement('div');
+      el.className = 'dex-item' + (n > 0 ? ' done' : '');
+      const req = s.ai === 'boss' ? '물어서 쓰러뜨리기' : `Lv.${s.minLv || s.eatLv}+`;
+      el.innerHTML = `<b>${jelly ? s.jName : s.name}</b><span style="color:#ffd966">${req}</span><span>${n > 0 ? `${n}마리 처치` : '미발견'}</span>`;
+      grid.appendChild(el);
+    });
+  }
+}
+
+/* ==================== 14. 이벤트 바인딩 ==================== */
+document.getElementById('btn-splash').onclick = () => {
+  Audio.init(); Audio.sfx('click');
+  if (!SAVE.introSeen) { G.introT = 0; setMode('intro'); }
+  else setMode('title');
+};
+document.getElementById('intro-skip').onclick = () => {
+  Audio.sfx('click'); SAVE.introSeen = true; persistSave(); setMode('title');
+};
+document.getElementById('btn-start').onclick = () => {
+  Audio.init(); Audio.sfx('click');
+  if (!SAVE.eduSeen) openEduModal(); else setMode('select');
+};
+document.getElementById('btn-resume').onclick = () => {
+  Audio.init(); Audio.sfx('click');
+  if (SAVE.run) startRun(SAVE.run.spId, SAVE.run);
+};
+document.getElementById('btn-dex').onclick = () => { Audio.sfx('click'); openDex(); };
+document.getElementById('btn-set').onclick = () => { Audio.sfx('click'); openSettings(); };
+document.getElementById('btn-intro-replay').onclick = () => { Audio.sfx('click'); G.introT = 0; setMode('intro'); };
+document.getElementById('btn-theme-title').onclick = toggleTheme;
+document.getElementById('btn-theme-sel').onclick = toggleTheme;
+document.getElementById('p-theme').onclick = toggleTheme;
+document.getElementById('s-theme').onclick = toggleTheme;
+
+document.getElementById('sel-back').onclick = () => { Audio.sfx('click'); setMode('title'); };
+document.getElementById('sel-go').onclick = () => { Audio.sfx('click'); startRun(G.selectedSpecies, null); };
+
+document.getElementById('pause-btn').onclick = openPause;
+function openPause() {
+  if (G.mode !== 'play') return;
+  G.mode = 'pause';
+  const fb = document.getElementById('p-frenzy');
+  fb.textContent = G.frenzyCd > 0 ? `보너스 먹이 부르기 (${Math.ceil(G.frenzyCd)}초)` : '✨ 보너스 먹이 부르기';
+  fb.disabled = G.frenzyCd > 0;
+  document.getElementById('pause-modal').classList.add('on');
+}
+document.getElementById('p-resume').onclick = () => { Audio.sfx('click'); document.getElementById('pause-modal').classList.remove('on'); G.mode = 'play'; };
+document.getElementById('p-frenzy').onclick = () => {
+  if (G.frenzyCd > 0) return;
+  Audio.sfx('evo');
+  G.frenzyT = 14; G.frenzyCd = 180;
+  for (let i = 0; i < 18; i++) spawnPrey(true);
+  document.getElementById('pause-modal').classList.remove('on');
+  G.mode = 'play';
+};
+document.getElementById('p-dex').onclick = () => { Audio.sfx('click'); openDex(); };
+document.getElementById('p-set').onclick = () => { Audio.sfx('click'); openSettings(); };
+document.getElementById('p-home').onclick = () => { Audio.sfx('click'); saveRun(); document.getElementById('pause-modal').classList.remove('on'); setMode('title'); };
+
+document.getElementById('evo-ok').onclick = () => { Audio.sfx('click'); document.getElementById('evo-modal').classList.remove('on'); G.mode = 'play'; };
+
+document.getElementById('o-revive').onclick = () => {
+  Audio.sfx('evo');
+  const p = G.player;
+  p.revived = true; p.hp = p.maxHp; p.o2 = p.maxO2; p.invuln = 2.5;
+  document.getElementById('over-modal').classList.remove('on');
+  G.mode = 'play';
+};
+document.getElementById('o-retry').onclick = () => {
+  Audio.sfx('click');
+  const p = G.player;
+  const keepLv = STAGES[p.stage].minLv;
+  document.getElementById('over-modal').classList.remove('on');
+  startRun(p.spId, { lv: keepLv, food: 0, eaten: 0, time: 0, hp: 9999, o2: 9999, x: -60, y: -7, revived: false, won: false });
+};
+document.getElementById('o-pick').onclick = () => { Audio.sfx('click'); document.getElementById('over-modal').classList.remove('on'); setMode('select'); };
+document.getElementById('o-home').onclick = () => { Audio.sfx('click'); SAVE.run = null; persistSave(); document.getElementById('over-modal').classList.remove('on'); setMode('title'); };
+
+document.getElementById('dex-t1').onclick = () => { dexTab = 0; renderDex(); };
+document.getElementById('dex-t2').onclick = () => { dexTab = 1; renderDex(); };
+document.getElementById('dex-close').onclick = () => document.getElementById('dex-modal').classList.remove('on');
+
+function openSettings() {
+  document.getElementById('s-bgm').value = SAVE.settings.bgm;
+  document.getElementById('s-sfx').value = SAVE.settings.sfx;
+  document.getElementById('s-shake').checked = SAVE.settings.shake;
+  document.getElementById('s-tags').checked = SAVE.settings.tags;
+  document.getElementById('set-modal').classList.add('on');
+}
+document.getElementById('s-bgm').oninput = e => { SAVE.settings.bgm = +e.target.value; Audio.updateVol(); persistSave(); };
+document.getElementById('s-sfx').oninput = e => { SAVE.settings.sfx = +e.target.value; Audio.updateVol(); persistSave(); };
+document.getElementById('s-shake').onchange = e => { SAVE.settings.shake = e.target.checked; persistSave(); };
+document.getElementById('s-tags').onchange = e => { SAVE.settings.tags = e.target.checked; persistSave(); };
+document.getElementById('s-reset').onclick = () => {
+  if (confirm('모든 저장 기록과 도감을 초기화할까요?')) {
+    SAVE = defaultSave(); persistSave(); applyThemeUI();
+    document.getElementById('set-modal').classList.remove('on');
+    setMode('title');
+  }
+};
+document.getElementById('s-close').onclick = () => document.getElementById('set-modal').classList.remove('on');
+
+// 키보드
+window.addEventListener('keydown', e => {
+  G.keys[e.code] = true;
+  if (G.mode === 'play') {
+    if (e.code === 'Space') { e.preventDefault(); triggerDash(); }
+    if (e.code === 'KeyJ' || e.code === 'KeyX') triggerBite();
+    if (e.code === 'Escape') openPause();
+  } else if (G.mode === 'pause' && e.code === 'Escape') {
+    document.getElementById('pause-modal').classList.remove('on');
+    G.mode = 'play';
+  }
+});
+window.addEventListener('keyup', e => { G.keys[e.code] = false; });
+
+// 모바일 조이스틱 & 버튼
+const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+let stickId = null;
+stick.addEventListener('pointerdown', e => { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); G.joy.active = true; moveStick(e); });
+stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
+stick.addEventListener('pointerup', e => { if (e.pointerId === stickId) { stickId = null; G.joy.active = false; G.joy.dx = 0; G.joy.dy = 0; knob.style.transform = ''; } });
+function moveStick(e) {
+  const r = stick.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy), max = 38;
+  const nx = d > max ? dx / d * max : dx, ny = d > max ? dy / d * max : dy;
+  G.joy.dx = nx / max; G.joy.dy = ny / max;
+  knob.style.transform = `translate(${nx}px,${ny}px)`;
+}
+document.getElementById('btn-bite').addEventListener('pointerdown', () => triggerBite());
+document.getElementById('btn-dash').addEventListener('pointerdown', () => triggerDash());
+
+/* ==================== 15. 메인 RAF 루프 ==================== */
+applyThemeUI();
+G.player = makePlayer(G.selectedSpecies, null);
+let lastNow = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastNow) / 1000);
+  lastNow = now;
+  updateGame(dt);
+  renderWorld();
+  if (G.mode === 'select') {
+    prevCtx.clearRect(0, 0, 300, 175);
+    prevCtx.save();
+    prevCtx.translate(150, 90 + Math.sin(G.t * 2.5) * 6);
+    drawCreature(prevCtx, SPECIES[G.selectedSpecies], 2.1, 0, G.t, { scale: 58, dir: 1 });
+    prevCtx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
