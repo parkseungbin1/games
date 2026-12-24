@@ -603,8 +603,9 @@ function playAnim(root, name) {
   const next = a.actions[name] || a.actions.walk || a.actions.idle;
   if (!next || a.cur === name) return;
   const prev = a.actions[a.cur];
-  next.reset().setEffectiveTimeScale(name === 'attack' ? 1.55 : 1.0).fadeIn(0.12).play();
-  if (prev && prev !== next) prev.fadeOut(0.12);
+  const spd = name === 'attack' ? 1.55 : (name === 'run' ? 1.25 : 1.0);
+  next.reset().setEffectiveTimeScale(spd).fadeIn(0.18).play();
+  if (prev && prev !== next) prev.fadeOut(0.18);
   a.cur = name;
 }
 
@@ -1421,6 +1422,12 @@ function loop(now) {
     if (pMesh.userData.orbs) pMesh.userData.orbs.rotation.y = t * 1.6;
     const pAnim = player.swingT > 0 ? 'attack' : (player.y > 0.25 ? 'jump' : (m > 0.1 ? 'run' : 'idle'));
     animateCuteDino(pMesh, dt, pAnim);
+    // 달릴 때 발밑 귀여운 흙먼지 퐁퐁!
+    if (m > 0.1 && player.y <= 0.05 && Math.random() < 0.28) {
+      const dm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff8e6, transparent: true, opacity: 0.7 }));
+      dm.position.set(player.x + (Math.random()-0.5)*0.7, 0.2, player.z + (Math.random()-0.5)*0.7); scene.add(dm);
+      ptcs.push({ mesh: dm, vx: (Math.random()-0.5)*1.5, vy: 1.6 + Math.random()*1.2, vz: (Math.random()-0.5)*1.5, life: 0.35 });
+    }
     updateWeaponTrail(player.swingT > 0 || player.spinT > 0 || player.dashT > 0);
 
     sun.position.set(player.x + 22, 38, player.z + 18); sun.target.position.set(player.x, 0, player.z);

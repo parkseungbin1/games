@@ -114,29 +114,31 @@ def dist_to_seg(p, a, b):
     t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
     return (p - (a + ab * t)).length
 
-# 얼굴/머리 찌그러짐 0% 보장: 머리 전체는 head 100% 단일 고정, 다리·꼬리만 깔끔히 분리!
+# 얼굴 100% 강체 고정(찌그러짐 0%) + 엉덩이·다리·꼬리 경계만 부드럽게 페더링!
 for v in mesh_obj.data.vertices:
     p = v.co
     if rig_mode == "tank":
         vgs["hips"].add([v.index], 1.0, 'REPLACE')
         continue
     if p.z >= H * 0.52:
-        # 얼굴·눈·볼·주둥이 전체를 head 뼈대에 100% 강체 고정 → 절대 찌그러지지 않음!
         vgs["head"].add([v.index], 1.0, 'REPLACE')
-    elif p.y > D * 0.14 and p.z < H * 0.54:
-        # 꼬리만 부드럽게 살랑임
-        if p.y > D * 0.30:
-            vgs["tail2"].add([v.index], 1.0, 'REPLACE')
+    elif p.y > D * 0.10 and p.z < H * 0.52:
+        # 꼬리: 몸통(spine) → tail1 → tail2 부드러운 그라데이션 블렌드
+        t_tail = max(0.0, min(1.0, (p.y - D * 0.10) / (D * 0.18)))
+        if p.y > D * 0.28:
+            t2 = max(0.0, min(1.0, (p.y - D * 0.28) / (D * 0.14)))
+            vgs["tail1"].add([v.index], 1.0 - t2, 'REPLACE')
+            vgs["tail2"].add([v.index], t2, 'REPLACE')
         else:
-            vgs["tail1"].add([v.index], 1.0, 'REPLACE')
-    elif p.z < H * 0.27:
-        # 발·다리만 좌우 깔끔히 분리해서 아장아장 걷기!
-        if p.x >= 0.0:
-            vgs["legL"].add([v.index], 1.0, 'REPLACE')
-        else:
-            vgs["legR"].add([v.index], 1.0, 'REPLACE')
+            vgs["spine"].add([v.index], 1.0 - t_tail, 'REPLACE')
+            vgs["tail1"].add([v.index], t_tail, 'REPLACE')
+    elif p.z < H * 0.30:
+        # 다리: 발목~엉덩이 경계(H*0.20~0.30) 부드러운 블렌드로 꺾임 없이 자연스럽게!
+        leg_bn = "legL" if p.x >= 0.0 else "legR"
+        t_leg = max(0.0, min(1.0, (H * 0.30 - p.z) / (H * 0.10)))
+        if t_leg > 0.01: vgs[leg_bn].add([v.index], t_leg, 'REPLACE')
+        if t_leg < 0.99: vgs["spine"].add([v.index], 1.0 - t_leg, 'REPLACE')
     else:
-        # 몸통은 spine/hips에 단단히 고정
         vgs["spine"].add([v.index], 1.0, 'REPLACE')
 
 # 4. Create 4 silky-smooth 60fps skeletal animations (Idle, Run, Attack, Jump)
@@ -185,26 +187,24 @@ def anim_idle():
         key_all(f)
 
 def anim_run():
-    steps = [
-        (1,   0.26, -0.26,  0.03,  0.16,  0.04),
-        (7,   0.00,  0.00,  0.075, 0.00,  0.00),
-        (13, -0.26,  0.26,  0.03, -0.16, -0.04),
-        (19,  0.00,  0.00,  0.075, 0.00,  0.00),
-        (25,  0.26, -0.26,  0.03,  0.16,  0.04),
-    ]
-    for f, l_rot, r_rot, hop, twag, wad in steps:
+    # 24프레임 연속 사인파 자연 걷기: 발걸음·바운스·몸 흔들림·꼬리 지연(90도 위상차)까지 부드럽게!
+    total = 24
+    for f in range(1, total + 2):
+        ph = ((f - 1) / float(total)) * math.pi * 2.0
+        s1 = math.sin(ph)
+        c1 = math.cos(ph)
+        hop = (1.0 - math.cos(ph * 2.0)) * 0.5  # 부드러운 이중 바운스 (0..1)
         reset_pose()
-        pb["hips"].location.z = hop * H * (0.35 if is_tank else 1.0)
-        pb["hips"].rotation_euler.y = wad * (0.4 if is_tank else 1.0)
-        pb["spine"].rotation_euler.x = 0.06 if is_tank else 0.14
-        pb["head"].rotation_euler.x = -0.06
+        pb["hips"].location.z = hop * H * (0.015 if is_tank else 0.055)
+        pb["hips"].rotation_euler.y = s1 * (0.02 if is_tank else 0.055)   # 아장아장 좌우 체중이동
+        pb["hips"].rotation_euler.z = -s1 * (0.01 if is_tank else 0.045)  # 자연스러운 골반 회전
+        pb["spine"].rotation_euler.x = (0.03 if is_tank else 0.07) + hop * 0.03
+        pb["head"].rotation_euler.x = -(0.02 + hop * 0.025)               # 머리는 수평 유지!
         if not is_tank:
-            pb["legL"].rotation_euler.x = l_rot
-            pb["legR"].rotation_euler.x = r_rot
-            pb["armL"].rotation_euler.x = (r_rot if is_quad else r_rot * 0.38)
-            pb["armR"].rotation_euler.x = (l_rot if is_quad else l_rot * 0.38)
-            pb["tail1"].rotation_euler.z = twag
-            pb["tail2"].rotation_euler.z = twag * 1.4
+            pb["legL"].rotation_euler.x = s1 * 0.34
+            pb["legR"].rotation_euler.x = -s1 * 0.34
+            pb["tail1"].rotation_euler.z = s1 * 0.18
+            pb["tail2"].rotation_euler.z = math.sin(ph - 0.85) * 0.24     # 꼬리 끝 지연 팔로우쓰루!
         key_all(f)
 
 def anim_attack():
