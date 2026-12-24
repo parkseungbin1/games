@@ -440,10 +440,10 @@ const ARMORS = [
   { id:'a3', name:'황금 수호 갑옷', col:0xffca3a, hp:165, def:22, costM:22, costG:6 }
 ];
 const ZONES = [
-  { id:'meadow', name:'바람 초원', stars:'★☆☆☆ 난이도', desc:'꽃과 나무가 가득한 평화로운 들판. 토끼·병아리·호박밭이 있어요!', hdr:'#6ebe56', sky:0x8bd8ee, fog:0xbbeeff, g1:'#85d664', g2:'#75c854', jSky:0x1d1c44, jFog:0x29245c, jg1:'#383173', jg2:'#2c255e', boss:'거대 트리케라톱스', mlv:1, bSp:'triceratops', bCol:'#69a84f', bHp:340, fSp:'raptor', fCol:'#e05344', fHp:62 },
-  { id:'desert', name:'모래 사막', stars:'★★☆☆ 난이도', desc:'모래바람이 부는 뜨거운 땅. 시원한 오아시스에서 체력을 회복해요!', hdr:'#e4bd73', sky:0xffdfa6, fog:0xffedc9, g1:'#edd08c', g2:'#e0bf75', jSky:0x261f52, jFog:0x322869, jg1:'#453885', jg2:'#372c6e', boss:'거대 스피노사우루스', mlv:3, bSp:'spino', bCol:'#3b76b8', bHp:520, fSp:'carno', fCol:'#d63a3a', fHp:94 },
-  { id:'volcano', name:'불꽃 화산', stars:'★★★☆ 난이도', desc:'용암이 흐르는 위험한 곳. 하늘에서 떨어지는 불돌을 조심해요!', hdr:'#69362b', sky:0x662724, fog:0x85342c, g1:'#6b3e34', g2:'#542f28', jSky:0x301742, jFog:0x44215e, jg1:'#4a2666', jg2:'#391b52', boss:'거대 티라노사우루스', mlv:6, bSp:'trex', bCol:'#c6532c', bHp:740, fSp:'stegosaurus', fCol:'#f08c2e', fHp:132 },
-  { id:'city', name:'도시 공원', stars:'★★★★ 난이도', desc:'63빌딩과 자유의 여신상이 보이는 도시! 트램펄린, 달리는 자동차, 보급 상자가 있어요!', hdr:'#8fd2f4', sky:0x8fd6f7, fog:0xc9eeff, g1:'#82cf67', g2:'#72be58', jSky:0x1b1840, jFog:0x262157, jg1:'#322d6e', jg2:'#272359', boss:'강철 대왕 전차', mlv:7, bSp:'tank', bCol:'#45505c', bHp:980, fSp:'triceratops', fCol:'#4a7fa8', fHp:168 }
+  { id:'meadow', name:'바람 초원', stars:'★☆☆☆ 난이도', desc:'꽃과 나무가 가득한 평화로운 들판. 토끼·병아리·호박밭이 있어요!', hdr:'#6ebe56', sky:0x8bd8ee, fog:0xbbeeff, g1:'#85d664', g2:'#75c854', jSky:0x1d1c44, jFog:0x29245c, jg1:'#383173', jg2:'#2c255e', boss:'거대 트리케라톱스', mlv:1, bSp:'triceratops', bCol:'#69a84f', bHp:340, fSp:'raptor', fCol:'#e05344', fHp:62, foePool:[['raptor','#46b89e'],['raptor','#ff9f6b'],['triceratops','#a594f9'],['spino','#72b8eb']] },
+  { id:'desert', name:'모래 사막', stars:'★★☆☆ 난이도', desc:'모래바람이 부는 뜨거운 땅. 시원한 오아시스에서 체력을 회복해요!', hdr:'#e4bd73', sky:0xffdfa6, fog:0xffedc9, g1:'#edd08c', g2:'#e0bf75', jSky:0x261f52, jFog:0x322869, jg1:'#453885', jg2:'#372c6e', boss:'거대 스피노사우루스', mlv:3, bSp:'spino', bCol:'#3b76b8', bHp:520, fSp:'carno', fCol:'#d63a3a', fHp:94, foePool:[['spino','#72b8eb'],['trex','#f4a261'],['raptor','#ffd166'],['triceratops','#8ad6a2']] },
+  { id:'volcano', name:'불꽃 화산', stars:'★★★☆ 난이도', desc:'용암이 흐르는 위험한 곳. 하늘에서 떨어지는 불돌을 조심해요!', hdr:'#69362b', sky:0x662724, fog:0x85342c, g1:'#6b3e34', g2:'#542f28', jSky:0x301742, jFog:0x44215e, jg1:'#4a2666', jg2:'#391b52', boss:'거대 티라노사우루스', mlv:6, bSp:'trex', bCol:'#c6532c', bHp:740, fSp:'stegosaurus', fCol:'#f08c2e', fHp:132, foePool:[['trex','#ff7b7b'],['trex','#b583e6'],['spino','#ff9447'],['triceratops','#ff8fab']] },
+  { id:'city', name:'도시 공원', stars:'★★★★ 난이도', desc:'63빌딩과 자유의 여신상이 보이는 도시! 트램펄린, 달리는 자동차, 보급 상자가 있어요!', hdr:'#8fd2f4', sky:0x8fd6f7, fog:0xc9eeff, g1:'#82cf67', g2:'#72be58', jSky:0x1b1840, jFog:0x262157, jg1:'#322d6e', jg2:'#272359', boss:'강철 대왕 전차', mlv:7, bSp:'tank', bCol:'#45505c', bHp:980, fSp:'triceratops', fCol:'#4a7fa8', fHp:168, foePool:[['tank','#7d93a8'],['tank','#64dfdf'],['spino','#72b8eb'],['trex','#ff85b3']] }
 ];
 
 let SAVE = { theme:'original', lv:1, exp:0, meat:0, gem:0, dino:0, wep:0, helm:0, armor:0, zone:0, owned:{ w0:true, h0:true, a0:true } };
@@ -898,7 +898,28 @@ stumpTop.position.y = 0.56; stumpTop.receiveShadow = true;
 stumpGroup.add(stumpBark, stumpTop); scene.add(stumpGroup);
 
 let envGroup = new THREE.Group(); scene.add(envGroup);
-let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [];
+let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [], waterTex = null;
+
+function makePastelWaterTex(jelly) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 256, 0);
+  g.addColorStop(0, jelly ? '#9b8cff' : '#8ef0f7');
+  g.addColorStop(0.5, jelly ? '#c9a6ff' : '#5ed8f5');
+  g.addColorStop(1, jelly ? '#9b8cff' : '#8ef0f7');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 512);
+  // 부드러운 동화풍 흰 물결 & 반짝이 거품
+  x.strokeStyle = 'rgba(255,255,255,0.52)'; x.lineWidth = 4; x.lineCap = 'round';
+  for (let i = 0; i < 24; i++) {
+    const rx = 24 + Math.random() * 208, ry = Math.random() * 512;
+    x.beginPath(); x.moveTo(rx - 14, ry); x.quadraticCurveTo(rx, ry - 9, rx + 14, ry); x.stroke();
+  }
+  for (let i = 0; i < 36; i++) {
+    x.fillStyle = 'rgba(255,255,255,0.72)';
+    x.beginPath(); x.arc(Math.random() * 256, Math.random() * 512, 2 + Math.random() * 3.5, 0, 6.28); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
+}
 
 // 깨지지 않는 매끈한 픽사 클레이 나무 (열매·파스텔 잎사귀)
 function makeTree(x, z, jelly, kind) {
@@ -995,12 +1016,44 @@ function buildBiome(z, jelly) {
   for (let i = 0; i < 14; i++) envGroup.add(makeFlower(2.6 + Math.random() * 4.2, -0.5 + Math.random() * 3.2, jelly));
 
   if (z.id === 'meadow') {
-    // 연꽃 잎 떠있는 시냇물 + 구불구불 동화책 산책길 + Instanced 3D 풀숲 380개 + 버섯 + 울타리 + 풍성한 꽃밭!
-    const river = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 160), new THREE.MeshPhongMaterial({ color: 0x62d4f7, shininess: 110 }));
-    river.rotation.x = -Math.PI / 2; river.position.set(-22, 0.06, 0); envGroup.add(river);
-    for (let lz = -35; lz <= 35; lz += 7) {
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 12), makeClay(0x5ec468, 0.78));
-      pad.position.set(-22 + Math.sin(lz) * 2.1, 0.1, lz); envGroup.add(pad);
+    // 파스텔 클레이 동화풍 흐르는 강물 + 부드러운 모래 강둑 + 나무 아치 다리 + 분홍 연꽃 수련 잎!
+    waterTex = makePastelWaterTex(jelly);
+    const bankMat = makeClay(jelly ? 0x6f5cb8 : 0xf7e3b7, 0.9);
+    [-27.2, -16.8].forEach(bx => {
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 160), bankMat); bk.position.set(bx, 0.05, 0); bk.receiveShadow = true; envGroup.add(bk);
+    });
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 160), new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.22, metalness: 0.05, emissive: new THREE.Color(jelly ? 0x443388 : 0x2299bb), emissiveIntensity: 0.25 }));
+    river.rotation.x = -Math.PI / 2; river.position.set(-22, 0.08, 0); envGroup.add(river);
+    // 귀여운 클레이 나무 다리 (강 위 횡단!)
+    const brG = new THREE.Group(), brMat = makeClay(0xc79263, 0.82), brPost = makeClay(0x9a6b48, 0.84);
+    for (let px = -5.2; px <= 5.2; px += 1.05) {
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 4.4), brMat);
+      pl.position.set(px, 0.35 + Math.cos(px * 0.28) * 0.45, 0); pl.castShadow = true; brG.add(pl);
+    }
+    [-4.8, 0, 4.8].forEach(px => [-2.0, 2.0].forEach(pz => {
+      const po = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.5, 8), brPost); po.position.set(px, 1.05, pz); brG.add(po);
+    }));
+    [-2.0, 2.0].forEach(pz => { const rl = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.18, 0.18), brPost); rl.position.set(0, 1.55, pz); brG.add(rl); });
+    brG.position.set(-22, 0, -2); envGroup.add(brG);
+    // 연꽃이 핀 수련 잎 + 파스텔 덤불
+    const lotusMat = makeClay(0xffa6c9, 0.72), padMat = makeClay(0x63cc72, 0.78);
+    for (let lz = -38; lz <= 38; lz += 6.5) {
+      if (Math.abs(lz + 2) < 4) continue;
+      const lx = -22 + Math.sin(lz * 0.7) * 2.4;
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 14), padMat); pad.position.set(lx, 0.12, lz); envGroup.add(pad);
+      if (Math.abs(lz) % 13 < 6.5) {
+        const lt = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), lotusMat); lt.scale.set(1, 0.65, 1); lt.position.set(lx, 0.26, lz); envGroup.add(lt);
+      }
+    }
+    const bushMat = makeClay(jelly ? 0xb59eff : 0x76d476, 0.8);
+    for (let i = 0; i < 22; i++) {
+      const bx = (Math.random() - 0.5) * 95, bz = (Math.random() - 0.5) * 95;
+      if (Math.hypot(bx, bz) < 8 || Math.abs(bx + 22) < 6) continue;
+      const bg = new THREE.Group();
+      [[0,0.48,0,0.68],[-0.45,0.38,0.2,0.48],[0.45,0.4,-0.15,0.5]].forEach(([ox,oy,oz,r]) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), bushMat); s.position.set(ox, oy, oz); s.castShadow = true; bg.add(s);
+      });
+      bg.position.set(bx, 0, bz); envGroup.add(bg);
     }
     // 구불구불한 모래·조약돌 산책길
     const pathMat = makeClay(jelly ? 0x5c4b9e : 0xf4dfb4, 0.9);
@@ -1178,8 +1231,10 @@ function spawnLoot(x, z, isGem, count = 1) {
 }
 function spawnFoe(z, isBoss) {
   const a = Math.random() * 6.28, d = isBoss ? 19 : 14 + Math.random() * 34;
-  const m = makeCuteDino(isBoss ? z.bSp : z.fSp, isBoss ? z.bCol : z.fCol, SAVE.theme === 'jelly');
-  m.scale.setScalar(isBoss ? 2.15 : 0.96);
+  const pick = (!isBoss && z.foePool) ? z.foePool[Math.floor(Math.random() * z.foePool.length)] : [z.fSp, z.fCol];
+  const sp = isBoss ? z.bSp : pick[0], col = isBoss ? z.bCol : pick[1];
+  const m = makeCuteDino(sp, col, SAVE.theme === 'jelly', isBoss ? -1 : 99);
+  m.scale.setScalar(isBoss ? 2.15 : (0.92 + Math.random() * 0.18));
   const x = player.x + Math.cos(a) * d, zz = player.z + Math.sin(a) * d; m.position.set(x, 0, zz); scene.add(m);
   // 공격 예고 빨간 원 (windup 시에만 표시!)
   const tel = new THREE.Mesh(new THREE.RingGeometry(0.4, isBoss ? 4.4 : 2.3, 24), new THREE.MeshBasicMaterial({ color: 0xff3b30, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
@@ -1361,6 +1416,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
+  if (waterTex) waterTex.offset.y -= dt * 0.45;
   if (mode === 'play') {
     if (hitstop > 0) { hitstop -= dt; renderer.render(scene, camera); requestAnimationFrame(loop); return; }
     let ix = 0, iz = 0;
@@ -1589,7 +1645,8 @@ function renderGear() {
     if (!SAVE.owned[it.id]) { if (SAVE.meat < it.costM || SAVE.gem < it.costG) return alert('사냥으로 고기와 크리스탈을 더 모아주세요!'); SAVE.meat -= it.costM; SAVE.gem -= it.costG; SAVE.owned[it.id] = true; SFX.loot(); }
     if (gearTab === 'wep') SAVE.wep = idx; else if (gearTab === 'helm') SAVE.helm = idx; else SAVE.armor = idx;
     persist(); SFX.click(); renderGear(); refreshShowcase();
-    if (mode === 'play') { const st = calcStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); scene.add(pMesh); updateHUD(); }
+    if (waterTex) waterTex.offset.y -= dt * 0.45;
+  if (mode === 'play') { const st = calcStats(); player.maxHp = st.maxHp; player.atk = st.atk; player.def = st.def; player.rng = st.rng; scene.remove(pMesh); pMesh = buildHunter(SAVE.dino); scene.add(pMesh); updateHUD(); }
   });
 }
 

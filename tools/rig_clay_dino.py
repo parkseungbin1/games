@@ -114,17 +114,21 @@ def dist_to_seg(p, a, b):
     t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
     return (p - (a + ab * t)).length
 
-# 얼굴 100% 강체 고정(찌그러짐 0%) + 엉덩이·다리·꼬리 경계만 부드럽게 페더링!
+# 눈·얼굴·윗몸 전체를 spine 100% 단일 강체 고정 → 눈/볼 비대칭 찌그러짐 0.000% 보장!
 for v in mesh_obj.data.vertices:
     p = v.co
     if rig_mode == "tank":
         vgs["hips"].add([v.index], 1.0, 'REPLACE')
         continue
-    if p.z >= H * 0.52:
-        vgs["head"].add([v.index], 1.0, 'REPLACE')
-    elif p.y > D * 0.10 and p.z < H * 0.52:
-        # 꼬리: 몸통(spine) → tail1 → tail2 부드러운 그라데이션 블렌드
-        t_tail = max(0.0, min(1.0, (p.y - D * 0.10) / (D * 0.18)))
+    if p.z < H * 0.28 and p.y <= D * 0.16:
+        # 발·다리만 좌우 분리 + 부드러운 발목 경계
+        leg_bn = "legL" if p.x >= 0.0 else "legR"
+        t_leg = max(0.0, min(1.0, (H * 0.28 - p.z) / (H * 0.08)))
+        if t_leg > 0.01: vgs[leg_bn].add([v.index], t_leg, 'REPLACE')
+        if t_leg < 0.99: vgs["spine"].add([v.index], 1.0 - t_leg, 'REPLACE')
+    elif p.y > D * 0.14 and p.z < H * 0.48:
+        # 꼬리만 부드럽게 살랑임
+        t_tail = max(0.0, min(1.0, (p.y - D * 0.14) / (D * 0.14)))
         if p.y > D * 0.28:
             t2 = max(0.0, min(1.0, (p.y - D * 0.28) / (D * 0.14)))
             vgs["tail1"].add([v.index], 1.0 - t2, 'REPLACE')
@@ -132,13 +136,8 @@ for v in mesh_obj.data.vertices:
         else:
             vgs["spine"].add([v.index], 1.0 - t_tail, 'REPLACE')
             vgs["tail1"].add([v.index], t_tail, 'REPLACE')
-    elif p.z < H * 0.30:
-        # 다리: 발목~엉덩이 경계(H*0.20~0.30) 부드러운 블렌드로 꺾임 없이 자연스럽게!
-        leg_bn = "legL" if p.x >= 0.0 else "legR"
-        t_leg = max(0.0, min(1.0, (H * 0.30 - p.z) / (H * 0.10)))
-        if t_leg > 0.01: vgs[leg_bn].add([v.index], t_leg, 'REPLACE')
-        if t_leg < 0.99: vgs["spine"].add([v.index], 1.0 - t_leg, 'REPLACE')
     else:
+        # 얼굴·눈·볼·주둥이·윗몸 전체가 하나의 단단한 클레이 조각으로 움직임!
         vgs["spine"].add([v.index], 1.0, 'REPLACE')
 
 # 4. Create 4 silky-smooth 60fps skeletal animations (Idle, Run, Attack, Jump)
@@ -176,35 +175,30 @@ is_tank = (rig_mode == "tank")
 def anim_idle():
     for f, s in [(1, 0.0), (16, 1.0), (31, 0.0), (46, -1.0), (61, 0.0)]:
         reset_pose()
-        pb["hips"].location.z = s * H * (0.012 if is_tank else 0.018)
-        pb["spine"].rotation_euler.x = s * (0.03 if is_tank else 0.06)
-        pb["head"].rotation_euler.x = -s * 0.05
+        pb["hips"].location.z = s * H * 0.014
+        pb["spine"].rotation_euler.x = s * 0.03
         if not is_tank:
-            pb["tail1"].rotation_euler.z = s * 0.16
-            pb["tail2"].rotation_euler.z = s * 0.22
-            pb["armL"].rotation_euler.x = s * 0.08
-            pb["armR"].rotation_euler.x = s * 0.08
+            pb["tail1"].rotation_euler.z = s * 0.14
+            pb["tail2"].rotation_euler.z = s * 0.20
         key_all(f)
 
 def anim_run():
-    # 24프레임 연속 사인파 자연 걷기: 발걸음·바운스·몸 흔들림·꼬리 지연(90도 위상차)까지 부드럽게!
+    # 24프레임 연속 사인파 자연 걷기 (얼굴 변형 0%, 다리·꼬리·바운스만 부드럽게!)
     total = 24
     for f in range(1, total + 2):
         ph = ((f - 1) / float(total)) * math.pi * 2.0
         s1 = math.sin(ph)
-        c1 = math.cos(ph)
-        hop = (1.0 - math.cos(ph * 2.0)) * 0.5  # 부드러운 이중 바운스 (0..1)
+        hop = (1.0 - math.cos(ph * 2.0)) * 0.5
         reset_pose()
-        pb["hips"].location.z = hop * H * (0.015 if is_tank else 0.055)
-        pb["hips"].rotation_euler.y = s1 * (0.02 if is_tank else 0.055)   # 아장아장 좌우 체중이동
-        pb["hips"].rotation_euler.z = -s1 * (0.01 if is_tank else 0.045)  # 자연스러운 골반 회전
-        pb["spine"].rotation_euler.x = (0.03 if is_tank else 0.07) + hop * 0.03
-        pb["head"].rotation_euler.x = -(0.02 + hop * 0.025)               # 머리는 수평 유지!
+        pb["hips"].location.z = hop * H * (0.015 if is_tank else 0.05)
+        pb["hips"].rotation_euler.y = s1 * (0.02 if is_tank else 0.05)
+        pb["hips"].rotation_euler.z = -s1 * (0.01 if is_tank else 0.04)
+        pb["spine"].rotation_euler.x = (0.03 if is_tank else 0.06) + hop * 0.025
         if not is_tank:
             pb["legL"].rotation_euler.x = s1 * 0.34
             pb["legR"].rotation_euler.x = -s1 * 0.34
             pb["tail1"].rotation_euler.z = s1 * 0.18
-            pb["tail2"].rotation_euler.z = math.sin(ph - 0.85) * 0.24     # 꼬리 끝 지연 팔로우쓰루!
+            pb["tail2"].rotation_euler.z = math.sin(ph - 0.85) * 0.24
         key_all(f)
 
 def anim_attack():
