@@ -199,16 +199,16 @@ def build_and_rig(name, mode, main_hex, acc_hex, belly_hex="#fff4dc"):
         p = v.co; ws = []
         for bn, (a, b) in segs.items():
             d = dseg(p, a, b)
-            if bn == "legL" and p.x < -W*0.02: d += W*0.45
-            if bn == "legR" and p.x > W*0.02: d += W*0.45
-            if bn == "armL" and p.x < -W*0.02: d += W*0.35
-            if bn == "armR" and p.x > W*0.02: d += W*0.35
-            if bn in ("legL","legR") and p.z > H*0.42: d += H*0.35
-            if bn == "head" and p.z < H*0.50: d += H*0.35
-            if bn in ("tail1","tail2") and p.y < 0.0: d += D*0.35
-            ws.append((bn, 1.0 / ((d + 0.025) ** 4.2)))
+            # 다리·팔 뼈대가 몸통/배/머리를 찢지 않도록 영역을 깔끔히 분리!
+            if bn == "legL" and (p.x < 0.0 or p.z > H*0.30): d += H*1.8
+            if bn == "legR" and (p.x > 0.0 or p.z > H*0.30): d += H*1.8
+            if bn == "armL" and (p.x < 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
+            if bn == "armR" and (p.x > 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
+            if bn == "head" and p.z < H*0.56: d += H*1.2
+            if bn in ("tail1","tail2") and p.y < D*0.08: d += D*1.4
+            ws.append((bn, 1.0 / ((d + 0.03) ** 5.5)))
         ws.sort(key=lambda x: -x[1])
-        top = ws[:3]; tot = sum(w for _, w in top)
+        top = ws[:2]; tot = sum(w for _, w in top)
         for bn, w in top: vgs[bn].add([v.index], w / tot, 'REPLACE')
 
     bpy.context.view_layer.objects.active = arm_obj
@@ -234,13 +234,14 @@ def build_and_rig(name, mode, main_hex, acc_hex, belly_hex="#fff4dc"):
             if not is_tank: pb["tail1"].rotation_euler.z = s*0.18; pb["tail2"].rotation_euler.z = s*0.24
             ka(f)
     def f_run():
-        for f, lr, rr, hop, tw, wd in [(1,0.52,-0.52,0.04,0.22,0.07),(7,0,0,0.09,0,0),(13,-0.52,0.52,0.04,-0.22,-0.07),(19,0,0,0.09,0,0),(25,0.52,-0.52,0.04,0.22,0.07)]:
+        # 찌그러짐 없는 아기자기한 통통 걷기 (다리 ±0.26 rad + 귀여운 바운스 + 꼬리 살랑)
+        for f, lr, rr, hop, tw, wd in [(1,0.26,-0.26,0.03,0.16,0.04),(7,0,0,0.075,0,0),(13,-0.26,0.26,0.03,-0.16,-0.04),(19,0,0,0.075,0,0),(25,0.26,-0.26,0.03,0.16,0.04)]:
             rp(); pb["hips"].location.z = hop*H*(0.35 if is_tank else 1.0); pb["hips"].rotation_euler.y = wd*(0.4 if is_tank else 1.0)
-            pb["spine"].rotation_euler.x = 0.06 if is_tank else 0.14
+            pb["spine"].rotation_euler.x = 0.04 if is_tank else 0.08
             if not is_tank:
                 pb["legL"].rotation_euler.x = lr; pb["legR"].rotation_euler.x = rr
-                pb["armL"].rotation_euler.x = (rr if is_quad else rr*0.4); pb["armR"].rotation_euler.x = (lr if is_quad else lr*0.4)
-                pb["tail1"].rotation_euler.z = tw; pb["tail2"].rotation_euler.z = tw*1.35
+                pb["armL"].rotation_euler.x = (rr*0.85 if is_quad else rr*0.25); pb["armR"].rotation_euler.x = (lr*0.85 if is_quad else lr*0.25)
+                pb["tail1"].rotation_euler.z = tw; pb["tail2"].rotation_euler.z = tw*1.2
             ka(f)
     def f_atk():
         rp(); ka(1)

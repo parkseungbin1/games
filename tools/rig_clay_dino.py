@@ -114,26 +114,23 @@ def dist_to_seg(p, a, b):
     t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
     return (p - (a + ab * t)).length
 
-# Smooth inverse-distance power weighting (zero heat-fail risk, silky clay bend!)
-sharpness = 4.2
+# Smooth inverse-distance power weighting (다리·팔·머리 영역 깔끔 분리!)
+sharpness = 5.5
 for v in mesh_obj.data.vertices:
     p = v.co
     weights = []
     for name, (a, b) in bone_segs.items():
         d = dist_to_seg(p, a, b)
-        # Keep left/right legs cleanly separated across X=0!
-        if name == "legL" and p.x < -W*0.02: d += W*0.45
-        if name == "legR" and p.x > W*0.02: d += W*0.45
-        if name == "armL" and p.x < -W*0.02: d += W*0.35
-        if name == "armR" and p.x > W*0.02: d += W*0.35
-        # Keep head/tail separated from legs
-        if name in ("legL", "legR") and p.z > H*0.42: d += H*0.35
-        if name == "head" and p.z < H*0.52: d += H*0.35
-        if name in ("tail1", "tail2") and p.y < 0.0: d += D*0.35
-        w = 1.0 / ((d + 0.025) ** sharpness)
+        if name == "legL" and (p.x < 0.0 or p.z > H*0.30): d += H*1.8
+        if name == "legR" and (p.x > 0.0 or p.z > H*0.30): d += H*1.8
+        if name == "armL" and (p.x < 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
+        if name == "armR" and (p.x > 0.0 or p.z > H*0.58 or p.z < H*0.26): d += H*1.6
+        if name == "head" and p.z < H*0.56: d += H*1.2
+        if name in ("tail1", "tail2") and p.y < D*0.08: d += D*1.4
+        w = 1.0 / ((d + 0.03) ** sharpness)
         weights.append((name, w))
     weights.sort(key=lambda x: -x[1])
-    top = weights[:3]
+    top = weights[:2]
     tot = sum(w for _, w in top)
     for name, w in top:
         vgs[name].add([v.index], w / tot, 'REPLACE')
@@ -185,11 +182,11 @@ def anim_idle():
 
 def anim_run():
     steps = [
-        (1,   0.55, -0.55,  0.04,  0.22,  0.07),
-        (7,   0.00,  0.00,  0.09,  0.00,  0.00),
-        (13, -0.55,  0.55,  0.04, -0.22, -0.07),
-        (19,  0.00,  0.00,  0.09,  0.00,  0.00),
-        (25,  0.55, -0.55,  0.04,  0.22,  0.07),
+        (1,   0.26, -0.26,  0.03,  0.16,  0.04),
+        (7,   0.00,  0.00,  0.075, 0.00,  0.00),
+        (13, -0.26,  0.26,  0.03, -0.16, -0.04),
+        (19,  0.00,  0.00,  0.075, 0.00,  0.00),
+        (25,  0.26, -0.26,  0.03,  0.16,  0.04),
     ]
     for f, l_rot, r_rot, hop, twag, wad in steps:
         reset_pose()

@@ -856,23 +856,27 @@ stumpGroup.add(stumpBark, stumpTop); scene.add(stumpGroup);
 let envGroup = new THREE.Group(); scene.add(envGroup);
 let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [];
 
-// 진짜 3D .glb 나무(CC0 Quaternius) + 5장 꽃잎 클레이 데이지 꽃밭 + 클레이 호박!
+// 깨지지 않는 매끈한 픽사 클레이 나무 (열매·파스텔 잎사귀)
 function makeTree(x, z, jelly, kind) {
   const g = new THREE.Group();
-  const k = kind === 'palm' ? 'Tree3' : (kind === 'pine' ? 'Tree2' : 'Tree1');
-  const entry = GLB_LIB[k];
-  if (entry) {
-    const m = entry.scene.clone();
-    m.scale.setScalar(entry.scale * (0.85 + Math.random() * 0.35));
-    m.position.y = -entry.minY;
-    m.rotation.y = Math.random() * 6.28;
-    m.traverse(ch => {
-      if (ch.isMesh) {
-        ch.castShadow = true; ch.receiveShadow = true;
-        if (jelly && ch.material) { const mt = ch.material.clone(); if (mt.color) mt.color.lerp(new THREE.Color(0xffb3e6), 0.45); ch.material = mt; }
-      }
+  const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, kind === 'palm' ? 3.8 : 2.2, 8, 12), makeClay(0x9a6b48, 0.84));
+  tr.position.y = kind === 'palm' ? 2.1 : 1.4; tr.castShadow = true; g.add(tr);
+  if (kind === 'palm') {
+    const lm = makeClay(jelly ? 0x9df5dc : 0x76cf72, 0.78);
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * 6.28, lf = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.75, 6, 10), lm);
+      lf.scale.set(1.1, 1, 0.45); lf.position.set(Math.cos(a) * 1.1, 4.15, Math.sin(a) * 1.1);
+      lf.rotation.y = -a + 1.57; lf.rotation.x = 1.25; lf.castShadow = true; g.add(lf);
+    }
+  } else {
+    const cols = jelly ? [0xffc4df, 0x9df5dc, 0xffe0f2] : [0x78d172, 0x8be07c, 0x68c26a];
+    const lm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.78);
+    const hiM = makeClay(jelly ? 0xfff0f8 : 0xb3eb90, 0.75);
+    [[0, 3.55, 0, 1.45, lm], [-0.9, 3.05, 0.4, 1.05, lm], [0.9, 3.1, -0.35, 1.02, lm], [0.1, 4.4, 0.12, 0.9, hiM]].forEach(([ox, oy, oz, r, m]) => {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 14), m); s.position.set(ox, oy, oz); s.castShadow = true; g.add(s);
     });
-    g.add(m);
+    const frM = makeClay(jelly ? 0xffe680 : 0xff7b7b, 0.65);
+    [[-0.7, 2.75, 1.0], [0.8, 3.25, 0.7]].forEach(([fx, fy, fz]) => { const fr = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), frM); fr.position.set(fx, fy, fz); g.add(fr); });
   }
   g.position.set(x, 0, z); return g;
 }
@@ -1006,7 +1010,7 @@ function refreshShowcase() {
 /* ==================== 7. 전투(3단 콤보·4계열 궁극기·히트스톱) & 분수 아이템 자석 ==================== */
 let keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], floats = [], ptcs = [];
 let kills = 0, bossSpawned = false, score = 0, shake = 0, hitstop = 0, fbCd = 3, supCd = 14, lootChain = 0, lootChainT = 0;
-let camYaw = 0, autoCam = true, draggingCam = false, lastDragX = 0;
+let camYaw = 0, autoCam = false, draggingCam = false, lastDragX = 0;
 
 function showBanner(txt) {
   const b = document.getElementById('banner'); b.textContent = txt; b.classList.add('on');
@@ -1294,8 +1298,8 @@ function loop(now) {
         while (diff > Math.PI) diff -= 6.283185;
         while (diff < -Math.PI) diff += 6.283185;
         player.rot += diff * Math.min(1, dt * 12);
-        // 좌우 이동 시 카메라가 부드럽게 자동으로 따라 회전!
-        if (autoCam && Math.abs(ix) > 0.15) camYaw -= ix * dt * 1.15;
+        // 자동 회전 ON일 때만 부드럽게(천천히) 따라 회전 — 기본은 어지럽지 않은 안정 시점!
+        if (autoCam && Math.abs(ix) > 0.25) camYaw -= ix * dt * 0.55;
       }
     }
     if (player.y > 0 || player.vy > 0) { player.y += player.vy * dt; player.vy -= 36 * dt; if (player.y < 0) { player.y = 0; player.vy = 0; } }
