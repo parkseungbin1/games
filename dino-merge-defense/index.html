@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>다이노 머지 디펜스 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--bg:#080f1a;--panel:#101c2e;--line:#223856;--text:#eaf4ff;--accent:#ffd166;--green:#52d681;--red:#ff5964}
+body.theme-jelly{--bg:#13122b;--panel:#1d1b42;--line:#3b3578;--text:#f6f0ff;--accent:#ffb3d1;--green:#8df0d4;--red:#ff6b9d}
+html,body{min-height:100%;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1060px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.topbar{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:900;margin-right:auto}
+.pill{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800}
+.btn{border:none;border-radius:10px;padding:7px 13px;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;color:#111;background:var(--accent);transition:transform .1s,filter .12s;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.btn-green{background:var(--green);color:#092616}
+.btn-dark{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+canvas#battle{width:100%;height:auto;aspect-ratio:840/300;border-radius:14px;border:1.5px solid var(--line);display:block;background:#080f1a}
+
+.bottom{display:grid;grid-template-columns:1fr 290px;gap:10px}
+@media(max-width:820px){.bottom{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:9px}
+.box h2{font-size:13.5px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:transform .12s,border-color .15s}
+.cell.has{border-style:solid;background:rgba(255,255,255,.08)}
+.cell.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);transform:scale(1.05)}
+.cell .em{font-size:clamp(18px,2.8vw,26px);line-height:1}
+.cell .lv{font-size:10px;font-weight:900;margin-top:2px;background:rgba(0,0,0,.45);padding:1px 5px;border-radius:999px}
+.cell.pop{animation:pop .26s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+
+.shop-btn{width:100%;padding:11px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.upg-list{display:flex;flex-direction:column;gap:6px}
+.upg{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px}
+.upg b{display:block;font-size:12.5px}
+.upg button{padding:5px 10px;font-size:11.5px;flex-shrink:0}
+#tip{position:fixed;pointer-events:none;background:rgba(8,15,28,.95);border:1.5px solid var(--accent);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;display:none;z-index:50;max-width:220px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.modal-bg.on{display:flex}
+.modal{background:var(--panel);border:2px solid var(--accent);border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="title-h1">🦕 다이노 머지 디펜스</h1>
+    <span class="pill" id="p-gold">💰 100</span>
+    <span class="pill" id="p-wave">⚔️ 웨이브 0/50</span>
+    <span class="pill" id="p-score">🏆 0</span>
+    <span class="pill" id="p-wall">🏯 2000/2000</span>
+    <button class="btn btn-green" id="btn-wave">▶ 웨이브 시작</button>
+    <button class="btn btn-dark" id="btn-theme">🦕 공룡</button>
+    <a class="btn btn-dark" href="../index.html">← 아케이드</a>
+  </div>
+
+  <canvas id="battle" width="840" height="300"></canvas>
+
+  <div class="bottom">
+    <div class="box">
+      <h2 id="grid-title">🦕 공룡 배치판 — 같은 레벨 공룡을 합쳐서 진화시키세요! (우클릭: 판매)</h2>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="box">
+      <h2>🛒 상점 & 업그레이드</h2>
+      <button class="btn shop-btn" id="btn-egg"><span>🥚 알 구매 (Lv.1)</span><b id="egg-cost">10G</b></button>
+      <div class="upg-list" id="upg-list"></div>
+      <div style="font-size:11px;opacity:.72;margin-top:auto">• 클릭 또는 드래그로 같은 레벨 합성<br>• 우클릭으로 공룡 판매 (레벨×3G)</div>
+    </div>
+  </div>
+</div>
+
+<div id="tip"></div>
+<div class="modal-bg" id="m-end">
+  <div class="modal">
+    <h2 id="end-t">게임 오버</h2>
+    <p id="end-d"></p>
+    <button class="btn btn-green" id="end-re" style="padding:12px">다시 시작</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const SAVE_KEY = 'dino_defense_save';
+const WALL_X = 88, PATH_Y = 155, PATH_H = 90, GRID_N = 28;
+const DINO_NAMES = [
+  '아기 랩터','꼬마 콤피','아기 트리케라','아기 스테고','아기 브라키오','아기 익룡','아기 안킬로','아기 파라','아기 카르노','아기 스피노',
+  '벨로키랍토르','데이노니쿠스','갈리미무스','오비랍토르','파키케팔로','딜로포사우루스','알로사우루스','케라토사우루스','이구아노돈','스테고사우루스',
+  '트리케라톱스','안킬로사우루스','브라키오사우루스','디플로도쿠스','프테라노돈','케찰코아틀루스','카르노타우루스','바리오닉스','수코미무스','스피노사우루스',
+  '기가노토사우루스','카르카로돈토','아크로칸토','유타랍토르','모사사우루스','티라노사우루스 렉스','골드 렉스','크림슨 스피노','썬더 트리케라','아이스 브라키오',
+  '메테오 안킬로','다크 카르노','스톰 익룡','타이탄 렉스','인도미누스 렉스','고대 수호룡','심연의 제왕','천공의 패왕','태초의 신룡','용왕 공룡'
+];
+const DINO_EMOJIS = ['🐣','🦎','🦕','🦖','🐊','🦅','🐢','🛡️','⚡','🔥','👑','🌟','🐲'];
+const JELLY_EMOJIS = ['🍬','🍓','🍇','🍈','🍋','🫐','🍑','🧁','✨','💖','👑','🌟','🦄'];
+
+const UPGS = [
+  { id:'atk', name:'⚔️ 공격력', desc:'+12%/Lv', base:50 },
+  { id:'spd', name:'⚡ 공격속도', desc:'+8%/Lv', base:60 },
+  { id:'crit', name:'💥 치명타', desc:'+4%/Lv', base:80 },
+  { id:'gold', name:'💰 골드 획득', desc:'+12%/Lv', base:40 }
+];
+
+const ENEMIES_DEF = {
+  normal: { em:'👾', c:'#e53935', r:13, spd:55, hpM:1.0, dmg:10, rew:10 },
+  fast:   { em:'💨', c:'#ff9800', r:10, spd:115, hpM:0.55, dmg:8, rew:15 },
+  tank:   { em:'🛡️', c:'#607d8b', r:19, spd:30, hpM:4.0, dmg:30, rew:30 },
+  ranged: { em:'🏹', c:'#ab47bc', r:12, spd:50, hpM:0.75, dmg:20, rew:20 },
+  boss:   { em:'💀', c:'#b71c1c', r:26, spd:35, hpM:12.0, dmg:80, rew:120 }
+};
+
+function defaultState() {
+  return {
+    theme: 'original', gold: 100, wave: 0, score: 0, wallHp: 2000, maxWall: 2000,
+    eggCost: 10, grid: Array(GRID_N).fill(0),
+    upg: { atk: 0, spd: 0, crit: 0, gold: 0 }, lastTs: Date.now()
+  };
+}
+let S = defaultState();
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    const p = JSON.parse(raw);
+    S = Object.assign(defaultState(), p);
+    if (!Array.isArray(S.grid) || S.grid.length !== GRID_N) S.grid = Array(GRID_N).fill(0);
+    if (p.lastTs) {
+      const offSec = (Date.now() - p.lastTs) / 1000;
+      if (offSec > 600) {
+        const bonus = Math.min(Math.round(offSec * 0.8), 8000);
+        S.gold += bonus;
+      }
+    }
+  }
+} catch (e) {}
+function save() { S.lastTs = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+function dinoEmoji(lv) {
+  const arr = S.theme === 'jelly' ? JELLY_EMOJIS : DINO_EMOJIS;
+  if (lv >= 50) return arr[arr.length - 1];
+  return arr[Math.min(arr.length - 2, Math.floor((lv - 1) / 4))];
+}
+function dinoColor(lv) { return `hsl(${(lv * 27) % 360}, 78%, 62%)`; }
+function calcStats(lv) {
+  const p2 = Math.pow(2, lv - 1);
+  return {
+    name: S.theme === 'jelly' ? `별빛 ${DINO_NAMES[lv - 1]}` : DINO_NAMES[lv - 1],
+    hp: Math.round(60 * p2),
+    atk: Math.round(10 * p2 * (1 + S.upg.atk * 0.12)),
+    spd: Math.min(0.55 + 0.09 * (lv - 1), 4.5) * (1 + S.upg.spd * 0.08),
+    range: 165 + lv * 13,
+    crit: S.upg.crit * 0.04,
+    sell: Math.max(3, lv * 3)
+  };
+}
+function upgCost(u) { return Math.round(u.base * Math.pow(1.9, S.upg[u.id])); }
+
+/* 전투 런타임 */
+let waveActive = false, spawnQueue = [], spawnT = 0, enemies = [], orbs = [], fx = [];
+let cds = Array(GRID_N).fill(0), selIdx = -1, dragIdx = -1, ended = false;
+
+function startWave() {
+  if (waveActive || ended || S.wave >= 50) return;
+  S.wave++;
+  waveActive = true;
+  const count = 6 + S.wave * 2;
+  const hpBase = 60 * (1 + (S.wave - 1) * 0.38);
+  spawnQueue = [];
+  for (let i = 0; i < count; i++) {
+    let k = 'normal';
+    const r = Math.random();
+    if (S.wave >= 15 && r < 0.22) k = 'ranged';
+    else if (S.wave >= 8 && r < 0.42) k = 'tank';
+    else if (S.wave >= 3 && r < 0.65) k = 'fast';
+    spawnQueue.push({ k, hp: Math.round(hpBase * ENEMIES_DEF[k].hpM) });
+  }
+  if (S.wave % 10 === 0) {
+    spawnQueue.push({ k: 'boss', hp: Math.round(hpBase * 2.5 * ENEMIES_DEF.boss.hpM) });
+  }
+  spawnT = 0;
+  save(); renderUI();
+}
+
+function buyEgg() {
+  if (ended || S.gold < S.eggCost) return;
+  const empties = [];
+  S.grid.forEach((v, i) => { if (v === 0) empties.push(i); });
+  if (!empties.length) return;
+  S.gold -= S.eggCost;
+  S.eggCost = Math.min(Math.round(S.eggCost * 2), 10240);
+  const idx = empties[Math.floor(Math.random() * empties.length)];
+  S.grid[idx] = 1;
+  save(); renderUI(idx);
+}
+
+function interactCell(idx) {
+  if (ended) return;
+  if (selIdx === -1) {
+    if (S.grid[idx] > 0) { selIdx = idx; renderGrid(); }
+    return;
+  }
+  if (selIdx === idx) { selIdx = -1; renderGrid(); return; }
+  mergeOrSwap(selIdx, idx);
+  selIdx = -1;
+}
+
+function mergeOrSwap(a, b) {
+  if (a === b || S.grid[a] === 0) return;
+  if (S.grid[a] === S.grid[b] && S.grid[a] < 50) {
+    const nl = S.grid[a] + 1;
+    S.grid[b] = nl; S.grid[a] = 0;
+    S.score += nl * 10;
+    save(); renderUI(b);
+  } else {
+    const tmp = S.grid[b]; S.grid[b] = S.grid[a]; S.grid[a] = tmp;
+    save(); renderGrid();
+  }
+}
+
+/* UI 렌더 */
+const gridEl = document.getElementById('grid');
+const tipEl = document.getElementById('tip');
+function renderGrid(popIdx = -1) {
+  gridEl.innerHTML = '';
+  S.grid.forEach((lv, i) => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (lv > 0 ? ' has' : '') + (i === selIdx ? ' sel' : '') + (i === popIdx ? ' pop' : '');
+    if (lv > 0) {
+      c.style.borderColor = dinoColor(lv);
+      c.innerHTML = `<span class="em">${dinoEmoji(lv)}</span><span class="lv">Lv.${lv}</span>`;
+      c.draggable = true;
+      c.ondragstart = () => { dragIdx = i; };
+      c.onmouseenter = e => showTip(lv, e);
+      c.onmousemove = e => moveTip(e);
+      c.onmouseleave = () => tipEl.style.display = 'none';
+      c.oncontextmenu = e => {
+        e.preventDefault();
+        const st = calcStats(lv);
+        S.gold += st.sell; S.grid[i] = 0;
+        tipEl.style.display = 'none';
+        save(); renderUI();
+      };
+    }
+    c.ondragover = e => e.preventDefault();
+    c.ondrop = e => { e.preventDefault(); if (dragIdx !== -1) { mergeOrSwap(dragIdx, i); dragIdx = -1; } };
+    c.onclick = () => interactCell(i);
+    gridEl.appendChild(c);
+  });
+}
+
+function showTip(lv, e) {
+  const st = calcStats(lv);
+  tipEl.innerHTML = `<b style="color:var(--accent)">Lv.${lv} ${st.name}</b><br>공격력: ${st.atk.toLocaleString()} (치명타 ${Math.round(st.crit*100)}%)<br>공속: ${st.spd.toFixed(2)}/s · 사거리: ${st.range}<br>우클릭 판매: +${st.sell}G`;
+  tipEl.style.display = 'block';
+  moveTip(e);
+}
+function moveTip(e) { tipEl.style.left = Math.min(window.innerWidth - 230, e.clientX + 12) + 'px'; tipEl.style.top = (e.clientY - 10) + 'px'; }
+
+function renderUI(popIdx = -1) {
+  const jelly = S.theme === 'jelly';
+  document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('title-h1').textContent = jelly ? '🌟 별빛 젤리 머지 디펜스' : '🦕 다이노 머지 디펜스';
+  document.getElementById('btn-theme').textContent = jelly ? '✨ 젤리마을' : '🦕 공룡';
+  document.getElementById('p-gold').textContent = `💰 ${S.gold.toLocaleString()}`;
+  document.getElementById('p-wave').textContent = `⚔️ 웨이브 ${S.wave}/50`;
+  document.getElementById('p-score').textContent = `🏆 ${S.score.toLocaleString()}`;
+  document.getElementById('p-wall').textContent = `🏯 ${Math.max(0, Math.ceil(S.wallHp))}/${S.maxWall}`;
+  document.getElementById('btn-wave').disabled = waveActive || ended;
+  document.getElementById('egg-cost').textContent = `${S.eggCost.toLocaleString()}G`;
+  document.getElementById('btn-egg').disabled = S.gold < S.eggCost || !S.grid.includes(0);
+
+  document.getElementById('upg-list').innerHTML = UPGS.map(u => {
+    const lv = S.upg[u.id], cost = upgCost(u), max = lv >= 10;
+    return `<div class="upg"><div><b>${u.name} Lv.${lv}/10</b><span style="opacity:.75">${u.desc}</span></div>
+      <button class="btn" data-u="${u.id}" ${max || S.gold < cost ? 'disabled' : ''}>${max ? 'MAX' : cost + 'G'}</button></div>`;
+  }).join('');
+  document.querySelectorAll('.upg button').forEach(b => b.onclick = () => {
+    const u = UPGS.find(x => x.id === b.dataset.u), c = upgCost(u);
+    if (S.upg[u.id] >= 10 || S.gold < c) return;
+    S.gold -= c; S.upg[u.id]++; save(); renderUI();
+  });
+  renderGrid(popIdx);
+}
+
+/* 캔버스 루프 */
+const cv = document.getElementById('battle'), ctx = cv.getContext('2d');
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  if (ended) return;
+  if (waveActive) {
+    if (spawnQueue.length) {
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        const it = spawnQueue.shift(), def = ENEMIES_DEF[it.k];
+        enemies.push({ k: it.k, def, x: 860, y: PATH_Y + (Math.random() - 0.5) * 44, hp: it.hp, maxHp: it.hp, atkCd: 0 });
+        spawnT = Math.max(0.45, 1.4 - S.wave * 0.018);
+      }
+    } else if (!enemies.length) {
+      waveActive = false;
+      S.score += S.wave * 100;
+      save(); renderUI();
+      if (S.wave >= 50) showEnd(true);
+    }
+  }
+
+  // 공룡 자동 사격
+  for (let i = 0; i < GRID_N; i++) {
+    const lv = S.grid[i]; if (!lv) continue;
+    cds[i] -= dt;
+    if (cds[i] <= 0 && enemies.length) {
+      const st = calcStats(lv);
+      let target = null, bestX = 9999;
+      for (const e of enemies) {
+        if (e.x - WALL_X <= st.range && e.x < bestX) { bestX = e.x; target = e; }
+      }
+      if (target) {
+        cds[i] = 1 / st.spd;
+        const crit = Math.random() < st.crit;
+        orbs.push({
+          x: WALL_X + 12, y: PATH_Y + ((i % 6) - 2.5) * 14,
+          target, dmg: crit ? st.atk * 2 : st.atk, crit, c: dinoColor(lv)
+        });
+      }
+    }
+  }
+
+  // 투사체
+  for (let i = orbs.length - 1; i >= 0; i--) {
+    const o = orbs[i];
+    if (!enemies.includes(o.target)) { orbs.splice(i, 1); continue; }
+    const dx = o.target.x - o.x, dy = o.target.y - o.y, d = Math.hypot(dx, dy);
+    if (d < 16) {
+      o.target.hp -= o.dmg;
+      fx.push({ x: o.target.x, y: o.target.y - 14, txt: (o.crit ? '💥' : '') + o.dmg, c: o.crit ? '#ffd166' : '#fff', t: 0.6 });
+      if (o.target.hp <= 0) {
+        const idx = enemies.indexOf(o.target);
+        if (idx !== -1) {
+          const g = Math.round(o.target.def.rew * (1 + S.upg.gold * 0.12));
+          S.gold += g; S.score += o.target.def.rew * 3;
+          enemies.splice(idx, 1);
+          renderUI();
+        }
+      }
+      orbs.splice(i, 1);
+    } else {
+      o.x += (dx / d) * 400 * dt;
+      o.y += (dy / d) * 400 * dt;
+    }
+  }
+
+  // 적 이동 & 성벽 공격
+  for (const e of enemies) {
+    if (e.x > WALL_X + e.def.r + 6) {
+      e.x -= e.def.spd * dt;
+    } else {
+      e.atkCd -= dt;
+      if (e.atkCd <= 0) {
+        e.atkCd = 1.0;
+        S.wallHp -= e.def.dmg;
+        document.getElementById('p-wall').textContent = `🏯 ${Math.max(0, Math.ceil(S.wallHp))}/${S.maxWall}`;
+        if (S.wallHp <= 0) { showEnd(false); return; }
+      }
+    }
+  }
+
+  for (let i = fx.length - 1; i >= 0; i--) { fx[i].y -= 28 * dt; fx[i].t -= dt; if (fx[i].t <= 0) fx.splice(i, 1); }
+}
+
+function draw() {
+  const jelly = S.theme === 'jelly';
+  const sky = ctx.createLinearGradient(0, 0, 0, 110);
+  sky.addColorStop(0, jelly ? '#1a1b3d' : '#080f1a'); sky.addColorStop(1, jelly ? '#2c255e' : '#0d1f35');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, 840, 110);
+  ctx.fillStyle = jelly ? '#18163a' : '#060c10'; ctx.fillRect(0, 110, 840, 190);
+  ctx.fillStyle = jelly ? '#2a245c' : '#1a2d1a'; ctx.fillRect(WALL_X, PATH_Y - PATH_H / 2, 840 - WALL_X, PATH_H);
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(WALL_X, PATH_Y); ctx.lineTo(840, PATH_Y); ctx.stroke(); ctx.setLineDash([]);
+
+  // 성벽
+  ctx.fillStyle = jelly ? '#56479e' : '#546e7a'; ctx.fillRect(WALL_X - 18, 90, 22, 140);
+  ctx.fillStyle = '#222'; ctx.fillRect(14, 72, 76, 10);
+  ctx.fillStyle = S.wallHp > 600 ? '#52d681' : '#ff5964'; ctx.fillRect(14, 72, 76 * Math.max(0, S.wallHp / S.maxWall), 10);
+
+  // 상위 6마리 수비 공룡 표시
+  const top6 = S.grid.filter(v => v > 0).sort((a, b) => b - a).slice(0, 6);
+  ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  top6.forEach((lv, i) => {
+    const x = 34 + (i % 2) * 32, y = 115 + Math.floor(i / 2) * 38;
+    ctx.fillText(dinoEmoji(lv), x, y);
+  });
+
+  // 적
+  for (const e of enemies) {
+    ctx.fillStyle = e.def.c; ctx.beginPath(); ctx.arc(e.x, e.y, e.def.r, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `${Math.round(e.def.r * 1.2)}px sans-serif`; ctx.fillText(e.def.em, e.x, e.y);
+    const bw = e.def.r * 2.2;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - bw / 2, e.y - e.def.r - 9, bw, 5);
+    ctx.fillStyle = '#ff5964'; ctx.fillRect(e.x - bw / 2, e.y - e.def.r - 9, bw * Math.max(0, e.hp / e.maxHp), 5);
+  }
+
+  // 투사체
+  for (const o of orbs) {
+    ctx.fillStyle = o.crit ? '#ffd166' : o.c;
+    ctx.beginPath(); ctx.arc(o.x, o.y, o.crit ? 7 : 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 데미지 텍스트
+  ctx.font = 'bold 12px sans-serif';
+  for (const f of fx) { ctx.fillStyle = f.c; ctx.fillText(f.txt, f.x, f.y); }
+}
+
+function showEnd(win) {
+  ended = true; waveActive = false;
+  document.getElementById('end-t').textContent = win ? '🏆 50웨이브 완벽 방어!' : '💀 성벽이 무너졌습니다';
+  document.getElementById('end-d').textContent = `도달 웨이브: ${S.wave}/50 · 최종 점수: ${S.score.toLocaleString()}`;
+  document.getElementById('m-end').classList.add('on');
+}
+
+document.getElementById('btn-wave').onclick = startWave;
+document.getElementById('btn-egg').onclick = buyEgg;
+document.getElementById('btn-theme').onclick = () => { S.theme = S.theme === 'original' ? 'jelly' : 'original'; save(); renderUI(); };
+document.getElementById('end-re').onclick = () => {
+  const th = S.theme; S = defaultState(); S.theme = th;
+  enemies = []; orbs = []; fx = []; waveActive = false; ended = false;
+  document.getElementById('m-end').classList.remove('on');
+  save(); renderUI();
+};
+
+setInterval(save, 30000);
+renderUI();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

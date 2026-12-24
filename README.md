@@ -21,6 +21,9 @@
 | 심해의 진화 (고대 바다 75종 · 10단계 진화 · 테마 스위칭) | [abyss-evolution/](abyss-evolution/) |
 | 고양이의 하루 (숨은그림찾기 · 5챕터 · 테마 스위칭) | [cat-day/](cat-day/) |
 | 다이노 마작 월드 (26스테이지 상하이 마작 · 공룡 도감 · 테마 스위칭) | [dino-mahjong-world/](dino-mahjong-world/) |
+| 다이노 머지 디펜스 (50웨이브 머지 타워 디펜스 · 테마 스위칭) | [dino-merge-defense/](dino-merge-defense/) |
+| 공룡 상하이 마작 (3난이도 상하이 짝 맞추기 · 테마 스위칭) | [dino-shanghai-mahjong/](dino-shanghai-mahjong/) |
+| 공룡 머지 배틀 (실시간 AI 머지 배틀 · 테마 스위칭) | [dino-merge-battle/](dino-merge-battle/) |
 
 젤리 마을 세계관(캐릭터 이름·색·그림 규칙)은 [docs/WORLD.md](docs/WORLD.md)에 있습니다.
 

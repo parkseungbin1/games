@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>공룡 머지 배틀 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--bg:#080818;--panel:#131332;--line:#2d2d66;--text:#f2f4ff;--accent:#ffd166;--p:#4ade80;--a:#fb7185}
+body.theme-jelly{--bg:#151630;--panel:#221f4a;--line:#4a428f;--text:#fff5fb;--accent:#ffb3d1;--p:#8df0d4;--a:#ff8fab}
+html,body{min-height:100%;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:radial-gradient(circle at 20% 10%,#1d174a,var(--bg) 55%);color:var(--text);overflow-x:hidden}
+canvas#ptc{position:fixed;inset:0;pointer-events:none;z-index:40}
+.wrap{max-width:1120px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:2}
+
+.head{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+@media(max-width:740px){.head{grid-template-columns:1fr}}
+.side-st{display:flex;flex-direction:column;gap:5px}
+.hp-bar{height:16px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid var(--line);overflow:hidden;position:relative}
+.hp-fill{height:100%;transition:width .25s}
+.hp-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.mid-ctrl{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:190px}
+.cd-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.cd-fill{height:100%;background:linear-gradient(90deg,#ffd166,#ff5964);transition:width .1s}
+.btn{border:none;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn-atk{background:linear-gradient(180deg,#ff6b81,#d62845);color:#fff;font-size:14px;padding:8px 18px}
+.btn-atk:disabled{opacity:.45;cursor:not-allowed}
+.btn-dark{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
+
+.arena{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+@media(max-width:860px){.arena{grid-template-columns:1fr}}
+.board-wrap{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.board-wrap.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,3px)}50%{transform:translate(7px,-3px)}75%{transform:translate(-4px,2px)}}
+.b-head{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.cell{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,box-shadow .15s}
+.cell.sel{transform:scale(1.08);box-shadow:0 0 0 2.5px #ffd166,0 0 14px #ffd166}
+.cell.pop{animation:pop .25s}
+@keyframes pop{0%{transform:scale(.5)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
+.cell .em{font-size:clamp(16px,2.5vw,24px);line-height:1}
+.cell .lv{font-size:9.5px;font-weight:900;margin-top:1px}
+.vs{font-size:28px;font-weight:900;color:var(--accent);text-shadow:0 0 16px rgba(255,209,102,.6);text-align:center}
+
+.ov{position:fixed;inset:0;background:rgba(6,6,20,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.on{display:flex}
+.ov-box{background:var(--panel);border:2px solid var(--accent);border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<canvas id="ptc"></canvas>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h1 id="t-h1" style="font-size:18px">⚔️ 공룡 머지 배틀</h1>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-dark" id="btn-theme">🦕 테마: 공룡</button>
+      <a class="btn btn-dark" href="../index.html">← 별빛 아케이드</a>
+    </div>
+  </div>
+
+  <div class="head">
+    <div class="side-st">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900"><span>🧑 플레이어</span><span id="p-sc">점수 0</span></div>
+      <div class="hp-bar"><div class="hp-fill" id="p-hp-f" style="width:100%;background:var(--p)"></div><div class="hp-txt" id="p-hp-t">100 / 100</div></div>
+    </div>
+    <div class="mid-ctrl">
+      <div style="font-size:11.5px;font-weight:800" id="bat-txt">⚔️ 자동 배틀 20초</div>
+      <div class="cd-bar"><div class="cd-fill" id="bat-f" style="width:0%"></div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-atk" id="btn-atk">⚔️ 공격!</button>
+        <span style="font-size:11.5px;opacity:.85" id="sp-txt">🥚 5초</span>
+      </div>
+    </div>
+    <div class="side-st">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:900"><span>🤖 AI 상대</span><span id="a-sc">점수 0</span></div>
+      <div class="hp-bar"><div class="hp-fill" id="a-hp-f" style="width:100%;background:var(--a)"></div><div class="hp-txt" id="a-hp-t">100 / 100</div></div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div class="board-wrap" id="p-wrap">
+      <div class="b-head"><span id="p-lbl">내 공룡</span><span id="p-pow" style="color:var(--p)">전투력 0</span></div>
+      <div class="grid" id="p-grid"></div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="board-wrap" id="a-wrap">
+      <div class="b-head"><span id="a-lbl">AI 공룡</span><span id="a-pow" style="color:var(--a)">전투력 0</span></div>
+      <div class="grid" id="a-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-msg"><div class="ov-box" id="ov-body"></div></div>
+
+<script>
+(() => {
+'use strict';
+const N = 48, MAX_HP = 100, SPAWN_MS = 5000, AI_MS = 2000, BATTLE_MS = 20000, ATK_CD_MS = 8000;
+const ERAS = ['알과 새끼의 시대','청소년의 시대','성인의 시대','거인의 시대','전설의 시대'];
+const EM_ORG = ['🥚','🐣','🦎','🦖','🦕','🐊','🦅','🪨','👑','🔥','👹','🌟','🐲'];
+const EM_JEL = ['🥚','🍬','🍓','🍇','🍈','🍋','🫐','🍑','🧁','✨','💖','🌟','👑'];
+
+function tierPower(lv) { return lv <= 0 ? 0 : Math.round(lv * lv * 6.8 + lv); }
+function tierEmoji(lv) {
+  const arr = theme === 'jelly' ? EM_JEL : EM_ORG;
+  if (lv >= 50) return arr[arr.length - 1];
+  return arr[Math.min(arr.length - 2, Math.floor((lv - 1) / 4))];
+}
+function tierColor(lv) { return `hsl(${(lv * 31) % 360}, 75%, 56%)`; }
+
+let theme = 'original';
+let pBoard, aBoard, pHp, aHp, pSc, aSc, selIdx, spawnAcc, aiAcc, batAcc, atkCd, ended;
+
+/* 파티클 캔버스 */
+const pcv = document.getElementById('ptc'), pctx = pcv.getContext('2d');
+let ptcs = [];
+function resizeP() { pcv.width = window.innerWidth; pcv.height = window.innerHeight; }
+window.addEventListener('resize', resizeP); resizeP();
+function burst(x, y, c, n = 26) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, s = 80 + Math.random() * 220;
+    ptcs.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, life: 0.7 });
+  }
+}
+
+function init() {
+  pBoard = Array(N).fill(0); aBoard = Array(N).fill(0);
+  for (let i = 0; i < 3; i++) { spawnEgg(pBoard); spawnEgg(aBoard); }
+  pHp = MAX_HP; aHp = MAX_HP; pSc = 0; aSc = 0;
+  selIdx = -1; spawnAcc = 0; aiAcc = 0; batAcc = 0; atkCd = 0; ended = false;
+  document.getElementById('ov-msg').classList.remove('on');
+  renderAll();
+}
+
+function spawnEgg(b) {
+  const emp = []; b.forEach((v, i) => { if (v === 0) emp.push(i); });
+  if (!emp.length) return;
+  b[emp[Math.floor(Math.random() * emp.length)]] = 1;
+}
+
+function boardPower(b) { return b.reduce((s, lv) => s + tierPower(lv), 0); }
+
+function onPlayerClick(i, ev) {
+  if (ended) return;
+  if (pBoard[i] === 0) { selIdx = -1; renderBoards(); return; }
+  if (selIdx === -1) { selIdx = i; renderBoards(); return; }
+  if (selIdx === i) { selIdx = -1; renderBoards(); return; }
+  if (pBoard[selIdx] === pBoard[i] && pBoard[i] < 50) {
+    const nl = pBoard[i] + 1;
+    pBoard[i] = nl; pBoard[selIdx] = 0; selIdx = -1;
+    pSc += nl * 10;
+    burst(ev.clientX, ev.clientY, tierColor(nl), 28);
+    renderAll(i);
+    if (nl === 50) { finish('p_legendary'); return; }
+    if (nl % 5 === 0) showFlash(nl % 10 === 0 ? `🌟 시대 전환! Lv.${nl} (${ERAS[Math.floor((nl - 1) / 10)]})` : `⚡ 진화! Lv.${nl}`);
+  } else {
+    selIdx = i; renderBoards();
+  }
+}
+
+function aiStep() {
+  let bestLv = 0, pair = null;
+  const map = {};
+  aBoard.forEach((lv, i) => {
+    if (lv > 0 && lv < 50) {
+      if (map[lv] !== undefined && lv > bestLv) { bestLv = lv; pair = [map[lv], i]; }
+      else map[lv] = i;
+    }
+  });
+  if (pair) {
+    const nl = bestLv + 1;
+    aBoard[pair[1]] = nl; aBoard[pair[0]] = 0;
+    aSc += nl * 10;
+    renderAll(-1, pair[1]);
+    if (nl === 50) finish('a_legendary');
+  }
+}
+
+function runBattle() {
+  if (ended) return;
+  batAcc = 0;
+  const pp = boardPower(pBoard), ap = boardPower(aBoard);
+  const diff = Math.abs(pp - ap);
+  const dmg = Math.max(5, Math.min(30, Math.floor(diff / 800)));
+  let msg = '';
+  if (pp > ap) {
+    aHp = Math.max(0, aHp - dmg);
+    msg = `⚔️ 공격 성공! AI에게 -${dmg} 피해`;
+    shake('a-wrap'); burst(window.innerWidth * 0.72, window.innerHeight * 0.45, '#4ade80', 36);
+  } else if (ap > pp) {
+    pHp = Math.max(0, pHp - dmg);
+    msg = `💀 방어 실패! 내 HP -${dmg}`;
+    shake('p-wrap'); burst(window.innerWidth * 0.28, window.innerHeight * 0.45, '#fb7185', 36);
+  } else {
+    pHp = Math.max(0, pHp - 3); aHp = Math.max(0, aHp - 3);
+    msg = `🤝 무승부! 양쪽 -3 피해`;
+  }
+  renderAll();
+  if (pHp <= 0 && aHp <= 0) finish('draw');
+  else if (aHp <= 0) finish('p_won');
+  else if (pHp <= 0) finish('p_lost');
+  else showFlash(msg);
+}
+
+function shake(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+}
+function showFlash(txt) {
+  const ov = document.getElementById('ov-msg');
+  document.getElementById('ov-body').innerHTML = `<h2 style="color:var(--accent)">${txt}</h2>`;
+  ov.classList.add('on');
+  clearTimeout(ov._t); ov._t = setTimeout(() => { if (!ended) ov.classList.remove('on'); }, 1350);
+}
+function finish(res) {
+  ended = true;
+  const map = {
+    p_won: ['🏆 승리!', 'AI의 체력을 모두 깎았습니다!'],
+    p_lost: ['💀 패배!', 'AI의 공격에 버티지 못했습니다.'],
+    draw: ['🤝 무승부!', '동시에 쓰러졌습니다!'],
+    p_legendary: ['👑 전설 달성!', 'Lv.50 용왕 공룡을 완성해 즉시 승리했습니다!'],
+    a_legendary: ['😱 AI 전설 달성!', 'AI가 먼저 Lv.50을 완성했습니다!']
+  };
+  document.getElementById('ov-body').innerHTML = `<h2>${map[res][0]}</h2><p>${map[res][1]}</p>
+    <p style="font-size:13px;opacity:.85">내 점수 ${pSc} · AI 점수 ${aSc}</p>
+    <button class="btn btn-atk" id="re-btn" style="justify-content:center">다시 대결하기</button>`;
+  document.getElementById('ov-msg').classList.add('on');
+  document.getElementById('re-btn').onclick = init;
+}
+
+function renderBoards(pPop = -1, aPop = -1) {
+  const pg = document.getElementById('p-grid'), ag = document.getElementById('a-grid');
+  pg.innerHTML = ''; ag.innerHTML = '';
+  pBoard.forEach((lv, i) => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (i === selIdx ? ' sel' : '') + (i === pPop ? ' pop' : '');
+    if (lv > 0) {
+      const col = tierColor(lv);
+      c.style.borderColor = col; c.style.background = `rgba(255,255,255,.08)`;
+      c.innerHTML = `<span class="em">${tierEmoji(lv)}</span><span class="lv" style="color:${col}">Lv.${lv}</span>`;
+    }
+    c.onclick = e => onPlayerClick(i, e);
+    pg.appendChild(c);
+  });
+  aBoard.forEach((lv, i) => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (i === aPop ? ' pop' : '');
+    if (lv > 0) {
+      const col = tierColor(lv);
+      c.style.borderColor = col; c.style.background = `rgba(255,255,255,.07)`;
+      c.innerHTML = `<span class="em">${tierEmoji(lv)}</span><span class="lv" style="color:${col}">Lv.${lv}</span>`;
+    }
+    ag.appendChild(c);
+  });
+}
+
+function renderAll(pPop = -1, aPop = -1) {
+  const jelly = theme === 'jelly';
+  document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('t-h1').textContent = jelly ? '✨ 별빛 머지 배틀' : '⚔️ 공룡 머지 배틀';
+  document.getElementById('btn-theme').textContent = jelly ? '✨ 테마: 젤리마을' : '🦕 테마: 공룡';
+  document.getElementById('p-lbl').textContent = jelly ? '내 별빛 친구' : '내 공룡';
+  document.getElementById('a-lbl').textContent = jelly ? 'AI 별빛 친구' : 'AI 공룡';
+  document.getElementById('p-hp-f').style.width = `${pHp}%`;
+  document.getElementById('p-hp-t').textContent = `${pHp} / ${MAX_HP}`;
+  document.getElementById('a-hp-f').style.width = `${aHp}%`;
+  document.getElementById('a-hp-t').textContent = `${aHp} / ${MAX_HP}`;
+  document.getElementById('p-sc').textContent = `점수 ${pSc}`;
+  document.getElementById('a-sc').textContent = `점수 ${aSc}`;
+  document.getElementById('p-pow').textContent = `전투력 ${boardPower(pBoard).toLocaleString()}`;
+  document.getElementById('a-pow').textContent = `전투력 ${boardPower(aBoard).toLocaleString()}`;
+  renderBoards(pPop, aPop);
+}
+
+document.getElementById('btn-atk').onclick = () => {
+  if (ended || atkCd > 0) return;
+  atkCd = ATK_CD_MS;
+  runBattle();
+};
+document.getElementById('btn-theme').onclick = () => {
+  theme = theme === 'original' ? 'jelly' : 'original';
+  renderAll();
+};
+
+let last = performance.now();
+function loop(now) {
+  const ms = Math.min(50, now - last); last = now;
+  const dt = ms / 1000;
+  if (!ended) {
+    spawnAcc += ms; aiAcc += ms; batAcc += ms;
+    if (atkCd > 0) atkCd = Math.max(0, atkCd - ms);
+    if (spawnAcc >= SPAWN_MS) { spawnAcc -= SPAWN_MS; spawnEgg(pBoard); spawnEgg(aBoard); renderAll(); }
+    if (aiAcc >= AI_MS) { aiAcc -= AI_MS; aiStep(); }
+    if (batAcc >= BATTLE_MS) runBattle();
+
+    document.getElementById('bat-txt').textContent = `⚔️ 자동 배틀 ${Math.ceil((BATTLE_MS - batAcc) / 1000)}초`;
+    document.getElementById('bat-f').style.width = `${(batAcc / BATTLE_MS) * 100}%`;
+    document.getElementById('sp-txt').textContent = `🥚 ${Math.ceil((SPAWN_MS - spawnAcc) / 1000)}초`;
+    const ab = document.getElementById('btn-atk');
+    ab.disabled = atkCd > 0;
+    ab.textContent = atkCd > 0 ? `⚔️ 쿨타임 ${Math.ceil(atkCd / 1000)}초` : '⚔️ 공격!';
+  }
+  pctx.clearRect(0, 0, pcv.width, pcv.height);
+  for (let i = ptcs.length - 1; i >= 0; i--) {
+    const p = ptcs[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt;
+    pctx.globalAlpha = Math.max(0, p.life / 0.7);
+    pctx.fillStyle = p.c; pctx.beginPath(); pctx.arc(p.x, p.y, 4, 0, 6.28); pctx.fill();
+    if (p.life <= 0) ptcs.splice(i, 1);
+  }
+  pctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+
+init();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
