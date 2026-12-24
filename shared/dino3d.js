@@ -285,6 +285,12 @@ window.Dino3D = (() => {
       anim.neck.add(star);
     }
 
+    root.traverse(obj => {
+      if (obj.isMesh && obj !== shadow) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
     root.userData.dinoAnim = anim;
     return root;
   }
