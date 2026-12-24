@@ -610,11 +610,34 @@ function playAnim(root, name) {
 
 function animateCuteDino(root, dt, stateName) {
   const a = root.userData.anim; if (!a) return;
-  if (a.mixer) {
+  if (a.mixer && a.actions && a.actions.idle) {
     playAnim(root, stateName);
     a.mixer.update(dt);
   } else {
-    a.rig.position.y = stateName !== 'idle' ? Math.abs(Math.sin(performance.now() * 0.01)) * 0.14 : 0;
+    // TRELLIS 클레이 3D 메쉬용 생동감 넘치는 3D 바운스·뒤뚱뒤뚱·공격 돌진 애니메이션!
+    const t = performance.now() / 1000;
+    const r = a.rig;
+    const bs = a.baseScale || 1;
+    if (stateName === 'attack') {
+      r.position.y = 0.18;
+      r.rotation.x = 0.28; r.rotation.z = Math.sin(t * 24) * 0.14;
+      r.scale.set(bs * 0.95, bs * 0.92, bs * 1.14);
+    } else if (stateName === 'jump') {
+      r.rotation.x = -0.15; r.rotation.z = 0;
+      r.scale.set(bs * 0.88, bs * 1.18, bs * 0.88);
+    } else if (stateName === 'run' || stateName === 'walk') {
+      const spd = stateName === 'run' ? 14 : 9;
+      const hop = Math.abs(Math.sin(t * spd));
+      r.position.y = hop * (stateName === 'run' ? 0.32 : 0.18);
+      r.rotation.x = stateName === 'run' ? 0.12 : 0.05;
+      r.rotation.z = Math.sin(t * spd) * 0.13;
+      const sq = Math.sin(t * spd * 2) * 0.07;
+      r.scale.set(bs * (1 - sq), bs * (1 + sq), bs * (1 - sq * 0.5));
+    } else {
+      const br = Math.sin(t * 3.2) * 0.03;
+      r.position.y = 0; r.rotation.x *= 0.85; r.rotation.z *= 0.85;
+      r.scale.set(bs * (1 - br * 0.5), bs * (1 + br), bs * (1 - br * 0.5));
+    }
   }
 }
 
@@ -625,6 +648,7 @@ function buildHunter(dinoIdx, forceStage) {
   const g = makeCuteDino(d[1], d[3], jelly, idx);
   const rig = g.userData.anim.rig;
   rig.scale.setScalar(evo.scale);
+  g.userData.anim.baseScale = evo.scale;
 
   let aura = null, orbs = null;
   if (evo.stage >= 2) {
@@ -648,16 +672,19 @@ function buildHunter(dinoIdx, forceStage) {
     g.add(orbs);
   }
 
-  // 3D 뼈다귀 고기 몽둥이 + 무지개 궤적 추적 앵커
+  // 3D 무기 + 무지개 궤적 추적 앵커 (기본 고기 몽둥이를 이미 들고 있는 클레이 티라노는 중복 메쉬 숨김)
   const wepPivot = new THREE.Group(); wepPivot.position.set(0.88, 1.35, 0.42);
   wepPivot.rotation.set(-0.92, 0, -0.24);
-  const boneMat = makeClay(0xfff5dc, 0.72);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.1, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.5;
-  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), makeClay(w.col, 0.65)); meat.scale.set(0.95, 0.95, 1.32); meat.position.z = 1.38; meat.castShadow = true;
-  const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip })); cut.rotation.x = Math.PI / 2; cut.position.z = 2.0;
+  if (!(glbKeyFor(d[1]) === 'Trex' && SAVE.wep === 0)) {
+    const boneMat = makeClay(0xfff5dc, 0.72);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.1, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.5;
+    const meat = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), makeClay(w.col, 0.65)); meat.scale.set(0.95, 0.95, 1.32); meat.position.z = 1.38; meat.castShadow = true;
+    const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip })); cut.rotation.x = Math.PI / 2; cut.position.z = 2.0;
+    wepPivot.add(handle, meat, cut);
+  }
   const wBase = new THREE.Object3D(); wBase.position.set(0, 0, 0.4);
   const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 2.25);
-  wepPivot.add(handle, meat, cut, wBase, wTip); rig.add(wepPivot);
+  wepPivot.add(wBase, wTip); rig.add(wepPivot);
   g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
 }
