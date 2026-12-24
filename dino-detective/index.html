@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>공룡 탐정단 · 별빛 아케이드</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--bg:#dff5e1;--card:#fffdf6;--ink:#3b2f24;--accent:#ffb703;--mint:#2ec4b6;--line:#d8cbb8;--danger:#e63946}
+body.theme-jelly{--bg:#151630;--card:#23204a;--ink:#f5f0ff;--accent:#ffb3d1;--mint:#8df0d4;--line:#4a428c;--danger:#ff6b8b}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow-y:auto;z-index:20}
+.scr.on{display:flex}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.btn{border:none;border-radius:14px;padding:10px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn-main{background:linear-gradient(180deg,#ffd166,#f4a261);color:#3a1d00}
+.btn-mint{background:var(--mint);color:#0f2e2b}
+.btn-red{background:var(--danger);color:#fff}
+.btn-dark{background:rgba(120,130,150,.18);color:var(--ink);border:1.5px solid var(--line)}
+.opts{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.opt{border:2px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;font-size:12.5px;font-weight:900;background:transparent;color:var(--ink)}
+.opt.on{border-color:var(--mint);background:rgba(46,196,182,.2)}
+
+/* 플레이 화면 */
+#scr-play{padding:0;justify-content:space-between;background:linear-gradient(180deg,#bdeaff 0%,#dff5e1 45%,#a8e0b0 100%)}
+body.theme-jelly #scr-play{background:linear-gradient(180deg,#1a1b3d,#101229)}
+.top-hud{width:100%;padding:8px 12px;background:rgba(255,253,246,.88);border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;z-index:5}
+body.theme-jelly .top-hud{background:rgba(26,23,58,.9)}
+.track{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900}
+.track-bar{width:110px;height:10px;border-radius:999px;background:rgba(0,0,0,.15);overflow:hidden}
+.track-fill{height:100%;background:#e63946;transition:width .3s}
+
+.mid-wrap{flex:1;width:100%;display:grid;grid-template-columns:190px 1fr;gap:10px;padding:10px;min-height:0;overflow:hidden}
+@media(max-width:740px){.mid-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.clue-rail{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
+.clue-slot{background:rgba(120,130,150,.1);border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:800;display:flex;justify-content:space-between}
+.clue-slot.yes{border-color:#2ec4b6;background:rgba(46,196,182,.18)}
+.clue-slot.no{border-color:#e63946;background:rgba(230,57,70,.14)}
+
+.board-canvas-wrap{background:rgba(255,255,255,.38);border:2px solid var(--line);border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+body.theme-jelly .board-canvas-wrap{background:rgba(20,18,48,.55)}
+canvas#bd{width:100%;height:100%;display:block;cursor:pointer}
+
+.dock{width:100%;padding:10px 14px;background:rgba(255,253,246,.92);border-top:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;z-index:5}
+body.theme-jelly .dock{background:rgba(26,23,58,.92)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal-bg.on{display:flex}
+.sus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:56vh;overflow-y:auto;text-align:left}
+.sus-c{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px;cursor:pointer;font-size:11.5px;display:flex;flex-direction:column;gap:4px;transition:opacity .2s}
+.sus-c.out{opacity:.38;text-decoration:line-through}
+</style>
+</head>
+<body>
+<div id="scr-title" class="scr on">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <a class="btn btn-dark" href="../index.html" style="padding:7px 12px;font-size:12px">← 별빛 아케이드</a>
+      <button class="btn btn-dark" id="btn-theme" style="padding:7px 12px;font-size:12px">🔍 테마: 공룡 탐정단</button>
+    </div>
+    <h1 id="t-h1" style="font-size:28px">🔍 공룡 탐정단</h1>
+    <p style="font-size:13px;opacity:.85">사라진 공룡 알의 범인을 찾아라! 주사위를 굴려 단서를 모으고 범인이 열기구로 도망가기 전에 지목하세요.</p>
+    <div style="font-size:12.5px;font-weight:900">난이도</div>
+    <div class="opts" id="d-opts">
+      <button class="opt on" data-d="easy">🌱 쉬움 (6명·3단서·14턴)</button>
+      <button class="opt" data-d="normal">🌳 보통 (8명·4단서·12턴)</button>
+      <button class="opt" data-d="hard">🌋 어려움 (12명·5단서·11턴)</button>
+    </div>
+    <div style="font-size:12.5px;font-weight:900">자동 추리 (안 맞는 용의자 자동 제외)</div>
+    <div class="opts" id="a-opts">
+      <button class="opt on" data-a="1">✅ 켜기</button>
+      <button class="opt" data-a="0">✋ 끄기 (직접 추리)</button>
+    </div>
+    <div id="t-prog" style="font-size:12.5px;font-weight:800;opacity:.85">🏅 해결한 사건 0 · 🪙 0</div>
+    <button class="btn btn-main" id="btn-go" style="font-size:16px">🔍 새 사건 시작</button>
+  </div>
+</div>
+
+<div id="scr-play" class="scr">
+  <div class="top-hud">
+    <button class="btn btn-dark" id="btn-home" style="padding:6px 12px;font-size:12px">🏠</button>
+    <b id="h-case">🥚 사라진 공룡 알</b>
+    <span id="h-turn" style="font-weight:900;color:var(--danger)">⏳ 남은 턴 14</span>
+    <div class="track">🦹 <div class="track-bar"><div class="track-fill" id="thief-f" style="width:0%"></div></div> 🎈</div>
+    <span id="h-clue" style="font-weight:900">🔎 단서 0/3</span>
+  </div>
+  <div class="mid-wrap">
+    <div class="clue-rail">
+      <b style="font-size:13px">🔎 확보한 단서</b>
+      <div id="clue-list"></div>
+      <div id="rem-sus" style="margin-top:auto;font-size:12.5px;font-weight:900;color:var(--mint)">🦕 남은 용의자 6마리</div>
+    </div>
+    <div class="board-canvas-wrap">
+      <canvas id="bd"></canvas>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="btn btn-mint" id="b-board">📋 추리판</button>
+    <button class="btn btn-main" id="b-roll" style="font-size:16px;padding:11px 24px">🎲 주사위 굴리기</button>
+    <button class="btn btn-red" id="b-accuse">👉 범인 지목</button>
+    <span id="b-msg" style="font-size:13px;font-weight:900">주사위를 굴려 🔍 조사 칸으로 이동하세요!</span>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-sus">
+  <div class="panel" style="max-width:680px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="ms-title">📋 추리판</h2>
+      <button class="btn btn-dark" id="ms-close" style="padding:6px 14px">닫기</button>
+    </div>
+    <div class="sus-grid" id="sus-grid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-end">
+  <div class="panel" style="max-width:420px">
+    <h2 id="e-t">사건 해결!</h2>
+    <p id="e-d"></p>
+    <button class="btn btn-main" id="e-re">새 사건 풀기</button>
+    <button class="btn btn-dark" id="e-hm">메인으로</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const SAVE_KEY = 'dino_detective_v1';
+let SAVE = { theme:'original', solved:0, coins:0 };
+try { const r = localStorage.getItem(SAVE_KEY); if (r) SAVE = Object.assign(SAVE, JSON.parse(r)); } catch (e) {}
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
+
+const CASES = ['🥚 사라진 공룡 알','🍌 사라진 바나나','💎 빛나는 별 보석','🎂 사라진 생일 케이크'];
+const TRAITS = [
+  ['meat','🍖 육식'],['horn','🦄 뿔'],['crest','🪁 등 장식'],['neck','🦒 긴 목'],
+  ['club','🔨 꼬리 곤봉'],['glasses','👓 안경'],['hat','👒 모자'],['scarf','🧣 목도리'],
+  ['bag','🎒 가방'],['water','💧 물 좋아함'],['night','🌙 밤 활동']
+];
+const NAMES = [
+  ['호두 알로사우루스','🦖'],['보리 티라노','🦖'],['포포 스테고','🦎'],['콩이 트리케라','🦕'],
+  ['두부 브라키오','🦒'],['망고 안킬로','🐢'],['토리 랩터','🐊'],['별이 스피노','🐉'],
+  ['모찌 파라','🦌'],['밤이 익룡','🦅'],['구름 디플로','🐍'],['햇살 파키','🐏']
+];
+const DIFFS = { easy:{ sus:6, clues:3, turns:14 }, normal:{ sus:8, clues:4, turns:12 }, hard:{ sus:12, clues:5, turns:11 } };
+
+// 20칸 원형/구불 보드 (🔍 조사 칸 = 2, 6, 10, 14, 18)
+const TILES = Array.from({ length: 20 }, (_, i) => {
+  const a = (i / 20) * Math.PI * 2 - Math.PI / 2;
+  return { i, nx: 0.5 + Math.cos(a) * 0.37, ny: 0.5 + Math.sin(a) * 0.36, inv: i % 4 === 2 };
+});
+
+let diff = 'easy', autoElim = true;
+let suspects = [], culprit = null, revealed = [], pos = 0, turns = 14, maxTurns = 14, roll = 0, choices = [], ended = false;
+
+function startCase() {
+  const cfg = DIFFS[diff];
+  maxTurns = turns = cfg.turns; pos = 0; roll = 0; choices = []; revealed = []; ended = false;
+  // 용의자 생성 (중복 없는 특성 조합)
+  const pool = NAMES.slice(0, cfg.sus);
+  suspects = pool.map(([name, em], idx) => {
+    const tr = {};
+    TRAITS.forEach(([k]) => tr[k] = ((idx * 7 + k.length * 3 + Math.floor(Math.random() * 2)) % 2) === 0);
+    return { id: idx, name, em, traits: tr, out: false };
+  });
+  culprit = suspects[Math.floor(Math.random() * suspects.length)];
+  document.getElementById('h-case').textContent = CASES[Math.floor(Math.random() * CASES.length)];
+  document.getElementById('scr-title').classList.remove('on');
+  document.getElementById('scr-play').classList.add('on');
+  setMsg('주사위를 굴려 🔍 조사 칸으로 이동하세요!');
+  updateUI(); drawBoard();
+}
+
+function setMsg(m) { document.getElementById('b-msg').textContent = m; }
+
+function rollDice() {
+  if (ended || roll > 0) return;
+  roll = 1 + Math.floor(Math.random() * 6);
+  // 시계 / 반시계 방향 목적지 + 중간 🔍 칸 정지 가능
+  const set = new Set();
+  for (const dir of [1, -1]) {
+    for (let s = 1; s <= roll; s++) {
+      const idx = (pos + dir * s + 20) % 20;
+      if (s === roll || TILES[idx].inv) set.add(idx);
+    }
+  }
+  choices = [...set];
+  setMsg(`🎲 ${roll}이 나왔어요! 반짝이는 칸을 눌러 이동하세요.`);
+  drawBoard();
+}
+
+function moveTo(idx) {
+  if (!choices.includes(idx)) return;
+  pos = idx; roll = 0; choices = [];
+  turns--;
+  if (TILES[pos].inv) {
+    // 단서 해독
+    const unrev = TRAITS.filter(([k]) => !revealed.some(r => r.k === k));
+    if (unrev.length) {
+      const [k, label] = unrev[Math.floor(Math.random() * unrev.length)];
+      const has = !!culprit.traits[k];
+      revealed.push({ k, label, has });
+      if (autoElim) {
+        suspects.forEach(s => { if (!!s.traits[k] !== has) s.out = true; });
+      }
+      setMsg(`🔎 단서 발견! 범인은 [${label}] ${has ? '⭕ 있어요!' : '❌ 없어요!'}`);
+    } else setMsg('모든 단서를 이미 찾았어요! 범인을 지목하세요.');
+  } else {
+    setMsg('이동 완료! 다음 턴에 주사위를 굴리세요.');
+  }
+  updateUI(); drawBoard();
+  if (turns <= 0 && !ended) finishCase(false);
+}
+
+function openSusModal(accuseMode) {
+  document.getElementById('ms-title').textContent = accuseMode ? '👉 범인 지목 (클릭하여 지목!)' : '📋 추리판 (클릭하여 제외 표시)';
+  const g = document.getElementById('sus-grid');
+  g.innerHTML = suspects.map(s => {
+    const badges = TRAITS.filter(([k]) => s.traits[k]).slice(0, 5).map(([, lb]) => lb).join(' · ');
+    return `<div class="sus-c ${s.out ? 'out' : ''}" data-id="${s.id}">
+      <div style="font-size:26px">${s.em} <b style="font-size:13px">${s.name}</b></div>
+      <div style="opacity:.85;line-height:1.35">${badges}</div>
+      ${s.out ? '<b style="color:var(--danger)">❌ 범인 아님</b>' : ''}
+    </div>`;
+  }).join('');
+  g.querySelectorAll('.sus-c').forEach(el => el.onclick = () => {
+    const s = suspects[+el.dataset.id];
+    if (accuseMode) {
+      document.getElementById('m-sus').classList.remove('on');
+      if (s.id === culprit.id) finishCase(true);
+      else {
+        s.out = true; turns = Math.max(0, turns - 1);
+        setMsg(`❌ ${s.name}은(는) 범인이 아니었어요! (-1턴)`);
+        updateUI();
+        if (turns <= 0) finishCase(false);
+      }
+    } else {
+      s.out = !s.out; updateUI(); openSusModal(false);
+    }
+  });
+  document.getElementById('m-sus').classList.add('on');
+}
+
+function finishCase(win) {
+  ended = true;
+  if (win) { SAVE.solved++; SAVE.coins += 30 + turns * 5; persist(); }
+  document.getElementById('e-t').textContent = win ? '🎉 사건 해결! 범인 검거!' : '🎈 범인이 열기구로 도망쳤어요!';
+  document.getElementById('e-d').textContent = `진짜 범인은 [${culprit.em} ${culprit.name}] 였습니다! ${win ? `(+${30 + turns * 5} 코인)` : ''}`;
+  document.getElementById('m-end').classList.add('on');
+}
+
+function updateUI() {
+  const cfg = DIFFS[diff];
+  document.getElementById('h-turn').textContent = `⏳ 남은 턴 ${turns}`;
+  document.getElementById('thief-f').style.width = `${Math.min(100, ((maxTurns - turns) / maxTurns) * 100)}%`;
+  document.getElementById('h-clue').textContent = `🔎 단서 ${revealed.length}/${cfg.clues}`;
+  document.getElementById('clue-list').innerHTML = revealed.length
+    ? revealed.map(r => `<div class="clue-slot ${r.has ? 'yes' : 'no'}"><span>${r.label}</span><b>${r.has ? '⭕ 있음' : '❌ 없음'}</b></div>`).join('')
+    : '<div style="font-size:12px;opacity:.7">아직 조사한 단서가 없어요</div>';
+  const rem = suspects.filter(s => !s.out).length;
+  document.getElementById('rem-sus').textContent = `🦕 남은 용의자 ${rem}마리`;
+}
+
+const cv = document.getElementById('bd'), ctx = cv.getContext('2d');
+function drawBoard() {
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = r.width; cv.height = r.height;
+  const W = cv.width, H = cv.height;
+  const jelly = SAVE.theme === 'jelly';
+  ctx.clearRect(0, 0, W, H);
+
+  // 경로선
+  ctx.strokeStyle = jelly ? 'rgba(255,179,209,.35)' : 'rgba(130,110,80,.35)'; ctx.lineWidth = 10;
+  ctx.beginPath();
+  TILES.forEach((t, i) => { const x = t.nx * W, y = t.ny * H; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.closePath(); ctx.stroke();
+
+  // 중앙 랜드마크
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '44px sans-serif'; ctx.fillText(jelly ? '🌟' : '🎈', W * 0.5, H * 0.48);
+  ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = jelly ? '#ffb3d1' : '#3b2f24';
+  ctx.fillText(jelly ? '별빛 마을 광장' : '햇살 마을 광장', W * 0.5, H * 0.57);
+
+  // 칸 그리기
+  for (const t of TILES) {
+    const x = t.nx * W, y = t.ny * H, can = choices.includes(t.i);
+    ctx.fillStyle = can ? '#ffd166' : (t.inv ? '#ffe8a3' : (jelly ? '#2c2860' : '#fffdf6'));
+    ctx.strokeStyle = can ? '#e63946' : (t.inv ? '#ff9f1c' : '#b8a994');
+    ctx.lineWidth = can ? 4 : 2.5;
+    ctx.beginPath(); ctx.arc(x, y, can ? 24 : 20, 0, 6.28); ctx.fill(); ctx.stroke();
+    if (t.inv) { ctx.font = '18px sans-serif'; ctx.fillText('🔍', x, y); }
+  }
+  // 탐정 말
+  const pt = TILES[pos];
+  ctx.font = '32px sans-serif';
+  ctx.fillText(jelly ? '🐱' : '🦕', pt.nx * W, pt.ny * H - 18);
+}
+
+cv.onclick = e => {
+  if (!choices.length) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const idx of choices) {
+    const t = TILES[idx];
+    if (Math.hypot(t.nx * cv.width - x, t.ny * cv.height - y) < 30) { moveTo(idx); return; }
+  }
+};
+
+function applyTheme() {
+  const jelly = SAVE.theme === 'jelly';
+  document.body.classList.toggle('theme-jelly', jelly);
+  document.getElementById('t-h1').textContent = jelly ? '🌟 별빛 탐정단' : '🔍 공룡 탐정단';
+  document.getElementById('btn-theme').textContent = jelly ? '✨ 테마: 젤리마을' : '🔍 테마: 공룡 탐정단';
+  document.getElementById('t-prog').textContent = `🏅 해결한 사건 ${SAVE.solved} · 🪙 ${SAVE.coins}`;
+}
+
+document.querySelectorAll('#d-opts .opt').forEach(b => b.onclick = () => {
+  diff = b.dataset.d; document.querySelectorAll('#d-opts .opt').forEach(x => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('#a-opts .opt').forEach(b => b.onclick = () => {
+  autoElim = b.dataset.a === '1'; document.querySelectorAll('#a-opts .opt').forEach(x => x.classList.toggle('on', x === b));
+});
+document.getElementById('btn-theme').onclick = () => { SAVE.theme = SAVE.theme === 'original' ? 'jelly' : 'original'; persist(); applyTheme(); };
+document.getElementById('btn-go').onclick = startCase;
+document.getElementById('b-roll').onclick = rollDice;
+document.getElementById('b-board').onclick = () => openSusModal(false);
+document.getElementById('b-accuse').onclick = () => openSusModal(true);
+document.getElementById('ms-close').onclick = () => document.getElementById('m-sus').classList.remove('on');
+document.getElementById('e-re').onclick = () => { document.getElementById('m-end').classList.remove('on'); startCase(); };
+document.getElementById('e-hm').onclick = () => { document.getElementById('m-end').classList.remove('on'); document.getElementById('scr-play').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); applyTheme(); };
+document.getElementById('btn-home').onclick = () => { document.getElementById('scr-play').classList.remove('on'); document.getElementById('scr-title').classList.add('on'); applyTheme(); };
+window.addEventListener('resize', () => { if (document.getElementById('scr-play').classList.contains('on')) drawBoard(); });
+
+applyTheme();
+})();
+</script>
+</body>
+</html>
