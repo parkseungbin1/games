@@ -6,6 +6,7 @@
 <title>공룡한글 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#dff5e1;--card:#fffdf7;--ink:#2d3436;--accent:#ff9f1c;--mint:#2ec4b6;--line:#c9e4d2}
@@ -148,19 +149,9 @@ for (let i = 0; i < 36; i++) {
   }
 }
 
-function buildDino3D(hex) {
-  const g = new THREE.Group(), mat = new THREE.MeshPhongMaterial({ color: hex, shininess: 40 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 1.7), mat); body.position.y = 1.1; g.add(body);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 1.05), mat); head.position.set(0, 2.0, 0.85); g.add(head);
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.4, 6), mat); tail.rotation.x = -Math.PI / 2; tail.position.set(0, 1.1, -1.4); g.add(tail);
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.75, 0.4), mat); legL.position.set(-0.35, 0.38, 0.2);
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.75, 0.4), mat); legR.position.set(0.35, 0.38, 0.2);
-  g.add(legL, legR); g.userData = { legL, legR, tail };
-  [-0.3, 0.3].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0x16152c }));
-    eye.position.set(ex, 2.18, 1.38); g.add(eye);
-  });
-  return g;
+const SP_KINDS = ['trex','raptor','triceratops','stegosaurus','brachiosaurus','stegosaurus','triceratops','pteranodon','trex','triceratops','trex','brachiosaurus','raptor','raptor','raptor','stegosaurus','trex','triceratops','pteranodon','trex'];
+function buildDino3D(hex, idx = 0) {
+  return window.Dino3D.create({ species: SP_KINDS[idx % SP_KINDS.length], color: hex, jelly: SAVE.theme === 'jelly' });
 }
 
 function makeCubeMesh(ch, isTarget) {
@@ -192,9 +183,9 @@ function startPlay() {
   clearWorld();
   const d = ROSTER[SAVE.dino];
   player = { x:0, z:0, y:0, vy:0, rot:0, lv:1, exp:0, hp:110, maxHp:110, qCd:0, name:d[0], c:d[1] };
-  pMesh = buildDino3D(d[1]); scene.add(pMesh);
+  pMesh = buildDino3D(d[1], SAVE.dino); scene.add(pMesh);
   for (let i = 0; i < 4; i++) {
-    const bd = ROSTER[(SAVE.dino + i * 3 + 2) % ROSTER.length], m = buildDino3D(bd[1]);
+    const bIdx = (SAVE.dino + i * 3 + 2) % ROSTER.length, bd = ROSTER[bIdx], m = buildDino3D(bd[1], bIdx);
     const bx = (Math.random() - 0.5) * 50, bz = (Math.random() - 0.5) * 50; m.position.set(bx, 0, bz); scene.add(m);
     bots.push({ x:bx, z:bz, tx:bx, tz:bz, cd:1, mesh:m });
   }
@@ -258,8 +249,7 @@ function loop(now) {
 
     const sc = 0.9 + evoStage(player.lv) * 0.35;
     pMesh.scale.setScalar(sc); pMesh.position.set(player.x, player.y, player.z); pMesh.rotation.y = player.rot;
-    const sw = m > 0.1 ? Math.sin(now / 90) * 0.6 : 0;
-    pMesh.userData.legL.rotation.x = sw; pMesh.userData.legR.rotation.x = -sw; pMesh.userData.tail.rotation.y = Math.sin(now / 140) * 0.3;
+    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, dashing: !!keys['ShiftLeft'], biting: player.qCd > 3.4 });
 
     camera.position.lerp(new THREE.Vector3(player.x, 12 + sc * 3.5, player.z + 15 + sc * 4), Math.min(1, dt * 6));
     camera.lookAt(player.x, 1.5, player.z);
@@ -268,6 +258,7 @@ function loop(now) {
       b.cd -= dt; if (b.cd <= 0) { b.cd = 3; b.tx = (Math.random() - 0.5) * 80; b.tz = (Math.random() - 0.5) * 80; }
       const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz);
       if (d > 1) { b.x += dx / d * 7 * dt; b.z += dz / d * 7 * dt; b.mesh.position.set(b.x, 0, b.z); b.mesh.rotation.y = Math.atan2(dx, dz); }
+      window.Dino3D.animate(b.mesh, now / 1000 + 2, { moving: d > 1 });
     }
     for (let i = blocks.length - 1; i >= 0; i--) {
       const bl = blocks[i]; bl.mesh.rotation.y += dt * 1.4; bl.mesh.position.y = 1.4 + Math.sin(now / 350 + i) * 0.25;

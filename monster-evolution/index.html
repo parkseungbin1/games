@@ -6,6 +6,7 @@
 <title>몬스터 에볼루션 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#121926;--card:#1b263b;--ink:#f0f6ff;--accent:#ff9f1c;--line:#324a6d}
@@ -97,15 +98,9 @@ const groundMat = new THREE.MeshLambertMaterial({ color: 0x74c67a });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), groundMat);
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
-function buildKaiju(hex) {
-  const g = new THREE.Group(), mat = new THREE.MeshPhongMaterial({ color: hex, shininess: 50 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.8), mat); body.position.y = 1.2; g.add(body);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.9, 1.15), mat); head.position.set(0, 2.2, 0.95); g.add(head);
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.6, 6), mat); tail.rotation.x = -Math.PI / 2; tail.position.set(0, 1.1, -1.5); g.add(tail);
-  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.85, 0.45), mat); legL.position.set(-0.38, 0.42, 0.15);
-  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.85, 0.45), mat); legR.position.set(0.38, 0.42, 0.15);
-  g.add(legL, legR); g.userData = { legL, legR };
-  return g;
+const SP_KINDS = ['trex','raptor','triceratops','stegosaurus','brachiosaurus','stegosaurus','triceratops','pteranodon','trex','triceratops'];
+function buildKaiju(hex, idx = 0) {
+  return window.Dino3D.create({ species: SP_KINDS[idx % SP_KINDS.length], color: hex, jelly: SAVE.theme === 'jelly' });
 }
 
 const sfx = (f1, f2) => { try { const AC = window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)()); if (AC.state === 'suspended') AC.resume(); const n = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, n); o.frequency.exponentialRampToValueAtTime(f2, n + 0.12); g.gain.setValueAtTime(0.12, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.13); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + 0.14); } catch (e) {} };
@@ -152,7 +147,7 @@ function startPlay() {
   scene.background.setHex(jelly ? era.jSky : era.sky); scene.fog.color.setHex(jelly ? era.jSky : era.sky);
   groundMat.color.setHex(jelly ? era.jGround : era.ground);
   player = { x:0, z:0, y:0, vy:0, rot:0, lv:1, exp:0, hp:110, maxHp:110, qCd:0, inv:0, smashed:0, name:d[0], c:d[1] };
-  pMesh = buildKaiju(d[1]); scene.add(pMesh);
+  pMesh = buildKaiju(d[1], SAVE.dino); scene.add(pMesh);
   for (let i = 0; i < 85; i++) spawnObj(era);
   for (let i = 0; i < era.foes; i++) {
     const fm = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.3, 3.0), new THREE.MeshPhongMaterial({ color: 0xff4d6d }));
@@ -197,8 +192,7 @@ function loop(now) {
 
     const sc = 0.9 + evoStage(player.lv) * 0.55 + Math.min(1.5, player.lv * 0.04);
     pMesh.scale.setScalar(sc); pMesh.position.set(player.x, player.y, player.z); pMesh.rotation.y = player.rot;
-    const sw = m > 0.1 ? Math.sin(now / 85) * 0.65 : 0;
-    pMesh.userData.legL.rotation.x = sw; pMesh.userData.legR.rotation.x = -sw;
+    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, dashing: !!keys['ShiftLeft'], biting: player.qCd > 2.9 });
 
     camera.position.lerp(new THREE.Vector3(player.x, 12 + sc * 5, player.z + 16 + sc * 6), Math.min(1, dt * 6));
     if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake * 1.4; camera.position.y += (Math.random() - 0.5) * shake * 1.4; }

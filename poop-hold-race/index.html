@@ -6,6 +6,7 @@
 <title>똥 참기 대작전! 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#d8f3dc;--card:#fffdf7;--ink:#3b2f24;--accent:#ff9f1c;--mint:#2ec4b6;--line:#cde5d4}
@@ -147,12 +148,11 @@ function startRace() {
   scene.background.setHex(j ? 0x1a1b3d : (mode === 'shark' ? 0x0096c7 : 0xbdeaff));
   groundMat.color.setHex(j ? 0x262154 : (mode === 'shark' ? 0x0077b6 : 0x95d5b2));
 
+  const PAWN_SP = ['trex','triceratops','stegosaurus','brachiosaurus'];
   racers = Array.from({ length: 1 + botCnt }, (_, i) => {
-    const g = new THREE.Group(), mat = new THREE.MeshPhongMaterial({ color: PAWN_COLS[i] });
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 1.1), mat); b.position.y = 0.85;
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), mat); h.position.set(0, 1.5, 0.35);
-    g.add(b, h); boardGroup.add(g);
-    const p0 = tiles[0]; g.position.set(p0.x + (i - 1) * 0.5, 0, p0.z);
+    const g = window.Dino3D.create({ species: PAWN_SP[i % 4], color: PAWN_COLS[i], jelly: theme === 'jelly' });
+    g.scale.setScalar(0.65); boardGroup.add(g);
+    const p0 = tiles[0]; g.position.set(p0.x + (i - 1) * 0.5, 0.35, p0.z);
     return { id:i, isPlayer:i===0, name:PAWN_NAMES[i], pos:0, urg:0, lucky:2, alive:true, mesh:g };
   });
   turnIdx = 0; round = 1; sharkPos = -3; busy = false; ended = false; playing = true;
@@ -228,7 +228,10 @@ function loop(now) {
       r.mesh.visible = r.alive;
       if (!r.alive) return;
       const t = tiles[r.pos];
-      r.mesh.position.lerp(new THREE.Vector3(t.x + (idx - 1) * 0.55, 0.35, t.z), Math.min(1, dt * 8));
+      const target = new THREE.Vector3(t.x + (idx - 1) * 0.55, 0.35, t.z);
+      const moving = r.mesh.position.distanceTo(target) > 0.1;
+      r.mesh.position.lerp(target, Math.min(1, dt * 8));
+      window.Dino3D.animate(r.mesh, now / 1000 + idx, { moving });
     });
     if (mode === 'shark' && sharkPos >= 0 && sharkPos < mapLen) {
       const st = tiles[sharkPos]; sharkMesh.position.lerp(new THREE.Vector3(st.x, 1.1, st.z), Math.min(1, dt * 6));

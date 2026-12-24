@@ -6,6 +6,7 @@
 <title>공룡 헌터 월드 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#1c2541;--card:#253256;--ink:#f3f7ff;--accent:#ffd166;--line:#435a8a}
@@ -94,18 +95,15 @@ const groundMat = new THREE.MeshLambertMaterial({ color: 0x7ec87e });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
 function buildHunter(wCol) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.6), new THREE.MeshPhongMaterial({ color: 0x52b788 })); body.position.y = 1.1;
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 90 })); helm.position.set(0, 2.05, 0.65);
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.3, 0.5);
+  const g = window.Dino3D.create({ species: 'trex', color: '#52b788', jelly: SAVE.theme === 'jelly' });
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 90 })); helm.position.set(0, 2.38, 0.72);
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.2, 0.55);
   const club = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 2.4, 8), new THREE.MeshPhongMaterial({ color: wCol })); club.rotation.x = Math.PI / 2; club.position.z = 1.1;
-  wepPivot.add(club); g.add(body, helm, wepPivot); g.userData.wep = wepPivot; return g;
+  wepPivot.add(club); g.userData.dinoAnim.rig.add(helm, wepPivot); g.userData.wep = wepPivot; return g;
 }
 function buildEnemy(col, isBoss) {
-  const g = new THREE.Group(), sc = isBoss ? 2.4 : 1.0;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.9), new THREE.MeshPhongMaterial({ color: col })); b.position.y = 1.0; g.add(b);
-  const h = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 1.1), new THREE.MeshPhongMaterial({ color: col })); h.position.set(0, 1.8, 0.95); g.add(h);
-  g.scale.setScalar(sc); return g;
+  const g = window.Dino3D.create({ species: isBoss ? 'triceratops' : 'raptor', color: col, jelly: SAVE.theme === 'jelly' });
+  g.scale.setScalar(isBoss ? 2.2 : 0.95); return g;
 }
 
 let playing = false, keys = {}, player = null, pMesh = null, foes = [], loots = [], swings = [], kills = 0, bossSpawned = false, score = 0;
@@ -178,12 +176,14 @@ function loop(now) {
 
     pMesh.position.set(player.x, 0, player.z); pMesh.rotation.y = player.rot;
     pMesh.userData.wep.rotation.y = player.swingT > 0 ? Math.sin(player.swingT * 28) * 1.4 : 0;
+    window.Dino3D.animate(pMesh, now / 1000, { moving: m > 0.1, biting: player.swingT > 0 });
     camera.position.lerp(new THREE.Vector3(player.x, 16, player.z + 17), Math.min(1, dt * 6));
     camera.lookAt(player.x, 1, player.z);
 
     for (const f of foes) {
       const dx = player.x - f.x, dz = player.z - f.z, d = Math.hypot(dx, dz);
       if (d < 28 && d > 1) { f.x += dx / d * f.spd * dt; f.z += dz / d * f.spd * dt; f.mesh.position.set(f.x, 0, f.z); f.mesh.rotation.y = Math.atan2(dx, dz); }
+      window.Dino3D.animate(f.mesh, now / 1000 + 1, { moving: d < 28 && d > 1 });
       if (d < f.r + 1.3 && player.inv <= 0) {
         player.hp -= Math.max(4, (f.boss ? 28 : 14) - Math.floor(player.def * 0.4)); player.inv = 0.85;
         if (player.hp <= 0) { player.hp = player.maxHp; player.x = 0; player.z = 0; } updateHUD();

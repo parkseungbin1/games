@@ -6,6 +6,7 @@
 <title>공룡 부대 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#1d3524;--card:#fffdf5;--ink:#2b2d2f;--accent:#ff9f1c;--green:#52b788;--line:#cde5d4}
@@ -99,11 +100,9 @@ for (let i = 0; i < 16; i++) {
   tr.add(s, l); tr.position.set(-20 + i * 4.5, 0, -5 - (i % 3) * 2.5); scene.add(tr); bgTrees.push(tr);
 }
 
-function buildRex(col, scale = 1) {
-  const g = new THREE.Group(), m = new THREE.MeshPhongMaterial({ color: col });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.0), m); b.position.y = 1.1; g.add(b);
-  const h = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.9), m); h.position.set(0.85, 1.85, 0); g.add(h);
-  const t = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.4, 6), m); t.rotation.z = Math.PI / 2; t.position.set(-1.3, 1.0, 0); g.add(t);
+function buildRex(col, scale = 1, sp = 'trex') {
+  const g = window.Dino3D.create({ species: sp, color: col, jelly: SAVE.theme === 'jelly' });
+  g.rotation.y = Math.PI / 2;
   g.scale.setScalar(scale); return g;
 }
 
@@ -120,7 +119,8 @@ function clearRun() {
 function addSquadMember() {
   if (squad >= 10) return;
   squad++;
-  const m = buildRex(SAVE.theme === 'jelly' ? 0xffb3d1 : 0x4cc9f0, 0.55);
+  const spList = ['triceratops','stegosaurus','brachiosaurus','raptor','trex'];
+  const m = buildRex(SAVE.theme === 'jelly' ? '#ffb3d1' : '#4cc9f0', 0.52, spList[squad % spList.length]);
   m.position.set(-5.2 - squad * 1.1, 0, (squad % 2 === 0 ? 0.6 : -0.6)); scene.add(m);
   squadMeshes.push(m);
 }
@@ -170,9 +170,10 @@ function loop(now) {
     dist += dt * 44; if (dist >= GOAL) { endRun(true); return; }
     if (py > 0 || vy > 0) { py += vy * dt; vy -= 42 * dt; if (py < 0) { py = 0; vy = 0; } }
     if (biteT > 0) biteT -= dt; if (inv > 0) inv -= dt;
-    rexMesh.position.y = py + (py === 0 ? Math.abs(Math.sin(now / 90)) * 0.2 : 0);
-    rexMesh.scale.setScalar(biteT > 0 ? 1.25 : 1.05);
-    squadMeshes.forEach((m, i) => { m.position.y = Math.abs(Math.sin(now / 95 + i)) * 0.25; });
+    rexMesh.position.y = py;
+    rexMesh.scale.setScalar(biteT > 0 ? 1.18 : 1.0);
+    window.Dino3D.animate(rexMesh, now / 1000, { moving: py === 0, biting: biteT > 0 });
+    squadMeshes.forEach((m, i) => { window.Dino3D.animate(m, now / 1000 + i * 0.4, { moving: true }); });
 
     if (squad > 0) {
       atkAcc += dt;
@@ -202,7 +203,7 @@ function loop(now) {
       spawnCd = 0.95 + Math.random() * 0.85;
       const r = Math.random(); let k, mesh, hp0 = 1, y0 = 0.7;
       if (r < 0.32) { k = 'log'; mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 8), new THREE.MeshLambertMaterial({ color: 0x6f4e37 })); mesh.rotation.x = Math.PI / 2; y0 = 0.55; }
-      else if (r < 0.62) { k = 'raptor'; mesh = buildRex(0xe63946, 0.85); mesh.rotation.y = Math.PI; hp0 = 35 + dist * 0.03; y0 = 0; }
+      else if (r < 0.62) { k = 'raptor'; mesh = buildRex('#e63946', 0.85, 'raptor'); mesh.rotation.y = -Math.PI / 2; hp0 = 35 + dist * 0.03; y0 = 0; }
       else if (r < 0.82 && squad < 10) { k = 'cage'; mesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.MeshPhongMaterial({ color: 0xffd166, wireframe: false })); hp0 = 25; y0 = 0.75; }
       else { k = 'coin'; mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.15, 12), new THREE.MeshPhongMaterial({ color: 0xffd166, shininess: 100 })); mesh.rotation.x = Math.PI / 2; y0 = 1.6 + Math.random() * 2.2; }
       mesh.position.set(18, y0, 0); scene.add(mesh); objs.push({ k, x:18, y:y0, hp:hp0, mesh });

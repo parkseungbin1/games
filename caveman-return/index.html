@@ -6,6 +6,7 @@
 <title>돌아온 원시인 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#283618;--card:#fefae0;--ink:#283618;--accent:#dda15e;--line:#bc6c25}
@@ -62,9 +63,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 (() => {
 'use strict';
 const MOUNTS = [
-  { name:'랩터', col:0x52b788, spd:17, cap:5, hp:100 },
-  { name:'트리케라', col:0x4ea8de, spd:13.5, cap:8, hp:140 },
-  { name:'티라노', col:0xe76f51, spd:15, cap:6, hp:120, fierce:true }
+  { name:'랩터', col:'#52b788', sp:'raptor', spd:17, cap:5, hp:100 },
+  { name:'트리케라', col:'#4ea8de', sp:'triceratops', spd:13.5, cap:8, hp:140 },
+  { name:'티라노', col:'#e76f51', sp:'trex', spd:15, cap:6, hp:120, fierce:true }
 ];
 const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -94,15 +95,12 @@ for (let i = 0; i < 34; i++) {
   tr.add(s, l); tr.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); scene.add(tr);
 }
 
-function buildRider(col) {
-  const g = new THREE.Group(), dm = new THREE.MeshPhongMaterial({ color: col });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.8), dm); body.position.y = 1.0; g.add(body);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 1.0), dm); head.position.set(0, 1.75, 0.9); g.add(head);
-  // 위에 탄 원시인
+function buildRider(col, sp) {
+  const g = window.Dino3D.create({ species: sp || 'raptor', color: col, jelly: theme === 'jelly' });
   const cm = new THREE.MeshLambertMaterial({ color: 0xffcdb2 });
-  const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.9, 8), new THREE.MeshLambertMaterial({ color: 0xbc6c25 })); cBody.position.set(0, 1.9, -0.1);
-  const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), cm); cHead.position.set(0, 2.6, -0.1);
-  g.add(cBody, cHead); return g;
+  const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.8, 8), new THREE.MeshLambertMaterial({ color: 0xbc6c25 })); cBody.position.set(0, 1.95, -0.05);
+  const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), cm); cHead.position.set(0, 2.55, -0.05);
+  g.userData.dinoAnim.rig.add(cBody, cHead); return g;
 }
 
 const BOUND = 64;
@@ -122,7 +120,7 @@ function start() {
   foods.forEach(f => scene.remove(f.mesh)); beasts.forEach(b => scene.remove(b.mesh)); bots.forEach(b => scene.remove(b.mesh));
   const m = MOUNTS[mountIdx];
   player = { x:0, z:9, rot:0, bag:0, bagPts:0, cap:m.cap, hp:m.hp, maxHp:m.hp, spd:m.spd, fierce:!!m.fierce, dash:0, cd:0, inv:0 };
-  pMesh = buildRider(m.col); scene.add(pMesh);
+  pMesh = buildRider(m.col, m.sp); scene.add(pMesh);
   caveLv = 1; caveFood = 0;
   foods = Array.from({ length: 38 }, spawnFood);
   beasts = Array.from({ length: 5 }, () => {
@@ -131,7 +129,7 @@ function start() {
     return { x, z, mesh:bm };
   });
   bots = Array.from({ length: 3 }, (_, i) => {
-    const bm = buildRider(MOUNTS[i].col); bm.position.set((i - 1) * 6, 0, 10); scene.add(bm);
+    const bm = buildRider(MOUNTS[i].col, MOUNTS[i].sp); bm.position.set((i - 1) * 6, 0, 10); scene.add(bm);
     return { x:(i-1)*6, z:10, bag:0, tx:15, tz:15, mesh:bm };
   });
   playing = true; document.getElementById('scr-title').classList.remove('on'); document.getElementById('hud').classList.add('on'); updateHUD();
@@ -156,8 +154,9 @@ function loop(now) {
     player.x = Math.max(-BOUND, Math.min(BOUND, player.x + ix * sp * dt));
     player.z = Math.max(-BOUND, Math.min(BOUND, player.z + iz * sp * dt));
     if (mag > 0.1) player.rot = Math.atan2(ix, iz);
-    pMesh.position.set(player.x, Math.abs(Math.sin(now / 110)) * (mag > 0.1 ? 0.35 : 0), player.z);
+    pMesh.position.set(player.x, 0, player.z);
     pMesh.rotation.y = player.rot;
+    window.Dino3D.animate(pMesh, now / 1000, { moving: mag > 0.1, dashing: player.dash > 0 });
     camera.position.lerp(new THREE.Vector3(player.x, 16, player.z + 18), Math.min(1, dt * 6));
     camera.lookAt(player.x, 1, player.z);
 
@@ -189,6 +188,7 @@ function loop(now) {
       else if (Math.hypot(bt.tx - bt.x, bt.tz - bt.z) < 2.5) { const f = foods[Math.floor(Math.random() * foods.length)]; bt.tx = f.x; bt.tz = f.z; }
       const dx = bt.tx - bt.x, dz = bt.tz - bt.z, d = Math.hypot(dx, dz);
       if (d > 0.5) { bt.x += dx / d * 9 * dt; bt.z += dz / d * 9 * dt; bt.mesh.position.set(bt.x, 0, bt.z); bt.mesh.rotation.y = Math.atan2(dx, dz); }
+      window.Dino3D.animate(bt.mesh, now / 1000 + 1.5, { moving: d > 0.5 });
       if (bt.bag < 3 && Math.hypot(bt.tx - bt.x, bt.tz - bt.z) < 2.2) bt.bag++;
       if (bt.bag >= 3 && Math.hypot(bt.x, bt.z) < 7) { caveFood += 3; bt.bag = 0; updateHUD(); }
     }

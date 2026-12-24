@@ -6,6 +6,7 @@
 <title>공룡 배틀로얄 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/dino3d.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--bg:#132a13;--card:#1b3a24;--ink:#f4fff6;--accent:#ffd166;--line:#386641}
@@ -71,7 +72,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>
 (() => {
 'use strict';
-const DINOS = [['티라노','#e63946',7.0],['랩터','#52b788',7.4],['스피노','#0096c7',6.9],['카르노','#ff9f1c',7.2],['알로','#9b5de5',7.1],['트리케라','#2ec4b6',6.6],['스테고','#ffd166',6.5],['브라키오','#4ea8de',6.3],['안킬로','#6d597a',6.4],['익룡','#f72585',7.4]];
+const DINOS = [['티라노','#e63946',7.0,'trex'],['랩터','#52b788',7.4,'raptor'],['스피노','#0096c7',6.9,'trex'],['카르노','#ff9f1c',7.2,'raptor'],['알로','#9b5de5',7.1,'trex'],['트리케라','#2ec4b6',6.6,'triceratops'],['스테고','#ffd166',6.5,'stegosaurus'],['브라키오','#4ea8de',6.3,'brachiosaurus'],['안킬로','#6d597a',6.4,'stegosaurus'],['익룡','#f72585',7.4,'pteranodon']];
 const ARENA = 68;
 
 const renderer = new THREE.WebGLRenderer({ canvas:document.getElementById('gl'), antialias:true });
@@ -98,12 +99,8 @@ for (let i = 0; i < 28; i++) {
   tr.add(s, l); tr.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); scene.add(tr);
 }
 
-function buildDino(hex) {
-  const g = new THREE.Group(), m = new THREE.MeshPhongMaterial({ color: hex });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.6), m); b.position.y = 0.9; g.add(b);
-  const h = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 1.0), m); h.position.set(0, 1.65, 0.85); g.add(h);
-  const t = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 5), m); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.9, -1.2); g.add(t);
-  return g;
+function buildDino(hex, species) {
+  return window.Dino3D.create({ species: species || 'trex', color: hex, jelly: theme === 'jelly' });
 }
 
 let theme = 'original', dinoIdx = 0, mapIdx = 1, playing = false, keys = {};
@@ -123,7 +120,7 @@ function startMatch() {
   dinos.forEach(d => scene.remove(d.mesh)); foods.forEach(f => scene.remove(f.mesh));
   const count = mapIdx === 0 ? 7 : 20; dinos = [];
   for (let i = 0; i < count; i++) {
-    const d = i === 0 ? DINOS[dinoIdx] : DINOS[i % DINOS.length], m = buildDino(d[1]);
+    const d = i === 0 ? DINOS[dinoIdx] : DINOS[i % DINOS.length], m = buildDino(d[1], d[3]);
     const x = (Math.random() - 0.5) * 90, z = (Math.random() - 0.5) * 90; m.position.set(x, 0, z); scene.add(m);
     dinos.push({ id:i, isPlayer:i===0, name:i===0?d[0]+'(나)':d[0]+i, spd:d[2]*2.2, x, z, rot:0, lv:1, xp:0, hp:mapIdx===0?150:100, maxHp:mapIdx===0?150:100, alive:true, kills:0, eaten:0, dash:0, cd:0, tx:0, tz:0, aiT:0, mesh:m });
   }
@@ -173,6 +170,7 @@ function loop(now) {
       }
       const sc = 0.8 + d.lv * 0.18;
       d.mesh.scale.setScalar(sc); d.mesh.position.set(d.x, 0, d.z); d.mesh.rotation.y = d.rot;
+      window.Dino3D.animate(d.mesh, now / 1000 + d.id, { moving: d.isPlayer ? mag > 0.1 : true, dashing: d.dash > 0 });
       for (let i = foods.length - 1; i >= 0; i--) {
         if (Math.hypot(foods[i].x - d.x, foods[i].z - d.z) < 1.2 * sc + 0.7) { gainXp(d, foods[i].xp); scene.remove(foods[i].mesh); foods.splice(i, 1); foods.push(spawnFood()); }
       }
