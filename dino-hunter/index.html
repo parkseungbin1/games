@@ -6,6 +6,7 @@
 <title>공룡 헌터 월드 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="assets/sprites/sprites.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{
@@ -464,7 +465,7 @@ const SFX = (() => {
 
 /* ==================== 3. 2.5D 픽사 클레이 스프라이트 엔진 (나노바나나 투명 PNG + 탄성 애니메이션) ==================== */
 const TEX_LOADER = new THREE.TextureLoader();
-const CLAY_URLS = {
+const CLAY_URLS = window.CLAY_SPRITES || {
   trex: 'assets/sprites/trex.png',
   tricera: 'assets/sprites/tricera.png',
   spino: 'assets/sprites/spino.png',
