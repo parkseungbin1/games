@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>공룡 헌터 월드 3D · 별빛 아케이드</title>
 <link rel="icon" href="../assets/favicon.png">
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <script src="assets/sprites/sprites.js"></script>
+<script src="assets/models/models.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{
@@ -362,8 +370,12 @@ body.theme-jelly .t-logo .l3{color:#9ae3ff}
   </div>
 </div>
 
-<script>
-(() => {
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+(async () => {
 'use strict';
 
 /* ==================== 1. 데이터 (20종 공룡 · 5단계 진화 · 장비 · 4사냥터) ==================== */
@@ -463,24 +475,11 @@ const SFX = (() => {
   };
 })();
 
-/* ==================== 3. 2.5D 픽사 클레이 스프라이트 엔진 (나노바나나 투명 PNG + 탄성 애니메이션) ==================== */
-const TEX_LOADER = new THREE.TextureLoader();
+/* ==================== 3. 상용 3D .glb 모델 & 뼈대 애니메이션 엔진 (CC0 Quaternius + GLTFLoader) ==================== */
 const CLAY_URLS = window.CLAY_SPRITES || {
-  trex: 'assets/sprites/trex.png',
-  tricera: 'assets/sprites/tricera.png',
-  spino: 'assets/sprites/spino.png',
-  raptor: 'assets/sprites/raptor.png',
-  tank: 'assets/sprites/tank.png',
-  tree: 'assets/sprites/tree.png',
-  flower: 'assets/sprites/flower.png',
-  pumpkin: 'assets/sprites/pumpkin.png'
+  trex: 'assets/sprites/trex.png', tricera: 'assets/sprites/tricera.png',
+  spino: 'assets/sprites/spino.png', raptor: 'assets/sprites/raptor.png', tank: 'assets/sprites/tank.png'
 };
-const CLAY_TEX = {};
-for (const k in CLAY_URLS) {
-  const tx = TEX_LOADER.load(CLAY_URLS[k]);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  CLAY_TEX[k] = tx;
-}
 
 function spriteKeyFor(sp) {
   if (sp === 'tank') return 'tank';
@@ -489,8 +488,38 @@ function spriteKeyFor(sp) {
   if (sp === 'raptor' || sp === 'dilopho' || sp === 'carno' || sp === 'pachy') return 'raptor';
   return 'trex';
 }
-// 20종 공룡이 각자 고유한 색감을 갖도록 자연스러운 CSS hue 필터 매핑
+function glbKeyFor(sp) {
+  if (sp === 'triceratops') return 'Triceratops';
+  if (sp === 'stegosaurus' || sp === 'ankylo') return 'Stegosaurus';
+  if (sp === 'brachiosaurus') return 'Apatosaurus';
+  if (sp === 'para') return 'Parasaurolophus';
+  if (sp === 'raptor' || sp === 'dilopho' || sp === 'carno' || sp === 'pachy') return 'Velociraptor';
+  return 'Trex';
+}
 const DINO_HUE = [0, 0, 0, -135, 38, 210, 85, 165, -25, 275, 0, 15, -22, -80, -165, 65, -145, -95, -120, -45];
+
+const GLB_LIB = {};
+const gltfLoader = new GLTFLoader();
+function b64ToBuf(b64) {
+  const bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
+  for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+  return arr.buffer;
+}
+async function loadAllGLBs() {
+  const src = window.GLB_MODELS || {};
+  const keys = Object.keys(src);
+  await Promise.all(keys.map(k => new Promise(res => {
+    gltfLoader.parse(b64ToBuf(src[k]), '', gltf => {
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const isDino = ['Trex','Triceratops','Velociraptor','Stegosaurus','Parasaurolophus','Apatosaurus'].includes(k);
+      const targetH = isDino ? 2.45 : (k.startsWith('Tree') ? 5.8 : (k.startsWith('Bush') ? 1.5 : (k.startsWith('Rock') ? 1.3 : 0.7)));
+      const sc = size.y > 0.01 ? targetH / size.y : 1;
+      GLB_LIB[k] = { scene: gltf.scene, animations: gltf.animations || [], scale: sc, minY: box.min.y * sc };
+      res();
+    }, () => res());
+  })));
+}
 
 function makeClay(hex, rough = 0.8) {
   return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.02 });
@@ -498,39 +527,83 @@ function makeClay(hex, rough = 0.8) {
 
 function makeCuteDino(species, hex, jelly, dinoIdx = -1) {
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
-  const sk = spriteKeyFor(species);
-  const tint = new THREE.Color(0xffffff);
-  if (jelly) tint.set(0xffe6f7);
-  else if (dinoIdx >= 0 && ![0, 1, 2, 10].includes(dinoIdx)) tint.lerp(new THREE.Color(hex), 0.28);
+  if (species === 'tank') {
+    const treadMat = makeClay(0x46515e, 0.82);
+    [-0.92, 0.92].forEach(tx => { const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.55, 8, 12), treadMat); tr.rotation.x = Math.PI / 2; tr.position.set(tx, 0.34, 0); tr.castShadow = true; rig.add(tr); });
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1.06, 18, 14), makeClay(0x637385, 0.75)); hull.scale.set(1.05, 0.56, 1.14); hull.position.set(0, 0.65, 0); hull.castShadow = true; rig.add(hull);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 14), makeClay(0xff7b7b, 0.72)); dome.scale.set(1, 0.72, 1); dome.position.set(0, 1.2, -0.05); dome.castShadow = true; rig.add(dome);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.35, 12), makeClay(0xffe066, 0.68)); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.28, 1.05); rig.add(barrel);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.04), new THREE.MeshBasicMaterial({ color: 0xff5964 })); flag.position.set(-0.28, 2.0, -0.3); rig.add(flag);
+    [-0.4, 0.4].forEach(ex => {
+      const ew = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })); ew.position.set(ex, 0.72, 0.98);
+      const ep = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1a1310 })); ep.position.set(ex, 0.72, 1.12);
+      rig.add(ew, ep);
+    });
+    root.userData.anim = { rig, mixer: null, actions: {}, cur: '' };
+    return root;
+  }
 
-  const h = species === 'tank' ? 2.5 : (species === 'brachiosaurus' ? 3.5 : 2.95);
-  const w = species === 'tank' ? 2.85 : 2.95;
-  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX[sk], color: tint, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  card.position.y = h * 0.48;
-  rig.add(card);
-
-  // 바닥 부드러운 원형 그림자
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.24, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; root.add(sh);
-
-  root.userData.anim = { rig, card, baseH: h, facing: 1 };
+  const key = glbKeyFor(species), entry = GLB_LIB[key];
+  let mixer = null; const actions = {};
+  if (entry) {
+    const model = SkeletonUtils.clone(entry.scene);
+    model.scale.setScalar(entry.scale);
+    model.position.y = -entry.minY;
+    const tintCol = new THREE.Color(hex);
+    if (jelly) tintCol.lerp(new THREE.Color(0xffb3e6), 0.55);
+    model.traverse(ch => {
+      if (ch.isMesh) {
+        ch.castShadow = true; ch.receiveShadow = true;
+        if (ch.material) {
+          const m = ch.material.clone();
+          if (m.color) {
+            if (jelly) m.color.lerp(new THREE.Color(0xffd6f2), 0.45);
+            else if (dinoIdx >= 0 && ![0, 1, 10].includes(dinoIdx)) m.color.lerp(tintCol, 0.35);
+          }
+          if (typeof m.roughness === 'number') m.roughness = 0.76;
+          ch.material = m;
+        }
+      }
+    });
+    rig.add(model);
+    mixer = new THREE.AnimationMixer(model);
+    for (const clip of entry.animations) {
+      const low = clip.name.toLowerCase();
+      if (low.includes('idle')) actions.idle = mixer.clipAction(clip);
+      else if (low.includes('run')) actions.run = mixer.clipAction(clip);
+      else if (low.includes('walk')) actions.walk = mixer.clipAction(clip);
+      else if (low.includes('attack')) { actions.attack = mixer.clipAction(clip); actions.attack.setLoop(THREE.LoopOnce); }
+      else if (low.includes('jump')) { actions.jump = mixer.clipAction(clip); actions.jump.setLoop(THREE.LoopOnce); }
+    }
+    if (actions.idle) actions.idle.play();
+  }
+  root.userData.anim = { rig, mixer, actions, cur: 'idle' };
   return root;
 }
 
-function animateCuteDino(root, t, moving) {
+function playAnim(root, name) {
+  const a = root?.userData?.anim; if (!a || !a.mixer) return;
+  const next = a.actions[name] || a.actions.walk || a.actions.idle;
+  if (!next || a.cur === name) return;
+  const prev = a.actions[a.cur];
+  next.reset().setEffectiveTimeScale(name === 'attack' ? 1.55 : 1.0).fadeIn(0.12).play();
+  if (prev && prev !== next) prev.fadeOut(0.12);
+  a.cur = name;
+}
+
+function animateCuteDino(root, dt, stateName) {
   const a = root.userData.anim; if (!a) return;
-  const spd = moving ? 13 : 3.2;
-  const bounce = moving ? Math.abs(Math.sin(t * spd)) * 0.26 : Math.sin(t * spd) * 0.04;
-  const sq = moving ? Math.sin(t * spd * 2) * 0.075 : Math.sin(t * spd) * 0.025;
-  a.rig.position.y = bounce;
-  a.card.scale.set((1 - sq) * (a.facing || 1), 1 + sq, 1);
-  a.card.rotation.z = moving ? Math.sin(t * spd) * 0.1 : Math.sin(t * 2.2) * 0.02;
+  if (a.mixer) {
+    playAnim(root, stateName);
+    a.mixer.update(dt);
+  } else {
+    a.rig.position.y = stateName !== 'idle' ? Math.abs(Math.sin(performance.now() * 0.01)) * 0.14 : 0;
+  }
 }
 
 function buildHunter(dinoIdx, forceStage) {
   const idx = dinoIdx ?? SAVE.dino;
-  const d = DINOS[idx], evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
+  const d = DINOS[idx], w = WEAPONS[SAVE.wep], evo = forceStage ? EVO_STAGES[forceStage - 1] : getEvoStage(SAVE.lv);
   const jelly = SAVE.theme === 'jelly';
   const g = makeCuteDino(d[1], d[3], jelly, idx);
   const rig = g.userData.anim.rig;
@@ -538,35 +611,36 @@ function buildHunter(dinoIdx, forceStage) {
 
   let aura = null, orbs = null;
   if (evo.stage >= 2) {
-    // 2단계+: 발밑 부드러운 빛의 링
-    aura = new THREE.Mesh(new THREE.RingGeometry(1.05 * evo.scale, 1.38 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: evo.stage >= 4 ? (jelly ? 0xffb3d1 : 0xffd859) : 0x7ef0b8, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+    aura = new THREE.Mesh(new THREE.RingGeometry(1.1 * evo.scale, 1.45 * evo.scale, 32), new THREE.MeshBasicMaterial({ color: evo.stage >= 4 ? (jelly ? 0xffb3d1 : 0xffd859) : 0x7ef0b8, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
     aura.rotation.x = -Math.PI / 2; aura.position.y = 0.07; g.add(aura);
   }
   if (evo.stage >= 4) {
-    // 4단계+: 머리 위 반짝이는 3D 황금 왕관!
-    const crown = new THREE.Group(); crown.position.set(0, 2.95, 0.18);
+    const crown = new THREE.Group(); crown.position.set(0, 2.55, 0.55);
     const crMat = new THREE.MeshPhongMaterial({ color: 0xffd859, emissive: 0x664400, shininess: 140 });
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), crMat); band.rotation.x = Math.PI / 2; crown.add(band);
-    for (let c = 0; c < 5; c++) { const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 5), crMat); pt.position.set(Math.cos(ca) * 0.32, 0.16, Math.sin(ca) * 0.32); crown.add(pt); }
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 8, 16), crMat); band.rotation.x = Math.PI / 2; crown.add(band);
+    for (let c = 0; c < 5; c++) { const ca = (c / 5) * 6.28, pt = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 5), crMat); pt.position.set(Math.cos(ca) * 0.28, 0.14, Math.sin(ca) * 0.28); crown.add(pt); }
     rig.add(crown);
   }
   if (evo.stage >= 5) {
-    // 5단계: 3개 회전 수정 별 위성
     orbs = new THREE.Group(); orbs.position.y = 1.65 * evo.scale;
     for (let o = 0; o < 3; o++) {
       const oa = (o / 3) * 6.28;
-      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), new THREE.MeshBasicMaterial({ color: o === 0 ? 0x7ad7ff : (o === 1 ? 0xffe96b : 0xff85b3) }));
-      orb.position.set(Math.cos(oa) * 2.0, Math.sin(oa * 2) * 0.25, Math.sin(oa) * 2.0); orbs.add(orb);
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: o === 0 ? 0x7ad7ff : (o === 1 ? 0xffe96b : 0xff85b3) }));
+      orb.position.set(Math.cos(oa) * 1.9, Math.sin(oa * 2) * 0.25, Math.sin(oa) * 1.9); orbs.add(orb);
     }
     g.add(orbs);
   }
 
-  // 무지개 궤적 추적용 투명 무기 스윙 암
-  const wepPivot = new THREE.Group(); wepPivot.position.set(0.85, 1.35, 0.35);
+  // 3D 뼈다귀 고기 몽둥이 + 무지개 궤적 추적 앵커
+  const wepPivot = new THREE.Group(); wepPivot.position.set(0.88, 1.35, 0.42);
   wepPivot.rotation.set(-0.92, 0, -0.24);
-  const wBase = new THREE.Object3D(); wBase.position.set(0, 0, 0.45);
-  const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 2.55);
-  wepPivot.add(wBase, wTip); rig.add(wepPivot);
+  const boneMat = makeClay(0xfff5dc, 0.72);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.1, 8), boneMat); handle.rotation.x = Math.PI / 2; handle.position.z = 0.5;
+  const meat = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), makeClay(w.col, 0.65)); meat.scale.set(0.95, 0.95, 1.32); meat.position.z = 1.38; meat.castShadow = true;
+  const cut = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 12), new THREE.MeshBasicMaterial({ color: w.tip })); cut.rotation.x = Math.PI / 2; cut.position.z = 2.0;
+  const wBase = new THREE.Object3D(); wBase.position.set(0, 0, 0.4);
+  const wTip = new THREE.Object3D(); wTip.position.set(0, 0, 2.25);
+  wepPivot.add(handle, meat, cut, wBase, wTip); rig.add(wepPivot);
   g.userData.wep = wepPivot; g.userData.wBase = wBase; g.userData.wTip = wTip; g.userData.aura = aura; g.userData.orbs = orbs;
   return g;
 }
@@ -700,33 +774,46 @@ stumpGroup.add(stumpBark, stumpTop); scene.add(stumpGroup);
 let envGroup = new THREE.Group(); scene.add(envGroup);
 let oasisPos = null, trampolines = [], cars = [], fireballs = [], supplies = [], props = [], critters = [];
 
-// 2.5D 나노바나나 픽사 클레이 나무·데이지 꽃밭·호박!
+// 진짜 3D .glb 나무(CC0 Quaternius) + 5장 꽃잎 클레이 데이지 꽃밭 + 클레이 호박!
 function makeTree(x, z, jelly, kind) {
   const g = new THREE.Group();
-  const sc = kind === 'palm' ? 5.6 : (kind === 'pine' ? 5.1 : 5.4);
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(1.75, 18), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.22, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
-  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX.tree, color: jelly ? 0xffd6f2 : 0xffffff, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(sc, sc), mat);
-  sp.position.y = sc * 0.47; g.add(sp);
+  const k = kind === 'palm' ? 'Tree3' : (kind === 'pine' ? 'Tree2' : 'Tree1');
+  const entry = GLB_LIB[k];
+  if (entry) {
+    const m = entry.scene.clone();
+    m.scale.setScalar(entry.scale * (0.85 + Math.random() * 0.35));
+    m.position.y = -entry.minY;
+    m.rotation.y = Math.random() * 6.28;
+    m.traverse(ch => {
+      if (ch.isMesh) {
+        ch.castShadow = true; ch.receiveShadow = true;
+        if (jelly && ch.material) { const mt = ch.material.clone(); if (mt.color) mt.color.lerp(new THREE.Color(0xffb3e6), 0.45); ch.material = mt; }
+      }
+    });
+    g.add(m);
+  }
   g.position.set(x, 0, z); return g;
 }
 
 function makeFlower(x, z, jelly) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ map: CLAY_TEX.flower, color: jelly ? 0xffe0f5 : 0xffffff, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.55), mat);
-  sp.position.y = 0.72; g.add(sp);
+  const cols = jelly ? [0xffc4df, 0xa8e6ff, 0xfff099, 0xffffff] : [0xffffff, 0xffb3c6, 0xffe680, 0xa8e0ff];
+  const st = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.38, 4, 6), makeClay(0x63ba62, 0.8)); st.position.y = 0.22; g.add(st);
+  const pm = makeClay(cols[Math.floor(Math.random() * cols.length)], 0.75);
+  for (let p = 0; p < 5; p++) {
+    const a = (p / 5) * 6.28;
+    const pet = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), pm);
+    pet.scale.set(1, 0.52, 1); pet.position.set(Math.cos(a) * 0.18, 0.46, Math.sin(a) * 0.18); g.add(pet);
+  }
+  const cn = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), makeClay(0xffd859, 0.65)); cn.scale.set(1, 0.65, 1); cn.position.y = 0.49; g.add(cn);
   g.position.set(x, 0, z); return g;
 }
 
 function makePumpkin(x, z) {
   const g = new THREE.Group();
-  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.85, 14), new THREE.MeshBasicMaterial({ color: 0x263820, transparent: true, opacity: 0.22, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.65), new THREE.MeshBasicMaterial({ map: CLAY_TEX.pumpkin, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide }));
-  sp.position.y = 0.78; g.add(sp);
-  g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), makeClay(0xff9447, 0.74)); b.scale.set(1.16, 0.86, 1.16); b.position.y = 0.5; b.castShadow = true;
+  const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), makeClay(0x63ba62, 0.78)); s.position.y = 1.02;
+  g.add(b, s); g.position.set(x, 0, z); envGroup.add(g); props.push({ mesh: g, x, z, hp: 1 });
 }
 
 function makeCritter(type, x, z) {
@@ -1144,15 +1231,13 @@ function loop(now) {
     }
 
     pMesh.position.set(player.x, player.y, player.z);
-    if (Math.abs(ix) > 0.1) pMesh.userData.anim.facing = ix > 0 ? 1 : -1;
-    // 2.5D 스탠디는 항상 카메라 정면을 바라보며 회전 공격 시에만 360도 스핀!
-    pMesh.rotation.y = player.spinT > 0 ? player.spinT * 22 : 0;
+    pMesh.rotation.y = player.rot + (player.spinT > 0 ? player.spinT * 22 : 0);
     const sw = player.swingT > 0 ? Math.sin(player.swingT * 22) : 0;
     pMesh.userData.wep.rotation.set(-0.92 + Math.abs(sw) * 1.15, sw * 1.85 * player.swingDir, -0.24 - sw * 0.55);
-    pMesh.userData.anim.rig.rotation.z = -sw * 0.18 * player.swingDir;
     if (pMesh.userData.aura) pMesh.userData.aura.rotation.z = t * 1.1;
     if (pMesh.userData.orbs) pMesh.userData.orbs.rotation.y = t * 1.6;
-    animateCuteDino(pMesh, t, m > 0.1);
+    const pAnim = player.swingT > 0 ? 'attack' : (player.y > 0.25 ? 'jump' : (m > 0.1 ? 'run' : 'idle'));
+    animateCuteDino(pMesh, dt, pAnim);
     updateWeaponTrail(player.swingT > 0 || player.spinT > 0 || player.dashT > 0);
 
     sun.position.set(player.x + 22, 38, player.z + 18); sun.target.position.set(player.x, 0, player.z);
@@ -1220,9 +1305,8 @@ function loop(now) {
         if (od > 0.01 && od < sep) { f.x += (ox / od) * (sep - od) * 3 * dt; f.z += (oz / od) * (sep - od) * 3 * dt; }
       }
       f.mesh.position.set(f.x, 0, f.z);
-      f.mesh.rotation.y = 0; // 2.5D 스탠디가 카메라 정면을 향하도록 유지
-      f.mesh.userData.anim.facing = (dx >= 0 ? 1 : -1);
-      animateCuteDino(f.mesh, t + f.maxHp, mv);
+      const fAnim = f.state === 'windup' ? 'attack' : (mv ? (f.aggro ? 'run' : 'walk') : 'idle');
+      animateCuteDino(f.mesh, dt, fAnim);
       // 피격 찌그러짐(Squash & Stretch)
       if (f.squashT > 0) {
         f.squashT -= dt;
@@ -1285,10 +1369,10 @@ function loop(now) {
     camera.position.lerp(new THREE.Vector3(camX, 2.75, 7.2), Math.min(1, dt * 6));
     camera.lookAt(camX * 0.45, 1.55, 0);
     if (showcaseMesh) {
-      showcaseMesh.rotation.y = 0;
+      showcaseMesh.rotation.y = Math.sin(t * 0.7) * 0.55 + 0.35;
       if (showcaseMesh.userData.aura) showcaseMesh.userData.aura.rotation.z = t * 1.1;
       if (showcaseMesh.userData.orbs) showcaseMesh.userData.orbs.rotation.y = t * 1.6;
-      animateCuteDino(showcaseMesh, t, false);
+      animateCuteDino(showcaseMesh, dt, 'idle');
     }
   }
   renderer.render(scene, camera);
@@ -1401,6 +1485,7 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
+await loadAllGLBs();
 bake3DThumbs();
 showScreen('title');
 requestAnimationFrame(loop);
