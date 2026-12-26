@@ -14,7 +14,7 @@
 ## 저장소 규칙
 - 게임 하나 = 하위 폴더 하나의 `index.html` 한 파일 (HTML + CSS + 순수 JavaScript, 외부 라이브러리·빌드 없음)
 - 새 게임은 루트 `index.html`에 카드, `README.md` 표에 한 줄 추가
-- GitHub Pages로 배포: https://parkseungbin1.github.io/games/ (main 브랜치에 푸시하면 1~2분 뒤 반영)
+- GitHub Pages로 배포: https://parkseungbin1.github.io/starlight/ (main 브랜치에 푸시하면 1~2분 뒤 반영)
 - 공개 저장소다. 키·개인정보를 넣지 않는다
 - 실제로 있는 게임의 이름·캐릭터·그림·레벨을 그대로 베끼지 않는다 (장르·규칙만 빌림)
 
